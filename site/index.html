@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Signal Daily · 每日 AI 研发养分精选</title>
+  <meta name="description" content="面向 AI 研发者的每日 Top 10 深度视频与播客策展：聚焦 AI Infra / 算子与系统、Agent 架构与 Eval、前沿算法与一线思想访谈，过滤一切短期快讯与标题党。">
+  <link rel="alternate" type="application/atom+xml" title="AI Signal Daily Atom Feed" href="./feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="AI Signal Daily RSS Feed" href="./rss.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-top">
+        <div class="brand-block">
+          <div class="kicker-row">
+            <span class="mono-tag" id="issue-badge">ISSUE #001</span>
+            <span class="sep">·</span>
+            <span class="mono-tag">ANTI-NEWS · R&amp;D FIRST</span>
+          </div>
+          <h1 class="site-title" id="site-title">AI Signal Daily</h1>
+          <p class="site-subtitle" id="site-subtitle">每日 AI 研发养分精选 · 去新闻化、重原理与一线实战</p>
+        </div>
+
+        <div class="masthead-actions">
+          <label class="issue-picker" for="issue-select">
+            <span class="picker-label">归档期号</span>
+            <select id="issue-select" aria-label="选择日期期号"></select>
+          </label>
+          <a class="btn btn-quiet" href="./feed.xml" target="_blank" rel="noopener" id="rss-link" title="订阅 Atom Feed">
+            RSS / Atom
+          </a>
+          <button type="button" class="btn btn-quiet" id="quality-spec-btn" title="查看本刊对高质量内容的五维编审定义">
+            编审标准
+          </button>
+          <button type="button" class="btn btn-quiet" id="export-feedback-btn" title="导出你的收藏与太水标记以校准筛选权重">
+            导出品味反馈
+          </button>
+          <button type="button" class="btn btn-icon" id="theme-toggle" aria-label="切换阅读主题" title="切换浅色/暗纸阅读模式">
+            <span id="theme-icon">☾</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="editorial-note" id="editorial-note" aria-label="今日编者按">
+        <div class="note-label">今日编者按</div>
+        <p class="note-body" id="editorial-overview">正在加载今日深度精选...</p>
+        <div class="note-meta" id="pipeline-meta"></div>
+      </section>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <nav class="control-bar" aria-label="内容筛选与检索">
+      <div class="filter-group" id="track-filters" role="tablist" aria-label="按技术方向筛选"></div>
+
+      <div class="control-right">
+        <div class="segmented" role="group" aria-label="媒体形式筛选">
+          <button type="button" class="seg-btn active" data-format="all">全部形式</button>
+          <button type="button" class="seg-btn" data-format="video">视频</button>
+          <button type="button" class="seg-btn" data-format="podcast">播客</button>
+          <button type="button" class="seg-btn" data-format="radar">人物雷达</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="阅读状态筛选">
+          <button type="button" class="seg-btn active" data-state="all">全部</button>
+          <button type="button" class="seg-btn" data-state="unread">未读</button>
+          <button type="button" class="seg-btn" data-state="saved">收藏</button>
+        </div>
+
+        <div class="search-wrap">
+          <input type="search" id="search-input" placeholder="检索主题、大拿、关键词（如 Lean 4 / GPU / poteto）..." aria-label="检索精选内容">
+        </div>
+      </div>
+    </nav>
+
+    <div class="results-bar">
+      <span id="results-count" class="mono-muted">显示 0 条内容</span>
+      <span id="reading-progress" class="mono-muted"></span>
+    </div>
+
+    <section class="briefing-list" id="briefing-list" aria-live="polite"></section>
+
+    <div class="empty-state hidden" id="empty-state">
+      <p class="empty-title">当前筛选条件下没有匹配内容</p>
+      <p class="empty-sub">可以尝试清空搜索词、切换技术方向，或查看其他日期归档。</p>
+      <button type="button" class="btn btn-primary" id="reset-filters-btn">重置全部筛选</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AI Signal Daily</strong> · 坚持去新闻化原则，低于质量底线绝不凑数。
+      </div>
+      <div class="footer-links">
+        <a href="./feed.xml">Atom Feed</a>
+        <span>·</span>
+        <a href="./rss.xml">RSS 2.0</a>
+        <span>·</span>
+        <a href="./data/digests.json">JSON API</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="feedback-dialog" class="feedback-dialog" aria-labelledby="feedback-dialog-title">
+    <div class="dialog-head">
+      <h2 id="feedback-dialog-title">品味校准反馈（YAML）</h2>
+      <button type="button" class="btn btn-icon" id="close-dialog-btn" aria-label="关闭弹窗">✕</button>
+    </div>
+    <p class="dialog-desc">
+      根据你在本页标记的「收藏」与「太水」记录自动生成。将下方内容合并到仓库中的
+      <code>config/profile.yaml</code> → <code>user_feedback</code> 字段，下一次定时任务即会按你的最新偏好加权或屏蔽。
+    </p>
+    <pre class="yaml-preview" id="feedback-yaml"></pre>
+    <div class="dialog-actions">
+      <span class="mono-muted" id="feedback-summary"></span>
+      <div class="dialog-btns">
+        <button type="button" class="btn btn-quiet" id="clear-feedback-btn">清空本地标记</button>
+        <button type="button" class="btn btn-primary" id="copy-yaml-btn">复制 YAML</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="quality-dialog" class="feedback-dialog" aria-labelledby="quality-dialog-title">
+    <div class="dialog-head">
+      <h2 id="quality-dialog-title">什么叫「高质量」· 编审宪法</h2>
+      <button type="button" class="btn btn-icon" id="close-quality-btn" aria-label="关闭弹窗">✕</button>
+    </div>
+    <div id="quality-spec-body" class="quality-spec-body"></div>
+  </dialog>
+
+  <script src="./data/digests.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

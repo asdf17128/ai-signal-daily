@@ -1,0 +1,148 @@
+# Layer 2 & Layer 3: People Radar, Frontier Topic Radar & Community Video/Podcast Discovery
+# Designed to catch breakout talks & cross-channel guest appearances (e.g. Lauren Tan / @poteto
+# appearing on conference channels, Syntax.fm, X live recordings, or independent engineering podcasts).
+
+people_radar:
+  enabled: true
+  max_results_per_query: 4
+  people:
+    # --- Agent Engineering, Coding Harnesses & Evals ---
+    - name: "Lauren Tan (poteto / 土豆姐)"
+      aliases: ["Lauren Tan poteto", "poteto agent", "poteto grok bot"]
+      track: agent_eval
+      boost: 1.30
+      notes: "SpaceXSI / Grok Bot 工程负责人，分享 Software Factories、Agent Harness、pstack 与 Lean 4 形式化验证实战"
+
+    - name: "Boris Cherny"
+      aliases: ["Boris Cherny Claude Code", "Boris Cherny agent"]
+      track: agent_eval
+      boost: 1.25
+      notes: "Claude Code 核心构建者，Coding Agent 架构与工程工作流第一手思考"
+
+    - name: "Hamel Husain"
+      aliases: ["Hamel Husain evals", "Shreya Shankar evals"]
+      track: agent_eval
+      boost: 1.20
+      notes: "AI Eval 与错误分析方法论专家"
+
+    # --- AI Infra, GPU Kernels & Inference Systems ---
+    - name: "Tri Dao"
+      aliases: ["Tri Dao FlashAttention", "Tri Dao GPU"]
+      track: ai_infra
+      boost: 1.25
+      notes: "FlashAttention / Mamba / GPU 底层算子与硬件协同设计核心研究者"
+
+    - name: "Horace He"
+      aliases: ["Horace He PyTorch", "Horace He GPU compiler"]
+      track: ai_infra
+      boost: 1.25
+      notes: "PyTorch 编译器、Triton 与 GPU 系统性能深度剖析"
+
+    - name: "Andrej Karpathy"
+      aliases: ["Andrej Karpathy talk", "Andrej Karpathy podcast"]
+      track: ai_infra
+      boost: 1.30
+      notes: "底层原理、训练系统与 Software 3.0 思想"
+
+    # --- Frontier Research, Interpretability, RL & Alignment ---
+    - name: "Neel Nanda"
+      aliases: ["Neel Nanda interpretability", "Neel Nanda DeepMind"]
+      track: frontier_thought
+      boost: 1.25
+      notes: "机制可解释性与实用可解释性转向核心研究者"
+
+    - name: "Noam Brown"
+      aliases: ["Noam Brown reasoning", "Noam Brown search"]
+      track: frontier_thought
+      boost: 1.25
+      notes: "测试时计算、推理与搜索范式核心研究员"
+
+    - name: "Nathan Lambert"
+      aliases: ["Nathan Lambert RLVR", "Nathan Lambert post-training"]
+      track: frontier_thought
+      boost: 1.15
+      notes: "后训练、RLVR 与开源前沿模型深度剖析"
+
+    - name: "Richard Sutton"
+      aliases: ["Richard Sutton AI", "Richard Sutton continual learning"]
+      track: frontier_thought
+      boost: 1.25
+      notes: "强化学习奠基人，经验时代与持续学习第一性原理思考"
+
+    - name: "Ilya Sutskever / Dario Amodei / Demis Hassabis"
+      aliases: ["Ilya Sutskever interview", "Dario Amodei interview", "Demis Hassabis research"]
+      track: frontier_thought
+      boost: 1.25
+      notes: "前沿实验室核心决策者关于技术演进与长远瓶颈的深度访谈"
+
+topic_radar:
+  enabled: true
+  max_results_per_query: 3
+  queries:
+    - query: "Lean 4 formal verification AI code agent"
+      track: agent_eval
+      notes: "形式化验证与高可靠 AI 编程前沿交叉方向"
+    - query: "CUDA Triton megakernel GPU compiler lecture"
+      track: ai_infra
+      notes: "前沿算子融合、Megakernel 与 GPU 编译器讲座"
+    - query: "vLLM SGLang FlashInfer inference systems talk"
+      track: ai_infra
+      notes: "推理引擎与高吞吐低延迟服务架构演讲"
+    - query: "coding agent harness software factory evals"
+      track: agent_eval
+      notes: "生产级 Coding Agent Harness 与评测体系"
+    - query: "mechanistic interpretability circuit tracing reward hacking"
+      track: frontier_thought
+      notes: "机制可解释性、回路追踪与奖励黑客研究演讲"
+
+community_discovery:
+  hacker_news:
+    enabled: true
+    min_points: 50
+    lookback_hours: 120
+    queries:
+      - "youtube.com"
+      - "youtu.be"
+      - "podcast"
+    allowed_media_domains:
+      - "youtube.com"
+      - "youtu.be"
+      - "podcasts.apple.com"
+      - "dwarkesh.com"
+      - "latent.space"
+      - "axrp.net"
+      - "lexfridman.com"
+      - "vimeo.com"
+      - "syntax.fm"
+      - "80000hours.org"
+    ai_relevance_keywords:
+      - "ai"
+      - "llm"
+      - "agent"
+      - "gpu"
+      - "cuda"
+      - "triton"
+      - "kernel"
+      - "inference"
+      - "vllm"
+      - "sglang"
+      - "pytorch"
+      - "transformer"
+      - "reinforcement"
+      - "rl"
+      - "eval"
+      - "interpretability"
+      - "alignment"
+      - "lean 4"
+      - "formal verification"
+      - "compiler"
+      - "neural"
+      - "anthropic"
+      - "deepmind"
+      - "openai"
+      - "deepseek"
+      - "grok"
+      - "claude"
+      - "karpathy"
+      - "poteto"
+      - "mlsys"

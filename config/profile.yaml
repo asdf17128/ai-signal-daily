@@ -1,0 +1,159 @@
+# User editorial taste profile, formal definition of "High Quality", & anti-news curation rubric
+site:
+  title: "AI Signal Daily"
+  subtitle: "每日 AI 研发养分精选 · 去新闻化、重原理与一线实战"
+  description: "面向 AI 研发者的每日 Top 10 深度视频与播客策展：聚焦 AI Infra / 算子与系统、Agent 架构与 Eval、前沿算法与一线思想访谈，过滤一切短期快讯与标题党。"
+  language: "zh-CN"
+  custom_domain: "blog.vinividivici.top"
+  base_url: "https://blog.vinividivici.top"
+
+# 什么叫「高质量」：明确定义正反锚点，供 Stage 1 / Stage 2 LLM 与人工审校共同遵循
+quality_definition:
+  core_principle: >-
+    高质量 = 一手亲历者视角 × 底层机制与取舍深度 × 可迁移的研发养分 × 长半衰期（半年后仍成立）。
+    我们不是 AI 资讯台，而是研发者的「认知与工程复利过滤网」。
+  dimensions:
+    rd_nourishment:
+      name: "研发养分"
+      weight: 0.28
+      question: "是否讲清具体系统瓶颈、架构取舍、失败教训、实验消融或可复用的工程模式？"
+      anchor_high: "给出真实生产环境约束、数据与反例（如 11,000 PR/月如何把回滚率控在 0.5%，或 GPU copy engine 如何避免占用 SM）。"
+      anchor_low: "只停留在概念名词堆砌、愿景喊口号或照念 README。"
+    frontier_depth:
+      name: "前沿深度"
+      weight: 0.24
+      question: "是否触及真正推进技术边界的研究成果、未解硬骨头或范式转向？"
+      anchor_high: "深入剖析形式化验证（Lean 4）检验 AI 代码、Megakernel 编译器、RLVR 奖励黑客、机制可解释性实用化转向等前沿一线问题。"
+      anchor_low: "老生常谈的 RAG 入门、基础 Prompt 技巧或重复业内早已形成共识的观点。"
+    first_principles:
+      name: "一手性与第一性原理"
+      weight: 0.20
+      question: "是否来自一线构建者/核心研究员本人的原创心智模型，而非二道贩子转述？"
+      anchor_high: "核心作者、团队负责人或论文一作亲自拆解直觉与推演逻辑（优先原片/原访谈，淘汰二手解说）。"
+      anchor_low: "博主翻读通稿/搬运推文的二手解读、情绪化站队或八卦闲聊。"
+    longevity:
+      name: "知识半衰期（去新闻化）"
+      weight: 0.16
+      question: "6 个月甚至 2 年后再回看，核心洞察是否依然成立？"
+      anchor_high: "即便底层模型换代两轮，其系统权衡、评测方法论或第一性原理分析依然有效。"
+      anchor_low: "下周发布新版本模型后即刻过期的跑分快讯、价格对比、发版播报或融资新闻。"
+    signal_density:
+      name: "信噪比密度"
+      weight: 0.12
+      question: "剔除寒暄、广告、公关话术后的硬核信息占比有多高？"
+      anchor_high: "全程紧扣技术与思考主线，几乎每 10 分钟都有值得记笔记的架构细节或洞见。"
+      anchor_low: "2 小时播客里 70% 是商业客套、自我宣传或泛泛而谈。"
+  calibration_anchors:
+    gold_9_5:
+      - "Lauren Tan (@poteto) 分享 SpaceXSI / Grok Bot 如何构建 Software Factory、feedback loops、pstack 与用 Lean 4 对 AI 代码做形式化验证"
+      - "GPU MODE 硬核讲座：Formalizing PTX in Lean / Helion Megakernels / NCCL Copy Engine 零 SM 占用通信"
+      - "Boris Cherny 深度拆解 Claude Code 的 Agent Harness 设计与长程 Coding 工作流演进"
+      - "Neel Nanda / AXRP 作者级深挖机制可解释性转向、Reward Hacking 与 METR 时间跨度评测"
+    pass_7_5:
+      - "一线工程团队在会议上分享 30 分钟生产级 Eval 踩坑复盘或推理框架性能调优，方法扎实但突破性中等"
+    reject_below_5:
+      - "『今天某公司发布了 XX 模型，跑分全面碾压！』（短期发版新闻）"
+      - "『我扒完土豆姐的帖总结了 5 条』或『AI 圈第一 CP 时间线梳理』（二手搬运/八卦）"
+      - "『Top 10 AI Coding Tools You Must Try in 2027』（浅层工具盘点/营销）"
+      - "大厂 3 分钟产品发布宣传片或缺乏技术实质的融资/股价点评"
+
+selection:
+  daily_target: 10
+  min_composite_score: 7.2        # 低于此质量底线绝不凑数，宁缺毋滥
+  max_per_source: 2               # 同一频道/播客单日最多入选 2 条
+  max_per_person: 2               # 同一关键人物单日最多入选 2 条
+  max_chinese_items: 3            # 英文一手源为主，中文精选上限 3 条
+  lookback_hours: 96              # Layer 1 订阅源拉取窗口（小时）
+  radar_lookback_days: 14         # Layer 2 人物与议题雷达窗口（天）
+  backlog_max_age_days: 21        # 高分未推送内容在候选池中的最长保鲜期（天）
+  min_duration_seconds: 480       # 默认最小时长 8 分钟，硬过滤 Shorts 与 2 分钟发版宣传片
+  max_stage1_candidates: 60       # Stage 1 粗筛上限
+  max_stage2_deep_eval: 24        # 抓取完整字幕并做 Stage 2 深度打分的上限
+
+tracks:
+  ai_infra:
+    label: "AI Infra & 系统"
+    short_label: "Infra"
+    min_items: 2
+    max_items: 4
+    weight: 1.05
+    description: >-
+      推理加速、CUDA/Triton/PTX 内核与编译器、Megakernels、算子优化、
+      NCCL/NVSHMEM 通信、量化与低精度训练、分布式系统、vLLM/SGLang/FlashInfer、
+      GPU 硬件架构与形式化验证内核。
+  agent_eval:
+    label: "Agent 架构 & Eval"
+    short_label: "Agent"
+    min_items: 2
+    max_items: 4
+    weight: 1.05
+    description: >-
+      一线工程团队如何规模化构建 Coding Agents / Software Factories、
+      Agent Harness 与反馈闭环、Context Engineering、AI 生成代码的形式化验证（如 Lean 4）、
+      工具调用与环境设计、严谨的 Eval 体系与错误分析（Error Analysis）。
+  frontier_thought:
+    label: "前沿算法 & 思想"
+    short_label: "Frontier"
+    min_items: 2
+    max_items: 4
+    weight: 1.0
+    description: >-
+      预训练/后训练/RLVR 新范式、测试时计算、世界模型与持续学习、
+      机制可解释性（Mechanistic Interpretability）、安全对齐与奖励黑客缓解、
+      顶级研究员与技术领袖的第一性原理深度长访谈。
+
+rubric_weights:
+  rd_nourishment: 0.28
+  frontier_depth: 0.24
+  first_principles: 0.20
+  longevity: 0.16
+  signal_density: 0.12
+
+anti_news:
+  # Stage 0 标题硬拦截关键词（命中即直接丢弃）
+  hard_reject_patterns:
+    - "(?i)\\b(ai news|daily ai news|weekly ai news|news roundup|this week in ai news)\\b"
+    - "(?i)\\b(just dropped|just released|changed everything|game over|is dead|rip |kills )\\b"
+    - "(?i)\\b(top \\d+ ai tools|best ai tools|make money with ai|passive income)\\b"
+    - "(?i)\\b(breaking:|urgent:|insane new|mind.?blowing|you won't believe|shocking)\\b"
+    - "(?i)(#shorts|official trailer|launch teaser|product keynote recap|100 seconds)"
+    - "(?i)(真谈上了|恋爱|八卦|CP|土味短剧|副业变现|月入过万|震惊|彻底炸裂|刚发布|我扒完)"
+  soft_penalty_keywords:
+    - "announcement"
+    - "release"
+    - "launch"
+    - "benchmark"
+    - "pricing"
+    - "stock"
+    - "valuation"
+    - "funding"
+    - "rumor"
+    - "drama"
+    - "发布会"
+    - "融资"
+    - "股价"
+    - "快讯"
+    - "盘点"
+  editorial_rules:
+    - "严禁入选纯新闻播报类内容（如『今天发布了某模型』『某公司融资XX亿』『某榜单第一』），除非视频核心是作者/架构师深入剖析底层技术原理、失败教训或系统设计取舍。"
+    - "严禁入选二手搬运/情绪解读/八卦类视频（如『我扒完XX的帖总结了5条』），永远优先原人、原片、原访谈的一手来源。"
+    - "严禁入选浅层工具测评、Prompt 合集、无实证的营销宣讲。"
+    - "强烈偏好一线作者、核心工程师、研究员本人的第一手分享、深度技术讲座（如 GPU MODE、Simons、Stanford Seminars）、以及 30 分钟以上的高密度访谈。"
+    - "如果视频/播客来自知名实践者（如 Lauren Tan/@poteto、Boris Cherny、Tri Dao、Hamel Husain、Neel Nanda 等）讨论真实工程实践、形式化验证、系统瓶颈或研发心法，应重点提炼其可迁移的方法论。"
+
+# 用户可在网页端点击「太水 / 收藏」后导出并粘贴到此处，持续校准品味
+user_feedback:
+  boost_keywords:
+    - "formal verification"
+    - "Lean 4"
+    - "software factory"
+    - "agent harness"
+    - "megakernel"
+    - "PTX"
+    - "Triton"
+    - "error analysis"
+    - "mechanistic interpretability"
+    - "reward hacking"
+    - "RLVR"
+  blocked_channels: []
+  blocked_keywords: []

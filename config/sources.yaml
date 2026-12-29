@@ -1,0 +1,254 @@
+# Layer 1: Verified Curated High-Signal Sources
+# - YouTube channels support `channel_id` (UC...) and/or `handle` (@handle, auto-resolved & cached).
+# - Podcasts support direct `feed_url` and/or `apple_podcast_id` (auto-resolved via iTunes Lookup API & cached).
+# - `strict_filter: true` tells the triage stage that the source mixes general/promo content with deep AI talks,
+#   so only substantive technical/researcher episodes should pass.
+
+youtube_channels:
+  # --- Track 1: AI Infra, Kernels, Compilers & ML Systems ---
+  - id: yt_gpu_mode
+    name: "GPU MODE"
+    handle: "@GPUMODE"
+    track: ai_infra
+    language: en
+    priority: 1.20
+    min_duration_seconds: 900
+    notes: "顶级 CUDA / Triton / PTX / Megakernel / GPU 编译器与形式化验证硬核讲座"
+
+  - id: yt_andrej_karpathy
+    name: "Andrej Karpathy"
+    channel_id: "UCXUPKJO5MZQN11PqgIvyuvQ"
+    handle: "@AndrejKarpathy"
+    track: ai_infra
+    language: en
+    priority: 1.25
+    min_duration_seconds: 600
+    notes: "从零构建 LLM / 系统底层直觉 / Software 3.0 标杆级长视频"
+
+  - id: yt_umar_jamil
+    name: "Umar Jamil"
+    channel_id: "UCtAcpQcYerN8xxZJYTfWBMw"
+    handle: "@umarjamilai"
+    track: ai_infra
+    language: en
+    priority: 1.15
+    min_duration_seconds: 900
+    notes: "逐行拆解 Transformer / vLLM / FlashAttention / 推理系统的深度实现讲解"
+
+  - id: yt_stanford_mlsys
+    name: "Stanford MLSys Seminars"
+    channel_url: "https://www.youtube.com/c/stanfordmlsysseminars"
+    track: ai_infra
+    language: en
+    priority: 1.15
+    min_duration_seconds: 1200
+    notes: "斯坦福 ML Systems 研讨会，聚焦推理系统、硬件协同、AI Infra 实战"
+
+  - id: yt_pytorch
+    name: "PyTorch"
+    handle: "@PyTorch"
+    track: ai_infra
+    language: en
+    priority: 0.95
+    strict_filter: true
+    min_duration_seconds: 900
+    notes: "仅保留 torch.compile、编译器、分布式训练、内核优化等深度技术演讲"
+
+  # --- Track 2: Agent Architecture, Coding Engineering & Evals ---
+  - id: yt_ai_engineer
+    name: "AI Engineer"
+    handle: "@aiDotEngineer"
+    track: agent_eval
+    language: en
+    priority: 1.15
+    strict_filter: true
+    min_duration_seconds: 720
+    notes: "AI Engineer Summit / World's Fair 一线工程团队演讲（Coding Agents、Harness、Eval、Context Engineering）"
+
+  - id: yt_hamel_husain
+    name: "Hamel Husain"
+    channel_id: "UC__dUuqF5w4OnbW221JxmKg"
+    handle: "@hamelhusain7140"
+    track: agent_eval
+    language: en
+    priority: 1.20
+    min_duration_seconds: 600
+    notes: "LLM Eval 与 Error Analysis 领域黄金标准实战频道"
+
+  - id: yt_anthropic
+    name: "Anthropic"
+    handle: "@anthropic-ai"
+    track: agent_eval
+    language: en
+    priority: 1.05
+    strict_filter: true
+    min_duration_seconds: 720
+    notes: "严格过滤短宣传片，仅保留工程架构、Claude Code、机制可解释性与安全研究深度访谈"
+
+  # --- Track 3: Frontier Research, Interpretability, Alignment & Thought Leaders ---
+  - id: yt_simons_institute
+    name: "Simons Institute"
+    channel_id: "UCW1C2xOfXsIzPgjXyuhkw9g"
+    track: frontier_thought
+    language: en
+    priority: 1.15
+    strict_filter: true
+    min_duration_seconds: 1500
+    notes: "UC Berkeley Simons 理论计算研究所，聚焦深度学习理论、大模型机制与对齐前沿研讨会"
+
+  - id: yt_neel_nanda
+    name: "Neel Nanda"
+    handle: "@neelnanda2469"
+    track: frontier_thought
+    language: en
+    priority: 1.20
+    min_duration_seconds: 900
+    notes: "Google DeepMind 机制可解释性负责人深度讲解与实操演练"
+
+  - id: yt_yannic_kilcher
+    name: "Yannic Kilcher"
+    handle: "@YannicKilcher"
+    track: frontier_thought
+    language: en
+    priority: 1.05
+    strict_filter: true
+    min_duration_seconds: 900
+    notes: "硬核论文精读与批判性技术拆解（过滤掉纯 ML News 快讯期）"
+
+  - id: yt_mlst
+    name: "Machine Learning Street Talk"
+    channel_id: "UCMLtBahI5DMrt0NPvDSoIRQ"
+    track: frontier_thought
+    language: en
+    priority: 1.20
+    min_duration_seconds: 1500
+    notes: "高密度学术与前沿 AI 思想深度辩论"
+
+  - id: yt_robert_miles
+    name: "Robert Miles AI Safety"
+    channel_id: "UCLB7AzTwc6VFZrBsO2ucBMg"
+    track: frontier_thought
+    language: en
+    priority: 1.10
+    min_duration_seconds: 600
+    notes: "AI 安全与对齐底层核心问题深度拆解"
+
+  - id: yt_stanford_online
+    name: "Stanford Online"
+    handle: "@stanfordonline"
+    track: frontier_thought
+    language: en
+    priority: 1.00
+    strict_filter: true
+    min_duration_seconds: 1500
+    notes: "严格过滤非 AI 课程，仅保留 CS25/CS229/CS336/AI 前沿客座讲座"
+
+podcasts:
+  # --- English First-Hand Deep-Dive Podcasts ---
+  - id: pod_dwarkesh
+    name: "Dwarkesh Podcast"
+    feed_url: "https://api.substack.com/feed/podcast/69345.rss"
+    track: frontier_thought
+    language: en
+    priority: 1.25
+    strict_filter: true
+    min_duration_seconds: 1800
+    notes: "全球最高研究密度的前沿 AI 大拿长访谈（过滤历史/非 AI 期数）"
+
+  - id: pod_latent_space
+    name: "Latent Space: The AI Engineer Podcast"
+    feed_url: "https://api.substack.com/feed/podcast/1084089.rss"
+    track: agent_eval
+    language: en
+    priority: 1.20
+    strict_filter: true
+    min_duration_seconds: 1200
+    notes: "一线 AI 工程师深度访谈：Agent、Coding、Eval、Inference Infra（过滤纯周报快讯）"
+
+  - id: pod_axrp
+    name: "AXRP - the AI X-risk Research Podcast"
+    feed_url: "https://feeds.libsyn.com/312947/rss"
+    track: frontier_thought
+    language: en
+    priority: 1.20
+    min_duration_seconds: 1800
+    notes: "论文作者本人逐节深挖对齐、可解释性、Reward Hacking 与 METR 评测研究"
+
+  - id: pod_mlst
+    name: "Machine Learning Street Talk (Audio)"
+    apple_podcast_id: "1510472996"
+    track: frontier_thought
+    language: en
+    priority: 1.15
+    min_duration_seconds: 1800
+    notes: "MLST 播客主 Feed，与 YouTube 去重互补"
+
+  - id: pod_80k_hours
+    name: "The 80,000 Hours Podcast"
+    apple_podcast_id: "1245002988"
+    track: frontier_thought
+    language: en
+    priority: 1.10
+    strict_filter: true
+    min_duration_seconds: 2400
+    notes: "严格过滤非 AI 期数，仅保留 2-3 小时前沿 AI 研究员/安全/Scaling 深度长谈"
+
+  - id: pod_training_data
+    name: "Training Data (Sequoia Capital)"
+    apple_podcast_id: "1750736528"
+    track: agent_eval
+    language: en
+    priority: 1.05
+    strict_filter: true
+    min_duration_seconds: 1200
+    notes: "红杉一线 AI 研究员与构建者访谈（过滤偏纯商业/投资宣传期数，保留技术与范式深度）"
+
+  - id: pod_no_priors
+    name: "No Priors"
+    feed_url: "https://feeds.megaphone.fm/nopriors"
+    track: frontier_thought
+    language: en
+    priority: 1.00
+    strict_filter: true
+    min_duration_seconds: 1200
+    notes: "仅保留一线基础模型/算力/安全/Agent 技术领袖深度访谈"
+
+  - id: pod_cognitive_revolution
+    name: "The Cognitive Revolution"
+    feed_url: "https://www.cognitiverevolution.ai/latest/rss/"
+    track: agent_eval
+    language: en
+    priority: 1.05
+    strict_filter: true
+    min_duration_seconds: 1500
+    notes: "Nathan Labenz 深度技术与评测长访谈"
+
+  - id: pod_lex_fridman
+    name: "Lex Fridman Podcast"
+    feed_url: "https://lexfridman.com/feed/podcast/"
+    track: frontier_thought
+    language: en
+    priority: 1.10
+    strict_filter: true
+    min_duration_seconds: 2400
+    notes: "严格只保留 AI 研究员/核心工程架构师（如 Boris Cherny、Karpathy、Dario 等）深度期数"
+
+  - id: pod_stanford_mlsys
+    name: "Stanford MLSys Seminar (Podcast)"
+    apple_podcast_id: "1603927994"
+    track: ai_infra
+    language: en
+    priority: 1.15
+    min_duration_seconds: 1200
+    notes: "斯坦福 MLSys 研讨会音频 Feed"
+
+  # --- Select High-Signal Chinese Deep-Dive Sources (strictly filtered, capped at max_chinese_items) ---
+  - id: pod_sv101
+    name: "硅谷101"
+    feed_url: "https://feeds.fireside.fm/sv101/rss"
+    track: ai_infra
+    language: zh
+    priority: 0.95
+    strict_filter: true
+    min_duration_seconds: 1500
+    notes: "仅保留深入硅谷一线芯片/算力/Agent 工程与核心研究员对话的高密度期数，过滤泛新闻泛商业期"

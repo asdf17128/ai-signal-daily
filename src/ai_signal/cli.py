@@ -1,0 +1,140 @@
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+
+from ai_signal.config import load_config
+from ai_signal.curation.pipeline import run_curation_pipeline
+from ai_signal.models import DailyDigest
+from ai_signal.publishing.feed import write_feeds
+from ai_signal.publishing.markdown_archive import write_markdown_archive
+from ai_signal.publishing.site_builder import build_static_site
+from ai_signal.storage import StateStore
+
+
+def _setup_logging(verbose: bool) -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    store = StateStore(config.state_dir)
+    digest = run_curation_pipeline(
+        config,
+        store,
+        target_date=args.date,
+        use_llm=not args.no_llm,
+        skip_radar=args.skip_radar,
+    )
+    digests = store.load_all_digests()
+    build_static_site(digests, config)
+    write_feeds(digests, config)
+    write_markdown_archive(digests, config.archive_dir)
+
+    print(
+        f"✓ Issue #{digest.issue_number:03d} ({digest.date}) built: "
+        f"{len(digest.entries)} entries selected "
+        f"(ingested={digest.stats.ingested_total}, "
+        f"stage1={digest.stats.after_stage1_triage}, "
+        f"transcripts={digest.stats.transcripts_fetched}, "
+        f"tokens={digest.stats.prompt_tokens}+{digest.stats.completion_tokens})"
+    )
+    return 0
+
+
+def cmd_build_site(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    store = StateStore(config.state_dir)
+    digests = store.load_all_digests()
+    index_path = build_static_site(digests, config)
+    atom_path, rss_path = write_feeds(digests, config)
+    write_markdown_archive(digests, config.archive_dir)
+    print(f"✓ Built static site ({len(digests)} issues): {index_path}")
+    print(f"  Atom feed: {atom_path}")
+    print(f"  RSS feed:  {rss_path}")
+    return 0
+
+
+def cmd_seed_demo(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    store = StateStore(config.state_dir)
+    sample_path = config.root_dir / "data" / "sample_digest.json"
+    if not sample_path.exists():
+        print(f"Sample file not found: {sample_path}", file=sys.stderr)
+        return 1
+    raw = json.loads(sample_path.read_text(encoding="utf-8"))
+    digest = DailyDigest.model_validate(raw)
+    store.save_digest(digest)
+    store.mark_published(digest.entries, digest.date)
+    digests = store.load_all_digests()
+    index_path = build_static_site(digests, config)
+    write_feeds(digests, config)
+    write_markdown_archive(digests, config.archive_dir)
+    print(f"✓ Seeded Issue #{digest.issue_number:03d} ({digest.date}) with {len(digest.entries)} entries.")
+    print(f"  Site built at: {index_path}")
+    return 0
+
+
+def cmd_validate_config(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    print(f"✓ profile.yaml valid: {len(config.profile.tracks)} tracks, target={config.profile.selection.daily_target}/day")
+    print(
+        f"✓ sources.yaml valid: {len(config.sources.youtube_channels)} YouTube channels, "
+        f"{len(config.sources.podcasts)} podcasts"
+    )
+    print(
+        f"✓ watchlist.yaml valid: {len(config.watchlist.people_radar.people)} VIP people, "
+        f"{len(config.watchlist.topic_radar.queries)} topic queries, "
+        f"HN enabled={config.watchlist.community_discovery.hacker_news.enabled}"
+    )
+    print(
+        f"✓ LLM config: provider={config.llm_provider}, model={config.llm_model}, "
+        f"api_key_set={bool(config.llm_api_key)}"
+    )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="ai-signal",
+        description="AI Signal Daily — anti-news, R&D-first daily AI video & podcast curation CLI",
+    )
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="Project root directory")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Enable debug logging")
+
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_run = sub.add_parser("run", help="Run full daily ingestion, LLM curation, and site/RSS build")
+    p_run.add_argument("--date", type=str, default=None, help="Target digest date (YYYY-MM-DD)")
+    p_run.add_argument("--no-llm", action="store_true", help="Run without LLM calls (heuristic fallback)")
+    p_run.add_argument("--skip-radar", action="store_true", help="Skip Layer 2/3 radar discovery")
+    p_run.set_defaults(func=cmd_run)
+
+    p_build = sub.add_parser("build-site", help="Rebuild static site, RSS/Atom feeds, and Markdown archive from state/")
+    p_build.set_defaults(func=cmd_build_site)
+
+    p_seed = sub.add_parser("seed-demo", help="Seed initial showcase issue from data/sample_digest.json and build site")
+    p_seed.set_defaults(func=cmd_seed_demo)
+
+    p_val = sub.add_parser("validate-config", help="Validate YAML configuration files and environment")
+    p_val.set_defaults(func=cmd_validate_config)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    _setup_logging(args.verbose)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

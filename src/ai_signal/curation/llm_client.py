@@ -1,0 +1,227 @@
+from __future__ import annotations
+
+import json
+import logging
+import re
+import time
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+
+logger = logging.getLogger(__name__)
+
+CODE_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
+
+
+@dataclass
+class TokenUsage:
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+    def add(self, prompt: int, completion: int) -> None:
+        self.prompt_tokens += int(prompt or 0)
+        self.completion_tokens += int(completion or 0)
+
+
+class LLMError(RuntimeError):
+    """Raised when an LLM API call fails after retries."""
+
+
+class UnifiedLLMClient:
+    """Provider-agnostic structured JSON LLM client (Gemini, OpenAI-compatible, Anthropic)."""
+
+    def __init__(
+        self,
+        *,
+        provider: str,
+        api_key: str,
+        model: str,
+        base_url: str = "",
+        timeout: float = 90.0,
+        max_retries: int = 3,
+    ) -> None:
+        self.provider = provider.lower().strip()
+        self.api_key = api_key
+        self.model = model
+        self.base_url = base_url.rstrip("/")
+        self.max_retries = max_retries
+        self.usage = TokenUsage()
+        self._client = httpx.Client(timeout=timeout)
+
+    def complete_json(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        model_override: str | None = None,
+        temperature: float = 0.2,
+    ) -> dict[str, Any]:
+        if not self.api_key:
+            raise LLMError("LLM_API_KEY is not configured.")
+
+        target_model = model_override or self.model
+        last_exc: Exception | None = None
+
+        for attempt in range(self.max_retries):
+            try:
+                if self.provider == "gemini":
+                    raw_text = self._call_gemini(target_model, system_prompt, user_prompt, temperature)
+                elif self.provider == "anthropic":
+                    raw_text = self._call_anthropic(target_model, system_prompt, user_prompt, temperature)
+                elif self.provider in ("openai", "openai_compatible", "deepseek", "openrouter"):
+                    raw_text = self._call_openai_compatible(
+                        target_model, system_prompt, user_prompt, temperature
+                    )
+                else:
+                    raise LLMError(f"Unsupported LLM_PROVIDER: {self.provider}")
+
+                return extract_json_object(raw_text)
+            except Exception as exc:
+                last_exc = exc
+                if attempt < self.max_retries - 1:
+                    wait_s = 2.0 * (2**attempt)
+                    logger.warning(
+                        "LLM call failed (attempt %d/%d, provider=%s): %s; retrying in %.1fs",
+                        attempt + 1,
+                        self.max_retries,
+                        self.provider,
+                        exc,
+                        wait_s,
+                    )
+                    time.sleep(wait_s)
+                    continue
+                raise LLMError(f"LLM request failed after {self.max_retries} attempts: {exc}") from exc
+
+        assert last_exc is not None
+        raise LLMError(str(last_exc))
+
+    def _call_gemini(
+        self, model: str, system_prompt: str, user_prompt: str, temperature: float
+    ) -> str:
+        base = self.base_url or "https://generativelanguage.googleapis.com/v1beta"
+        url = f"{base}/models/{model}:generateContent"
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": temperature,
+                "responseMimeType": "application/json",
+            },
+        }
+        resp = self._client.post(url, params={"key": self.api_key}, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+
+        meta = data.get("usageMetadata") or {}
+        self.usage.add(
+            meta.get("promptTokenCount", 0),
+            meta.get("candidatesTokenCount", 0),
+        )
+        candidates = data.get("candidates") or []
+        if not candidates:
+            raise LLMError(f"Gemini returned no candidates: {data}")
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        text = "".join(str(p.get("text", "")) for p in parts)
+        if not text.strip():
+            raise LLMError("Gemini returned empty response text")
+        return text
+
+    def _call_openai_compatible(
+        self, model: str, system_prompt: str, user_prompt: str, temperature: float
+    ) -> str:
+        base = self.base_url or "https://api.openai.com/v1"
+        url = f"{base}/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        payload: dict[str, Any] = {
+            "model": model,
+            "temperature": temperature,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "response_format": {"type": "json_object"},
+        }
+        resp = self._client.post(url, headers=headers, json=payload)
+        if resp.status_code == 400 and "response_format" in resp.text:
+            payload.pop("response_format", None)
+            resp = self._client.post(url, headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+
+        usage = data.get("usage") or {}
+        self.usage.add(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+        choices = data.get("choices") or []
+        if not choices:
+            raise LLMError(f"OpenAI-compatible API returned no choices: {data}")
+        return str((choices[0].get("message") or {}).get("content") or "")
+
+    def _call_anthropic(
+        self, model: str, system_prompt: str, user_prompt: str, temperature: float
+    ) -> str:
+        base = self.base_url or "https://api.anthropic.com/v1"
+        url = f"{base}/messages"
+        headers = {
+            "x-api-key": self.api_key,
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        }
+        payload = {
+            "model": model,
+            "max_tokens": 4096,
+            "temperature": temperature,
+            "system": system_prompt,
+            "messages": [{"role": "user", "content": user_prompt}],
+        }
+        resp = self._client.post(url, headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+
+        usage = data.get("usage") or {}
+        self.usage.add(usage.get("input_tokens", 0), usage.get("output_tokens", 0))
+        blocks = data.get("content") or []
+        text = "".join(str(b.get("text", "")) for b in blocks if b.get("type") == "text")
+        if not text.strip():
+            raise LLMError("Anthropic returned empty response text")
+        return text
+
+    def close(self) -> None:
+        self._client.close()
+
+    def __enter__(self) -> UnifiedLLMClient:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        self.close()
+
+
+def extract_json_object(raw_text: str) -> dict[str, Any]:
+    """Parse JSON safely even if wrapped in Markdown fences or surrounded by notes."""
+    text = raw_text.strip()
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+
+    fence_match = CODE_FENCE_RE.search(text)
+    if fence_match:
+        try:
+            parsed = json.loads(fence_match.group(1))
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            pass
+
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        parsed = json.loads(text[start : end + 1])
+        if isinstance(parsed, dict):
+            return parsed
+
+    raise ValueError(f"Could not extract valid JSON object from LLM output: {text[:240]}")

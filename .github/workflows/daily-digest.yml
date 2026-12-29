@@ -1,0 +1,97 @@
+name: Daily AI Signal Curation & Pages Deploy
+
+on:
+  schedule:
+    # Runs daily at 23:00 UTC (07:00 Beijing Time / 15:00 PST)
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      no_llm:
+        description: "Run without LLM API key (heuristic dry run)"
+        required: false
+        default: "false"
+        type: boolean
+      skip_radar:
+        description: "Skip Layer 2/3 radar discovery for faster run"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ai-signal-daily-pages"
+  cancel-in-progress: false
+
+jobs:
+  curate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run daily curation pipeline
+        env:
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'gemini-2.5-flash' }}
+          LLM_TRIAGE_MODEL: ${{ vars.LLM_TRIAGE_MODEL || '' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || '' }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL || 'https://blog.vinividivici.top' }}
+        run: |
+          FLAGS=""
+          if [ "${{ inputs.no_llm }}" = "true" ] || [ -z "${LLM_API_KEY}" ]; then
+            echo "::notice::LLM_API_KEY not set (or no_llm=true); rebuilding site or running heuristic fallback."
+            FLAGS="$FLAGS --no-llm"
+          fi
+          if [ "${{ inputs.skip_radar }}" = "true" ]; then
+            FLAGS="$FLAGS --skip-radar"
+          fi
+          ai-signal validate-config
+          ai-signal run $FLAGS
+
+      - name: Commit updated state, archive, and site data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/ archive/ site/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(digest): daily AI signal curation $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "site"
+
+  deploy-pages:
+    needs: curate-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,72 @@
+{
+  "yt:O_zcc6Xl12g": {
+    "title": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI",
+    "url": "https://www.youtube.com/watch?v=O_zcc6Xl12g",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.53,
+    "status": "published"
+  },
+  "yt:gpumode_lec125_ptx_lean": {
+    "title": "GPU MODE Lecture 125: Formalizing PTX in Lean & GPU Kernel Formal Verification",
+    "url": "https://www.youtube.com/@GPUMODE/videos",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.52,
+    "status": "published"
+  },
+  "pod:lex507_boris_cherny": {
+    "title": "#507 – Boris Cherny & Katelyn Lesse: Anthropic, Claude, Claude Code, AI Agents & the Future of Software Engineering",
+    "url": "https://lexfridman.com/boris-cherny-katelyn-lesse/",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.28,
+    "status": "published"
+  },
+  "yt:TZnJYRTSGVk": {
+    "title": "Achieving Near Speed-of-Light Latency in GPU Collectives (NCCL Copy Engine Offload)",
+    "url": "https://www.youtube.com/watch?v=TZnJYRTSGVk",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.18,
+    "status": "published"
+  },
+  "pod:dwarkesh_sergey_levine_2026": {
+    "title": "Sergey Levine – Will we unlock general-purpose robotics in 2027? & The Most Neglected Trend in AI",
+    "url": "https://www.dwarkesh.com/podcast",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.31,
+    "status": "published"
+  },
+  "yt:JXJptjmoWHE": {
+    "title": "How to Build Evals That Actually Improve Your AI Agents — Hamel Husain",
+    "url": "https://www.youtube.com/watch?v=JXJptjmoWHE",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.1,
+    "status": "published"
+  },
+  "yt:gpumode_lec124_helion": {
+    "title": "GPU MODE Lecture 124: Helion — High-Level Kernel Programming Meets Agents and Megakernels",
+    "url": "https://www.youtube.com/@GPUMODE/videos",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.09,
+    "status": "published"
+  },
+  "pod:axrp_47_metr_horizons": {
+    "title": "AXRP Episode 47 — David Rein on METR Time Horizons & Evaluating Long-Horizon Autonomous Capabilities",
+    "url": "https://axrp.net/",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.06,
+    "status": "published"
+  },
+  "yt:k93o4R145Os": {
+    "title": "Neel Nanda — Our Pivot To Pragmatic Interpretability (Google DeepMind)",
+    "url": "https://www.youtube.com/watch?v=k93o4R145Os",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 9.05,
+    "status": "published"
+  },
+  "pod:sv101_agent_trust_infra": {
+    "title": "当 Agent 成为自主执行与交易主体：身份鉴权、权限隔离与信任基建深度圆桌",
+    "url": "https://sv101.fireside.fm/",
+    "published_digest_date": "2026-12-28",
+    "composite_score": 8.63,
+    "status": "published"
+  }
+}

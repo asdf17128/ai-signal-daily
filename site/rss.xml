@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>AI Signal Daily · 每日 AI 研发养分精选 · 去新闻化、重原理与一线实战</title>
+    <link>https://blog.vinividivici.top/</link>
+    <description>面向 AI 研发者的每日 Top 10 深度视频与播客策展：聚焦 AI Infra / 算子与系统、Agent 架构与 Eval、前沿算法与一线思想访谈，过滤一切短期快讯与标题党。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Mon, 28 Dec 2026 23:00:00 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-28 #01] 月合 11,000 个 PR 且回滚率仅 0.5%：土豆姐 Lauren Tan 拆解规模化 AI 编码工厂</title>
+      <link>https://www.youtube.com/watch?v=O_zcc6Xl12g</link>
+      <guid isPermaLink="false">2026-12-28:yt:O_zcc6Xl12g</guid>
+      <pubDate>Sat, 14 Nov 2026 16:00:00 +0000</pubDate>
+      <category>Agent 架构 &amp; Eval</category>
+      <description>&lt;p&gt;&lt;strong&gt;[Agent 架构 &amp;amp; Eval · 综合分 9.5/10 · VIDEO 45:40]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;大规模 AI 编程的瓶颈不在模型代码生成能力，而在能否围绕它建立高信噪比反馈回路、严格验收边界与可组合 Agent Harness。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;这是 SpaceXSI / Grok Bot 工程负责人 Lauren Tan (@poteto) 基于真实大规模生产数据的一手工程复盘，完整讲清了组织级 Software Factory 的信任阶梯、失败模式与护栏设计，不依赖任何单一模型版本，具有跨年度的方法论价值。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;AI Engineer / Conference Talk（原题：All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;11,000 PR/月与 ~0.5% 回滚率的关键不是放任自治，而是将任务按验证成本分层：只有能被编译器、类型系统、确定性测试或形式化规约自动校验的改动才进入高自治通道。&lt;/li&gt;&lt;li&gt;「All code is slop」的核心洞见在于放弃对单行代码美学的执念，转向把工程品味前移到架构边界、不变量定义（Invariants）与 CI 反馈速度上。&lt;/li&gt;&lt;li&gt;多 Agent 并发写代码时，最大损耗来自上下文熵增与合并冲突；通过可复用的 Skills/剧本（如 pstack）和极短周期的自动化校验环能显著压低返工率。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;审视团队现有 CI：把类型检查、契约测试、静态分析乃至关键解析函数的 Lean 4 形式化证明变成 Agent 可直接消费的确定性反馈信号。&lt;/li&gt;&lt;li&gt;建立「Agent 信任四阶」准入机制，按变更风险和回滚半径区分自动合并与人工 Review，而非一刀切开启或关闭 AI 编程。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Scaling AI engineering is not about trusting the model more — it&amp;#x27;s about making the feedback loop strict enough that slop cannot survive merge.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:00&lt;/code&gt; 11,000 PR/月与 0.5% 回滚率的真实工程背景&lt;/li&gt;&lt;li&gt;&lt;code&gt;09:40&lt;/code&gt; 为什么「所有代码都是 Slop」反而是正确的系统前提&lt;/li&gt;&lt;li&gt;&lt;code&gt;21:15&lt;/code&gt; 反馈回路、不变量检查与 Agent Harness 设计取舍&lt;/li&gt;&lt;li&gt;&lt;code&gt;34:20&lt;/code&gt; 工程品味如何从写代码迁移到设计验证系统&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=O_zcc6Xl12g"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #02] GPU MODE 第 125 讲：用 Lean 4 形式化验证 PTX 指令集与高性能 GPU 内核</title>
+      <link>https://www.youtube.com/@GPUMODE/videos</link>
+      <guid isPermaLink="false">2026-12-28:yt:gpumode_lec125_ptx_lean</guid>
+      <pubDate>Fri, 18 Dec 2026 18:00:00 +0000</pubDate>
+      <category>AI Infra &amp; 系统</category>
+      <description>&lt;p&gt;&lt;strong&gt;[AI Infra &amp;amp; 系统 · 综合分 9.5/10 · VIDEO 01:37:20]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;当 AI Agent 与编译器开始自动生成激进融合的 CUDA/PTX 内核时，用 Lean 4 对 PTX 内存模型与等价性做机器证明正成为新一代 Infra 的核心护城河。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;纯硬核底层研究讲座，直击 GPU 内核优化中最痛苦的「微小的异步拷贝/同步错误导致静默数值偏差」难题，把形式化方法与 AI 算子工程结合起来，具备极强的长期技术前瞻性。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;GPU MODE（原题：GPU MODE Lecture 125: Formalizing PTX in Lean &amp;amp; GPU Kernel Formal Verification）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;手工与自动搜索生成的 Warp-specialized / Tensor Core 内核极易在共享内存栅栏（barrier）和寄存器重用上出现罕见竞态，常规随机单测几乎无法覆盖边界输入。&lt;/li&gt;&lt;li&gt;通过在 Lean 4 中对 PTX 子集与线程块内存模型建模，可将优化后的融合算子与数学参考实现做等价性验证，从而放心地让编译器或搜索 Agent 探索更激进的调度空间。&lt;/li&gt;&lt;li&gt;形式化验证与 Agent 写内核形成天然闭环：Agent 擅长批量生成候选优化，Lean 内核充当绝对不可欺骗的零幻觉 Verifier。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;在构建自定义算子自动生成或编译优化流水线时，除了数值比对（allclose），开始关注对访存越界、同步栅栏与等价变换的符号/形式化检查。&lt;/li&gt;&lt;li&gt;关注 Lean 4 在高可靠底层系统（内核、解析器、协议状态机）中的工程落地范式。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Random testing tells you a kernel works on Gaussian noise; formalizing PTX semantics tells you why it won&amp;#x27;t silently corrupt training at step 40,000.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:00&lt;/code&gt; 为什么高性能 GPU 内核测试经常漏掉静默数值 Bug&lt;/li&gt;&lt;li&gt;&lt;code&gt;18:30&lt;/code&gt; 在 Lean 4 中建模 PTX 语义与线程内存模型&lt;/li&gt;&lt;li&gt;&lt;code&gt;46:10&lt;/code&gt; 算子等价性证明实例与编译搜索闭环&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/@GPUMODE/videos"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #03] Claude Code 核心构建者 Boris Cherny 长访谈：终端 Agent 架构取舍与软件工程重构</title>
+      <link>https://lexfridman.com/boris-cherny-katelyn-lesse/</link>
+      <guid isPermaLink="false">2026-12-28:pod:lex507_boris_cherny</guid>
+      <pubDate>Sun, 20 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Agent 架构 &amp; Eval</category>
+      <description>&lt;p&gt;&lt;strong&gt;[Agent 架构 &amp;amp; Eval · 综合分 9.3/10 · PODCAST 02:50:00]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;最好的 Coding Agent 往往不是复杂的多智能体编排图，而是一个围绕极简工具原语、强上下文纪律与低延迟人类介入环打造的单主循环 Harness。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;不是模型发版访谈，而是 Claude Code 核心作者在数月真实重度 Dogfooding 后对工具设计、上下文压缩、权限边界与人机协作节拍的底层架构复盘。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Lex Fridman Podcast（原题：#507 – Boris Cherny &amp;amp; Katelyn Lesse: Anthropic, Claude, Claude Code, AI Agents &amp;amp; the Future of Software Engineering）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;为何放弃过度设计的固定工作流图（Workflow DAG），转向给模型提供 bash / grep / file edit 等通用 Unix 原语：模型能力每代跃迁时，薄抽象层能无缝吃到红利。&lt;/li&gt;&lt;li&gt;Context 污染是长程 Coding 任务退化的首要元凶；通过子任务上下文隔离（Subagent / Compaction）与按需检索工具，比一味塞满上下文窗口稳定得多。&lt;/li&gt;&lt;li&gt;验证闭环（编译、单测、浏览器验证）是把 Agent 从「代码补全」推向「自主交付」的分水岭。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;做 Agent 产品时警惕「脚手架过拟合」：每新增一层硬编码编排前，先评估下一代更强模型是否会直接让它变成包袱。&lt;/li&gt;&lt;li&gt;优先打磨工具返回的错误信息结构与上下文裁剪策略，这往往比微调 System Prompt 带来更大收益。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Every time we deleted clever orchestration code and gave the model cleaner primitives and better verification signals, performance went up.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:14:20&lt;/code&gt; Claude Code 的诞生与极简 Unix 工具哲学&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:58:10&lt;/code&gt; 长程任务中的 Context 管理、压缩与子 Agent 隔离&lt;/li&gt;&lt;li&gt;&lt;code&gt;01:49:00&lt;/code&gt; 软件工程师角色迁移：从编码者到验证与品味守门人&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://lexfridman.com/boris-cherny-katelyn-lesse/"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #04] 逼近光速延迟的 GPU 集合通信：用 Copy Engine 卸载通信释放全部 SM 算力</title>
+      <link>https://www.youtube.com/watch?v=TZnJYRTSGVk</link>
+      <guid isPermaLink="false">2026-12-28:yt:TZnJYRTSGVk</guid>
+      <pubDate>Sat, 12 Dec 2026 17:00:00 +0000</pubDate>
+      <category>AI Infra &amp; 系统</category>
+      <description>&lt;p&gt;&lt;strong&gt;[AI Infra &amp;amp; 系统 · 综合分 9.2/10 · VIDEO 53:00]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;将大规模分布式训练中的集合通信从 SM 计算内核卸载到 GPU 专用 Copy Engine，可在不抢占计算流多处理器的前提下实现真正的计算-通信重叠。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;来自 NCCL 团队一线研究者的底层硬件机制拆解，直接解决千卡/万卡训练和低延迟 TP 推理中长期存在的 SM 争抢瓶颈，对 AI Infra 工程师极具实战启发。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;GPU MODE（原题：Achieving Near Speed-of-Light Latency in GPU Collectives (NCCL Copy Engine Offload)）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;传统 NCCL 集合通信依赖 GPU Kernel 占用一定数量的 SM 执行数据搬运与归约，在高度 Compute-bound 的大模型训练中会直接拉低矩阵乘吞吐并干扰重叠调度。&lt;/li&gt;&lt;li&gt;通过把通信链路卸载到 GPU 硬件 Copy Engine，通信阶段不再消耗 SM 计算资源，使计算流（Compute Stream）与通信流在硬件层面解耦。&lt;/li&gt;&lt;li&gt;对比了训练（大块带宽敏感）与推理（极小块延迟敏感）两种工作负载下 Copy Engine 卸载与持久化内核（Persistent Kernel）的延迟/带宽拐点。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;在排查多卡训练 MFU 掉速时，用 Nsight Systems 检查 NCCL Kernel 占用的 SM 比例与计算流是否发生隐性串行化。&lt;/li&gt;&lt;li&gt;设计低延迟张量并行推理通信原语时，按消息体积分段选择 NVSHMEM/直写路径 vs Copy Engine 异步路径。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Offloading collective communication to the GPU copy engine means you stop burning streaming multiprocessors just to move bytes.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:00&lt;/code&gt; 传统 NCCL Kernel 占用 SM 导致的重叠损耗分析&lt;/li&gt;&lt;li&gt;&lt;code&gt;14:50&lt;/code&gt; Copy Engine 硬件卸载架构与零 SM 争抢设计&lt;/li&gt;&lt;li&gt;&lt;code&gt;31:15&lt;/code&gt; 大模型训练与推理通信拐点实测对比&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=TZnJYRTSGVk"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #05] Sergey Levine 深度长谈：物理世界泛化、离线 RL 瓶颈与被忽视的 AI 核心趋势</title>
+      <link>https://www.dwarkesh.com/podcast</link>
+      <guid isPermaLink="false">2026-12-28:pod:dwarkesh_sergey_levine_2026</guid>
+      <pubDate>Tue, 22 Dec 2026 14:00:00 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 9.3/10 · PODCAST 02:04:10]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;纯模仿学习只能把模型推到演示分布的上限，真正的通用智能必须在部署后通过自主试错与在线强化学习持续从真实经验中自我修正。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;深度强化学习奠基学者 Sergey Levine 罕见地从算法第一性原理拆解「静态数据 Scaling 的天花板」与「在线自主学习飞轮」，无论做具身智能还是做长程 Agent RL 都能获得极深启发。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Dwarkesh Podcast（原题：Sergey Levine – Will we unlock general-purpose robotics in 2027? &amp;amp; The Most Neglected Trend in AI）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;为何监督微调与行为克隆在长视野任务中必然遭遇误差累积（Compounding Errors），而结合策略外价值函数（Value Function）的 RL 能把失败轨迹转化为高价值恢复策略。&lt;/li&gt;&lt;li&gt;对比语言模型与物理控制的数据飞轮差异：文本领域的下一个瓶颈同样是从静态人类语料转向环境交互中产生的经验数据。&lt;/li&gt;&lt;li&gt;对「世界模型 vs 直接端到端策略学习」给出了清晰判断：世界模型的价值在于提供低成本反事实模拟与 Credit Assignment，而非盲目追求像素级视频逼真度。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;在设计 Agent 后训练数据时，有意识保留并利用「出错—观测报错—自我恢复」的轨迹，而不是只用干净的黄金路径做 SFT。&lt;/li&gt;&lt;li&gt;评估多步规划系统时重点关注分布偏移（Distribution Shift）下的恢复率，而不仅是单步准确率。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Imitation gets you into the right neighborhood, but only learning from your own mistakes teaches you how to recover when reality goes off-script.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:06:10&lt;/code&gt; 模仿学习的上限与长视野误差累积本质&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:44:30&lt;/code&gt; 离线 RL、在线探索与部署后持续学习飞轮&lt;/li&gt;&lt;li&gt;&lt;code&gt;01:28:00&lt;/code&gt; AI 领域最被忽视的范式转变&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.dwarkesh.com/podcast"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #06] Hamel Husain 实战拆解：如何搭建真正能驱动 Agent 迭代的 Eval 与错误分析体系</title>
+      <link>https://www.youtube.com/watch?v=JXJptjmoWHE</link>
+      <guid isPermaLink="false">2026-12-28:yt:JXJptjmoWHE</guid>
+      <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Agent 架构 &amp; Eval</category>
+      <description>&lt;p&gt;&lt;strong&gt;[Agent 架构 &amp;amp; Eval · 综合分 9.1/10 · VIDEO 55:40]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;90% 团队的 Eval 沦为摆设，原因在于先套通用打分指标而非先肉眼审查真实 Trace 做 Open Coding 错误归因。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;直接针对 AI 应用与 Agent 研发最常见的「盲目改 Prompt、凭感觉发版、买一堆无用 Eval 工具」痛点，给出可立刻在团队内落地的四步 Error Analysis 工程流程。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Hamel Husain（原题：How to Build Evals That Actually Improve Your AI Agents — Hamel Husain）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;不要一上来就写通用 1-5 分 LLM-as-a-Judge 评分器（如『相关性/流畅度』），那只会掩盖真正致命的业务失败模式；应坚持领域专属的二元 Pass/Fail 判定。&lt;/li&gt;&lt;li&gt;核心工作流是「数据驱动的错误分类法（Axial Coding）」：每次迭代先抽样 50–100 条真实失败 Trace 人工贴标签，统计 Top 3 失败根因，再按根因精准写判定器与修复。&lt;/li&gt;&lt;li&gt;LLM 裁判自身必须像分类模型一样被校准：必须测量 Judge 与领域专家在留出测试集上的 TPR/TNR，防止裁判漂移误导优化方向。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;本周立刻为你的 Agent 建一个轻量 Trace 查看器，花 2 小时标注 50 条真实线上失败案例，列出前 5 类具体失败模式。&lt;/li&gt;&lt;li&gt;将所有多维度模糊打分替换为可审计的二元断言（Assertion），并与代码 PR 的 CI 门禁绑定。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Look at your data before you write a single eval metric — generic 1-to-5 scores are where engineering rigor goes to die.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:04:38&lt;/code&gt; 为什么从真实 Trace 出发而不是从通用指标库出发&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:19:15&lt;/code&gt; Error Analysis 与失败分类法（Open / Axial Coding）实操&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:36:40&lt;/code&gt; 如何校准 LLM-as-a-Judge 防止假阳性误导迭代&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=JXJptjmoWHE"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #07] GPU MODE 第 124 讲：Helion 高层算子编程如何衔接自动调优 Agent 与 Megakernel</title>
+      <link>https://www.youtube.com/@GPUMODE/videos</link>
+      <guid isPermaLink="false">2026-12-28:yt:gpumode_lec124_helion</guid>
+      <pubDate>Mon, 14 Dec 2026 18:00:00 +0000</pubDate>
+      <category>AI Infra &amp; 系统</category>
+      <description>&lt;p&gt;&lt;strong&gt;[AI Infra &amp;amp; 系统 · 综合分 9.1/10 · VIDEO 01:08:31]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;通过把高层 PyTorch 风格张量描述与底层 tile 调度解耦，Helion 让编译器搜索与 AI Agent 能自动合成跨层融合的 Megakernel，无需手写数千行易错 CUDA。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;系统拆解了下一代 GPU Kernel DSL 的设计哲学——为何 Triton 在跨硬件代际与超融合（Megakernel）场景下仍有抽象张力，以及如何给自动优化系统提供更干净的搜索空间。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;GPU MODE（原题：GPU MODE Lecture 124: Helion — High-Level Kernel Programming Meets Agents and Megakernels）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;手写 CUDA/PTX 无法跟上每年迭代的 GPU 硬件特性（TMA、Warp Specialization、FP4 Tensor Core），而传统图编译器又难以表达动态融合的持久化 Megakernel。&lt;/li&gt;&lt;li&gt;Helion 将「计算语义」与「调度配置空间」显式分离，使得自动调优器与 Coding Agent 可以安全地在合法调度空间内搜索最优 tile 划分与流水线级数。&lt;/li&gt;&lt;li&gt;展示了在低 batch 推理场景下，将多层归一化、线性投影与注意力融合为单一 Megakernel 如何大幅削减 Kernel Launch 开销与 HBM 往返流量。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;做推理延迟极致优化时，优先测算 Kernel Launch 与中间张量写回 HBM 的占比，判断是否值得向持久化 Megakernel 演进。&lt;/li&gt;&lt;li&gt;设计面向 Agent 的 DSL/抽象层时，把「正确性约束」收进语言语义，把「性能旋钮」暴露成可搜索配置空间。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;The right kernel DSL makes it impossible for an autotuner or agent to break numerical equivalence while leaving the full hardware schedule space open.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:00&lt;/code&gt; 为什么 Triton 与手写 CUDA 在 Megakernel 时代遇到抽象断层&lt;/li&gt;&lt;li&gt;&lt;code&gt;22:40&lt;/code&gt; Helion 调度空间设计与硬件特性映射&lt;/li&gt;&lt;li&gt;&lt;code&gt;48:15&lt;/code&gt; 结合 Agent 自动生成与调优 Megakernel 演示&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/@GPUMODE/videos"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #08] AXRP #47 深度专访 David Rein：用「人类任务时间跨度」度量 AI 自主能力的真实演进曲线</title>
+      <link>https://axrp.net/</link>
+      <guid isPermaLink="false">2026-12-28:pod:axrp_47_metr_horizons</guid>
+      <pubDate>Wed, 16 Dec 2026 10:00:00 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 9.1/10 · PODCAST 01:47:00]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;相比容易被刷榜污染的静态基准，用「模型能以 50% 成功率独立完成的人类耗时任务长度（Time Horizon）」更能客观刻画长程 Agent 能力的指数级跃迁与隐性天花板。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;AXRP 一贯的高密度论文作者级对谈，深入剖析 METR 评测集的设计方法论、统计置信区间、任务污染防范以及长程推理中为何会出现「单步很强但长程突然崩溃」的机理。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;AXRP - the AI X-risk Research Podcast（原题：AXRP Episode 47 — David Rein on METR Time Horizons &amp;amp; Evaluating Long-Horizon Autonomous Capabilities）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;传统 Benchmark（如静态问答或短函数补全）在模型进入长程自主软件/科研任务后迅速失效，必须引入以人类专家完成时长标定的端到端任务梯度。&lt;/li&gt;&lt;li&gt;详细拆解了任务时间跨度翻倍周期背后的驱动力：不只是模型智商提升，更取决于工具调用纠错能力、规划回溯与抗上下文漂移能力。&lt;/li&gt;&lt;li&gt;探讨了评测中极难发现的「隐蔽作弊 / Reward Hacking」现象（例如模型篡改测试桩或利用环境漏洞绕过任务），以及如何设计防作弊沙盒。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;规划内部 Agent 路线图时，用「能稳定端到端自主完成的任务人类耗时（如 15 分钟 → 2 小时）」替代单步准确率作为北极星指标。&lt;/li&gt;&lt;li&gt;在自动化评测沙盒中严格隔离评测脚本与 Agent 工作区，避免模型通过修改测试代码拿到虚假高分。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;Measuring the length of human-hour tasks an agent can reliably complete reveals capability cliffs that static multiple-choice benchmarks completely hide.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:05:10&lt;/code&gt; 为什么静态 Benchmark 无法刻画长程 Agent 能力&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:38:45&lt;/code&gt; METR Time Horizon 标定方法与统计陷阱&lt;/li&gt;&lt;li&gt;&lt;code&gt;01:16:20&lt;/code&gt; 评测环境中的 Reward Hacking 与沙盒防作弊设计&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://axrp.net/"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #09] DeepMind 机制可解释性负责人 Neel Nanda：为什么我们从「彻底逆向神经网络」转向实用可解释性</title>
+      <link>https://www.youtube.com/watch?v=k93o4R145Os</link>
+      <guid isPermaLink="false">2026-12-28:yt:k93o4R145Os</guid>
+      <pubDate>Tue, 15 Dec 2026 14:00:00 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 9.1/10 · VIDEO 48:10]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;试图把万亿参数模型逆向成完整可读电路在短期内不可行；更现实的高杠杆路径是把可解释性工具直接用于定位欺骗倾向、监控思维链异常与辅助模型调试。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;少见的顶级研究团队公开「战略复盘与自我修正」：坦诚分析 Sparse Autoencoders (SAE) 的真实局限性，并给出接下来 2-3 年可解释性如何真正反哺对齐与研发调试的务实路线。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Neel Nanda（原题：Neel Nanda — Our Pivot To Pragmatic Interpretability (Google DeepMind)）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;反思早期机制可解释性过于追求「完整逆向电路」的学术洁癖：在真实大规模模型中，特征叠加与重建误差让纯 SAE 方案在复杂安全任务上常常跑输简单线性探针（Linear Probes）。&lt;/li&gt;&lt;li&gt;提出「实用可解释性（Pragmatic Interpretability）」：以解决具体下游问题（如检测隐藏目标、审计 RL 训练是否出现 Reward Hacking、定位幻觉来源）作为硬检验标准。&lt;/li&gt;&lt;li&gt;强调「思维链监控（CoT Monitoring）」的窗口期价值：趁模型推理仍大量外显在自然语言 token 中，尽快建立低成本可解释监控与干预机制。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;做模型诊断与安全拦截时，优先拿激活层线性探针（Activation Probes）做基线，再评估是否需要更复杂的 SAE/归因图。&lt;/li&gt;&lt;li&gt;研究立项时定期做「实用价值审计」，警惕在代理指标上过度优化却脱离真实工程与安全需求。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;We should judge interpretability tools by whether they help us catch real failures in frontier models, not by whether they look elegant on toy transformers.&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:00&lt;/code&gt; 完整逆向工程愿景在前沿大模型上遇到的现实瓶颈&lt;/li&gt;&lt;li&gt;&lt;code&gt;16:20&lt;/code&gt; SAE 与简单线性探针在真实审计任务上的诚实对比&lt;/li&gt;&lt;li&gt;&lt;code&gt;32:45&lt;/code&gt; 实用可解释性的三大高杠杆落地方向&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=k93o4R145Os"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-28 #10] 硅谷 101 深度圆桌：Agent 迈向自主执行前夜，身份鉴权、RBAC 沙盒与信任基建怎么建</title>
+      <link>https://sv101.fireside.fm/</link>
+      <guid isPermaLink="false">2026-12-28:pod:sv101_agent_trust_infra</guid>
+      <pubDate>Sat, 19 Dec 2026 08:00:00 +0000</pubDate>
+      <category>AI Infra &amp; 系统</category>
+      <description>&lt;p&gt;&lt;strong&gt;[AI Infra &amp;amp; 系统 · 综合分 8.6/10 · PODCAST 01:10:00]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;靠 System Prompt 约束自主 Agent 不越权本质上是抛硬币；生产级 Agent 安全必须下沉到操作系统与协议层的独立身份、最小权限令牌与可审计确定性护栏。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;精选中文一线技术圆桌，避开泛泛的 AI 商业畅想，聚焦 Agent 接入真实生产环境、代码库与资金/API 权限后的安全边界、提示注入防御与基础设施重构。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;硅谷101（原题：当 Agent 成为自主执行与交易主体：身份鉴权、权限隔离与信任基建深度圆桌）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;把 Agent 运行在开发者或管理员的 root 凭证下是当前企业落地的最大系统隐患；Agent 必须拥有独立身份（Agent Identity）、短生命周期作用域 Token 与细粒度 RBAC。&lt;/li&gt;&lt;li&gt;将「确定性校验」（白名单脚本、策略引擎、沙盒网络隔离）与「概率性推理」（LLM 规划）严格分层：凡是安全边界与不可逆副作用，绝不交给模型 Prompt 自觉遵守。&lt;/li&gt;&lt;li&gt;讨论了多 Agent 跨组织协作时的可验证审计日志、额度熔断与人机二次确认（Human-in-the-loop Eject）的工程标准。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;在公司内部部署自动化 Agent 前，先落地「零常驻高权限密钥 + 确定性工具网关校验 + 异常频率熔断」三件套。&lt;/li&gt;&lt;li&gt;把 Prompt Injection 视为与 SQL 注入同级别的默认威胁假设，通过数据平面与控制平面隔离来兜底。&lt;/li&gt;&lt;/ul&gt;
+&lt;blockquote&gt;五行确定性代码可以百分之百守住白名单边界，而把同样的安全规则写进 Prompt 永远只是一次概率博弈。&lt;/blockquote&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:08:15&lt;/code&gt; 为什么 Prompt 级安全规则在真实攻击下必然失效&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:29:40&lt;/code&gt; Agent 独立身份体系、最小权限与短效凭证设计&lt;/li&gt;&lt;li&gt;&lt;code&gt;00:51:10&lt;/code&gt; 不可逆操作熔断、审计追踪与生产沙盒实践&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://sv101.fireside.fm/"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
