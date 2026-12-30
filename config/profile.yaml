@@ -9,14 +9,14 @@ site:
   base_url: "https://blog.vinividivici.top"
 
 podcast:
-  title: "AI Signal Daily · 每日 AI 信号"
-  subtitle: "写给一线 Builders 与聪明听众的每日 15–20 分钟硬核 AI 播客"
+  title: "AI早高峰"
+  subtitle: "每天 15 分钟，专业接地气、硬核又有趣生动的一手 AI 播客"
   description: >-
     面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。每天 15–20 分钟，
     剥掉二手通稿与营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。
-  author: "AI Signal Daily"
-  owner_name: "AI Signal Daily"
-  owner_email: "podcast@vinividivici.top"
+  author: "AI早高峰"
+  owner_name: "AI早高峰"
+  owner_email: "asdf17128@gmail.com"
   language: "zh-cn"
   category: "Technology"
   explicit: false

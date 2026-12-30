@@ -4,26 +4,26 @@
   xmlns:content="http://purl.org/rss/1.0/modules/content/"
   xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>AI Signal Daily · 每日 AI 信号</title>
+    <title>AI早高峰</title>
     <link>https://blog.vinividivici.top/</link>
     <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
     <language>zh-cn</language>
-    <copyright>Copyright &#xA9; 2026 AI Signal Daily</copyright>
+    <copyright>Copyright &#xA9; 2026 AI早高峰</copyright>
     <lastBuildDate>Wed, 30 Dec 2026 10:09:53 +0000</lastBuildDate>
     <description>面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。每天 15–20 分钟， 剥掉二手通稿与营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。</description>
-    <itunes:subtitle>写给一线 Builders 与聪明听众的每日 15–20 分钟硬核 AI 播客</itunes:subtitle>
+    <itunes:subtitle>每天 15 分钟，专业接地气、硬核又有趣生动的一手 AI 播客</itunes:subtitle>
     <itunes:summary>面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。每天 15–20 分钟， 剥掉二手通稿与营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。</itunes:summary>
-    <itunes:author>AI Signal Daily</itunes:author>
+    <itunes:author>AI早高峰</itunes:author>
     <itunes:type>episodic</itunes:type>
     <itunes:explicit>false</itunes:explicit>
     <itunes:owner>
-      <itunes:name>AI Signal Daily</itunes:name>
-      <itunes:email>podcast@vinividivici.top</itunes:email>
+      <itunes:name>AI早高峰</itunes:name>
+      <itunes:email>asdf17128@gmail.com</itunes:email>
     </itunes:owner>
     <itunes:image href="https://blog.vinividivici.top/assets/podcast-cover.jpg" />
     <image>
       <url>https://blog.vinividivici.top/assets/podcast-cover.jpg</url>
-      <title>AI Signal Daily · 每日 AI 信号</title>
+      <title>AI早高峰</title>
       <link>https://blog.vinividivici.top/</link>
     </image>
     <itunes:category text="Technology" />
@@ -53,7 +53,7 @@
 <p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
       <enclosure url="https://blog.vinividivici.top/audio/episodes/2026-12-30.mp3" length="13911140" type="audio/mpeg" />
       <itunes:title>AI写代码越来越快，该用编译器焊死还是拆掉护栏？｜12.30</itunes:title>
-      <itunes:author>AI Signal Daily</itunes:author>
+      <itunes:author>AI早高峰</itunes:author>
       <itunes:summary>从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。</itunes:summary>
       <itunes:duration>14:29</itunes:duration>
       <itunes:episode>2</itunes:episode>
