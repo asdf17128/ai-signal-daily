@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-30",
+  "issue_number": 2,
+  "generated_at": "2026-12-30T03:24:00.743354Z",
+  "editorial_overview": "今日共遴选 10 条高信噪比深度内容，覆盖 AI Infra & 系统、Agent 架构 & Eval、前沿算法 & 思想。均已过滤短期发版快讯与标题党，聚焦可沉淀为长期研发能力的原理与一线工程实战。",
+  "entries": [
+    {
+      "item_id": "yt:96jN2OCOfLs",
+      "rank": 1,
+      "track": "ai_infra",
+      "track_label": "AI Infra & 系统",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan",
+      "zh_title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan",
+      "one_line_thesis": "Andrej Karpathy (co-founder of OpenAI, former head of AI at Tesla, and now founder of Eureka Labs) talks with Sequoia partner ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "Andrej Karpathy (co-founder of OpenAI, former head of AI at Tesla, and now founder of Eureka Labs) talks with Sequoia partner ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Infra",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.1,
+        "frontier_depth": 8.1,
+        "first_principles": 7.9,
+        "longevity": 8.1,
+        "signal_density": 8.0
+      },
+      "composite_score": 8.05,
+      "url": "https://www.youtube.com/watch?v=96jN2OCOfLs",
+      "source_name": "Sequoia Capital",
+      "author": "Sequoia Capital",
+      "published_at": "2026-12-30T03:23:31.762886Z",
+      "duration_seconds": 1789,
+      "thumbnail_url": "https://i.ytimg.com/vi/96jN2OCOfLs/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Andrej Karpathy",
+      "matched_person": "Andrej Karpathy",
+      "transcript_source": "show_notes",
+      "transcript_words": 22,
+      "evaluated_at": "2026-12-30T03:24:00.741552Z"
+    },
+    {
+      "item_id": "yt:lXUZvyajciY",
+      "rank": 2,
+      "track": "ai_infra",
+      "track_label": "AI Infra & 系统",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Andrej Karpathy — “We’re summoning ghosts, not building animals”",
+      "zh_title": "Andrej Karpathy — “We’re summoning ghosts, not building animals”",
+      "one_line_thesis": "The Andrej Karpathy episode. During this interview, Andrej explains why reinforcement learning is terrible (but everything else is ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "The Andrej Karpathy episode. During this interview, Andrej explains why reinforcement learning is terrible (but everything else is ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Infra",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.1,
+        "frontier_depth": 8.1,
+        "first_principles": 7.9,
+        "longevity": 8.1,
+        "signal_density": 8.0
+      },
+      "composite_score": 8.05,
+      "url": "https://www.youtube.com/watch?v=lXUZvyajciY",
+      "source_name": "Dwarkesh Patel",
+      "author": "Dwarkesh Patel",
+      "published_at": "2026-12-30T03:23:31.762849Z",
+      "duration_seconds": 8768,
+      "thumbnail_url": "https://i.ytimg.com/vi/lXUZvyajciY/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Andrej Karpathy",
+      "matched_person": "Andrej Karpathy",
+      "transcript_source": "show_notes",
+      "transcript_words": 19,
+      "evaluated_at": "2026-12-30T03:24:00.741564Z"
+    },
+    {
+      "item_id": "yt:oUxt3qG3QvE",
+      "rank": 3,
+      "track": "agent_eval",
+      "track_label": "Agent 架构 & Eval",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Poteto's secret to quality AI Code",
+      "zh_title": "Poteto's secret to quality AI Code",
+      "one_line_thesis": "Scott and CJ sit down with Lauren Tan (aka Poteto) of Grok Bot to talk about shipping 3000 PRs a month without drowning in slop.",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "Scott and CJ sit down with Lauren Tan (aka Poteto) of Grok Bot to talk about shipping 3000 PRs a month without drowning in slop."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Agent",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.1,
+        "frontier_depth": 8.1,
+        "first_principles": 7.9,
+        "longevity": 8.1,
+        "signal_density": 8.0
+      },
+      "composite_score": 8.05,
+      "url": "https://www.youtube.com/watch?v=oUxt3qG3QvE",
+      "source_name": "Syntax",
+      "author": "Syntax",
+      "published_at": "2026-12-30T03:23:18.948854Z",
+      "duration_seconds": 1727,
+      "thumbnail_url": "https://i.ytimg.com/vi/oUxt3qG3QvE/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Lauren Tan (poteto / 土豆姐)",
+      "matched_person": "Lauren Tan (poteto / 土豆姐)",
+      "transcript_source": "show_notes",
+      "transcript_words": 25,
+      "evaluated_at": "2026-12-30T03:24:00.741633Z"
+    },
+    {
+      "item_id": "yt:Z-jNqqIYGm4",
+      "rank": 4,
+      "track": "agent_eval",
+      "track_label": "Agent 架构 & Eval",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "here's how i shipped 2,500 PRs last month to production - Lauren Tan https://x.com/poteto",
+      "zh_title": "here's how i shipped 2,500 PRs last month to production - Lauren Tan https://x.com/poteto",
+      "one_line_thesis": "Original: https://x.com/poteto/status/2102050467505430555 \"this was originally supposed to be for Cursor Compile in London.",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "Original: https://x.com/poteto/status/2102050467505430555 \"this was originally supposed to be for Cursor Compile in London."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Agent",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.1,
+        "frontier_depth": 8.1,
+        "first_principles": 7.9,
+        "longevity": 8.1,
+        "signal_density": 8.0
+      },
+      "composite_score": 8.05,
+      "url": "https://www.youtube.com/watch?v=Z-jNqqIYGm4",
+      "source_name": "Balázs Szabó (dLux)",
+      "author": "Balázs Szabó (dLux)",
+      "published_at": "2026-12-30T03:23:18.948836Z",
+      "duration_seconds": 2283,
+      "thumbnail_url": "https://i.ytimg.com/vi/Z-jNqqIYGm4/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Lauren Tan (poteto / 土豆姐)",
+      "matched_person": "Lauren Tan (poteto / 土豆姐)",
+      "transcript_source": "show_notes",
+      "transcript_words": 13,
+      "evaluated_at": "2026-12-30T03:24:00.741645Z"
+    },
+    {
+      "item_id": "yt:SnZcjk62lA0",
+      "rank": 5,
+      "track": "frontier_thought",
+      "track_label": "前沿算法 & 思想",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Anthropic CEO Dario Amodei 在 60 minutes 的訪問",
+      "zh_title": "Anthropic CEO Dario Amodei 在 60 minutes 的訪問",
+      "one_line_thesis": "https://www.youtube.com/watch?v=drOg1MMECHI (修正斷詞)",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "https://www.youtube.com/watch?v=drOg1MMECHI (修正斷詞)"
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Frontier",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.0,
+        "frontier_depth": 8.0,
+        "first_principles": 7.8,
+        "longevity": 8.0,
+        "signal_density": 7.9
+      },
+      "composite_score": 7.95,
+      "url": "https://www.youtube.com/watch?v=SnZcjk62lA0",
+      "source_name": "rogerutb",
+      "author": "rogerutb",
+      "published_at": "2026-12-30T03:23:43.677504Z",
+      "duration_seconds": 4861,
+      "thumbnail_url": "https://i.ytimg.com/vi/SnZcjk62lA0/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Ilya Sutskever / Dario Amodei / Demis Hassabis",
+      "matched_person": "Ilya Sutskever / Dario Amodei / Demis Hassabis",
+      "transcript_source": "show_notes",
+      "transcript_words": 2,
+      "evaluated_at": "2026-12-30T03:24:00.741709Z"
+    },
+    {
+      "item_id": "yt:hQR_VJF6ukk",
+      "rank": 6,
+      "track": "frontier_thought",
+      "track_label": "前沿算法 & 思想",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Extended interview: Dario Amodei",
+      "zh_title": "Extended interview: Dario Amodei",
+      "one_line_thesis": "In this web exclusive, Anthropic CEO Dario Amodei sits down with Jo Ling Kent to discuss the artificial intelligence community's ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "In this web exclusive, Anthropic CEO Dario Amodei sits down with Jo Ling Kent to discuss the artificial intelligence community's ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Frontier",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.0,
+        "frontier_depth": 8.0,
+        "first_principles": 7.8,
+        "longevity": 8.0,
+        "signal_density": 7.9
+      },
+      "composite_score": 7.95,
+      "url": "https://www.youtube.com/watch?v=hQR_VJF6ukk",
+      "source_name": "CBS Sunday Morning",
+      "author": "CBS Sunday Morning",
+      "published_at": "2026-12-30T03:23:43.677487Z",
+      "duration_seconds": 1427,
+      "thumbnail_url": "https://i.ytimg.com/vi/hQR_VJF6ukk/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Ilya Sutskever / Dario Amodei / Demis Hassabis",
+      "matched_person": "Ilya Sutskever / Dario Amodei / Demis Hassabis",
+      "transcript_source": "show_notes",
+      "transcript_words": 21,
+      "evaluated_at": "2026-12-30T03:24:00.741725Z"
+    },
+    {
+      "item_id": "yt:MfMq4sVJSFc",
+      "rank": 7,
+      "track": "frontier_thought",
+      "track_label": "前沿算法 & 思想",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "I lead a Google DeepMind team at 26. If you want to work at an AI company... | Neel Nanda (Part 2)",
+      "zh_title": "I lead a Google DeepMind team at 26. If you want to work at an AI company... | Neel Nanda (Part 2)",
+      "one_line_thesis": "PART 1* — a comprehensive update on mechanistic interpretability: https://www.youtube.com/watch?v=5FdO1MEumbI At 26, ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "PART 1* — a comprehensive update on mechanistic interpretability: https://www.youtube.com/watch?v=5FdO1MEumbI At 26, ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Frontier",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.0,
+        "frontier_depth": 8.0,
+        "first_principles": 7.8,
+        "longevity": 8.0,
+        "signal_density": 7.9
+      },
+      "composite_score": 7.95,
+      "url": "https://www.youtube.com/watch?v=MfMq4sVJSFc",
+      "source_name": "80,000 Hours",
+      "author": "80,000 Hours",
+      "published_at": "2026-12-30T03:23:34.355349Z",
+      "duration_seconds": 6513,
+      "thumbnail_url": "https://i.ytimg.com/vi/MfMq4sVJSFc/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Neel Nanda",
+      "matched_person": "Neel Nanda",
+      "transcript_source": "show_notes",
+      "transcript_words": 13,
+      "evaluated_at": "2026-12-30T03:24:00.741493Z"
+    },
+    {
+      "item_id": "yt:veT2VI4vHyU",
+      "rank": 8,
+      "track": "frontier_thought",
+      "track_label": "前沿算法 & 思想",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Neel Nanda – Mechanistic Interpretability: A Whirlwind Tour",
+      "zh_title": "Neel Nanda – Mechanistic Interpretability: A Whirlwind Tour",
+      "one_line_thesis": "Neel Nanda from DeepMind presenting 'Mechanistic Interpretability: A Whirlwind Tour' on July 21, 2024 at the Vienna Alignment ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "Neel Nanda from DeepMind presenting 'Mechanistic Interpretability: A Whirlwind Tour' on July 21, 2024 at the Vienna Alignment ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Frontier",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 8.0,
+        "frontier_depth": 8.0,
+        "first_principles": 7.8,
+        "longevity": 8.0,
+        "signal_density": 7.9
+      },
+      "composite_score": 7.95,
+      "url": "https://www.youtube.com/watch?v=veT2VI4vHyU",
+      "source_name": "FAR․AI",
+      "author": "FAR․AI",
+      "published_at": "2026-12-30T03:23:32.848524Z",
+      "duration_seconds": 1292,
+      "thumbnail_url": "https://i.ytimg.com/vi/veT2VI4vHyU/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Neel Nanda",
+      "matched_person": "Neel Nanda",
+      "transcript_source": "show_notes",
+      "transcript_words": 19,
+      "evaluated_at": "2026-12-30T03:24:00.741509Z"
+    },
+    {
+      "item_id": "yt:PAz_-xPJcRM",
+      "rank": 9,
+      "track": "frontier_thought",
+      "track_label": "前沿算法 & 思想",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "The RLVR Revolution — with Nathan Lambert (AI2, Interconnects.ai)",
+      "zh_title": "The RLVR Revolution — with Nathan Lambert (AI2, Interconnects.ai)",
+      "one_line_thesis": "00:00:00 Welcome and Guest Introduction 00:01:18 Tulu, OVR, and the RLVR Journey 00:03:40 Industry Approaches to ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "00:00:00 Welcome and Guest Introduction 00:01:18 Tulu, OVR, and the RLVR Journey 00:03:40 Industry Approaches to ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [
+        {
+          "timestamp": "00:00",
+          "seconds": 0,
+          "title": "Welcome and Guest Introduction 00:01:18 Tulu, OVR, and the RLVR Journey 00:03:40 Industry Approaches to ..."
+        }
+      ],
+      "tags": [
+        "Frontier",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 7.7,
+        "frontier_depth": 7.7,
+        "first_principles": 7.5,
+        "longevity": 7.7,
+        "signal_density": 7.6
+      },
+      "composite_score": 7.65,
+      "url": "https://www.youtube.com/watch?v=PAz_-xPJcRM",
+      "source_name": "Latent Space",
+      "author": "Latent Space",
+      "published_at": "2026-12-30T03:23:37.781435Z",
+      "duration_seconds": 4740,
+      "thumbnail_url": "https://i.ytimg.com/vi/PAz_-xPJcRM/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Nathan Lambert",
+      "matched_person": "Nathan Lambert",
+      "transcript_source": "show_notes",
+      "transcript_words": 17,
+      "evaluated_at": "2026-12-30T03:24:00.741683Z"
+    },
+    {
+      "item_id": "yt:zYeIqzULzr0",
+      "rank": 10,
+      "track": "frontier_thought",
+      "track_label": "前沿算法 & 思想",
+      "media_format": "video",
+      "language": "en",
+      "original_title": "Experimenting with Reinforcement Learning with Verifiable Rewards (RLVR)",
+      "zh_title": "Experimenting with Reinforcement Learning with Verifiable Rewards (RLVR)",
+      "one_line_thesis": "Here's the latest talk I gave, last friday at the USC Information Sciences Institute. It's a slightly more technical version of the RL ...",
+      "why_not_news": "通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。",
+      "key_insights": [
+        "Here's the latest talk I gave, last friday at the USC Information Sciences Institute. It's a slightly more technical version of the RL ..."
+      ],
+      "rd_takeaways": [
+        "配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。"
+      ],
+      "target_audience": "AI 研发工程师与前沿技术研究者",
+      "notable_quote": "",
+      "chapters": [],
+      "tags": [
+        "Frontier",
+        "video"
+      ],
+      "rubric": {
+        "rd_nourishment": 7.7,
+        "frontier_depth": 7.7,
+        "first_principles": 7.5,
+        "longevity": 7.7,
+        "signal_density": 7.6
+      },
+      "composite_score": 7.65,
+      "url": "https://www.youtube.com/watch?v=zYeIqzULzr0",
+      "source_name": "Nathan Lambert",
+      "author": "Nathan Lambert",
+      "published_at": "2026-12-30T03:23:37.781367Z",
+      "duration_seconds": 2833,
+      "thumbnail_url": "https://i.ytimg.com/vi/zYeIqzULzr0/hqdefault.jpg",
+      "discovery_layer": "people_radar",
+      "discovery_label": "人物雷达 · Nathan Lambert",
+      "matched_person": "Nathan Lambert",
+      "transcript_source": "show_notes",
+      "transcript_words": 24,
+      "evaluated_at": "2026-12-30T03:24:00.741696Z"
+    }
+  ],
+  "stats": {
+    "ingested_total": 104,
+    "after_stage0_heuristics": 60,
+    "after_stage1_triage": 24,
+    "transcripts_fetched": 0,
+    "stage2_evaluated": 24,
+    "backlog_pool_size": 24,
+    "selected_count": 10,
+    "llm_provider": "heuristic_fallback",
+    "llm_model": "none",
+    "prompt_tokens": 0,
+    "completion_tokens": 0
+  }
+}

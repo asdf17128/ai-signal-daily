@@ -5,7 +5,148 @@
     <link>https://blog.vinividivici.top/</link>
     <description>面向 AI 研发者的每日 Top 10 深度视频与播客策展：聚焦 AI Infra / 算子与系统、Agent 架构与 Eval、前沿算法与一线思想访谈，过滤一切短期快讯与标题党。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 28 Dec 2026 23:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 03:24:00 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-30 #01] Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan</title>
+      <link>https://www.youtube.com/watch?v=96jN2OCOfLs</link>
+      <guid isPermaLink="false">2026-12-30:yt:96jN2OCOfLs</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:31 +0000</pubDate>
+      <category>AI Infra &amp; 系统</category>
+      <description>&lt;p&gt;&lt;strong&gt;[AI Infra &amp;amp; 系统 · 综合分 8.1/10 · VIDEO 29:49]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;Andrej Karpathy (co-founder of OpenAI, former head of AI at Tesla, and now founder of Eureka Labs) talks with Sequoia partner ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Sequoia Capital（原题：Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;Andrej Karpathy (co-founder of OpenAI, former head of AI at Tesla, and now founder of Eureka Labs) talks with Sequoia partner ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=96jN2OCOfLs"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #02] Andrej Karpathy — “We’re summoning ghosts, not building animals”</title>
+      <link>https://www.youtube.com/watch?v=lXUZvyajciY</link>
+      <guid isPermaLink="false">2026-12-30:yt:lXUZvyajciY</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:31 +0000</pubDate>
+      <category>AI Infra &amp; 系统</category>
+      <description>&lt;p&gt;&lt;strong&gt;[AI Infra &amp;amp; 系统 · 综合分 8.1/10 · VIDEO 02:26:08]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;The Andrej Karpathy episode. During this interview, Andrej explains why reinforcement learning is terrible (but everything else is ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Dwarkesh Patel（原题：Andrej Karpathy — “We’re summoning ghosts, not building animals”）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;The Andrej Karpathy episode. During this interview, Andrej explains why reinforcement learning is terrible (but everything else is ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=lXUZvyajciY"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #03] Poteto's secret to quality AI Code</title>
+      <link>https://www.youtube.com/watch?v=oUxt3qG3QvE</link>
+      <guid isPermaLink="false">2026-12-30:yt:oUxt3qG3QvE</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:18 +0000</pubDate>
+      <category>Agent 架构 &amp; Eval</category>
+      <description>&lt;p&gt;&lt;strong&gt;[Agent 架构 &amp;amp; Eval · 综合分 8.1/10 · VIDEO 28:47]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;Scott and CJ sit down with Lauren Tan (aka Poteto) of Grok Bot to talk about shipping 3000 PRs a month without drowning in slop.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Syntax（原题：Poteto&amp;#x27;s secret to quality AI Code）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;Scott and CJ sit down with Lauren Tan (aka Poteto) of Grok Bot to talk about shipping 3000 PRs a month without drowning in slop.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=oUxt3qG3QvE"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #04] here's how i shipped 2,500 PRs last month to production - Lauren Tan https://x.com/poteto</title>
+      <link>https://www.youtube.com/watch?v=Z-jNqqIYGm4</link>
+      <guid isPermaLink="false">2026-12-30:yt:Z-jNqqIYGm4</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:18 +0000</pubDate>
+      <category>Agent 架构 &amp; Eval</category>
+      <description>&lt;p&gt;&lt;strong&gt;[Agent 架构 &amp;amp; Eval · 综合分 8.1/10 · VIDEO 38:03]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;Original: https://x.com/poteto/status/2102050467505430555 &amp;quot;this was originally supposed to be for Cursor Compile in London.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Balázs Szabó (dLux)（原题：here&amp;#x27;s how i shipped 2,500 PRs last month to production - Lauren Tan https://x.com/poteto）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;Original: https://x.com/poteto/status/2102050467505430555 &amp;quot;this was originally supposed to be for Cursor Compile in London.&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=Z-jNqqIYGm4"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #05] Anthropic CEO Dario Amodei 在 60 minutes 的訪問</title>
+      <link>https://www.youtube.com/watch?v=SnZcjk62lA0</link>
+      <guid isPermaLink="false">2026-12-30:yt:SnZcjk62lA0</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:43 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 8.0/10 · VIDEO 01:21:01]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;https://www.youtube.com/watch?v=drOg1MMECHI (修正斷詞)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;rogerutb（原题：Anthropic CEO Dario Amodei 在 60 minutes 的訪問）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;https://www.youtube.com/watch?v=drOg1MMECHI (修正斷詞)&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=SnZcjk62lA0"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #06] Extended interview: Dario Amodei</title>
+      <link>https://www.youtube.com/watch?v=hQR_VJF6ukk</link>
+      <guid isPermaLink="false">2026-12-30:yt:hQR_VJF6ukk</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:43 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 8.0/10 · VIDEO 23:47]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;In this web exclusive, Anthropic CEO Dario Amodei sits down with Jo Ling Kent to discuss the artificial intelligence community&amp;#x27;s ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;CBS Sunday Morning（原题：Extended interview: Dario Amodei）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;In this web exclusive, Anthropic CEO Dario Amodei sits down with Jo Ling Kent to discuss the artificial intelligence community&amp;#x27;s ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=hQR_VJF6ukk"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #07] I lead a Google DeepMind team at 26. If you want to work at an AI company... | Neel Nanda (Part 2)</title>
+      <link>https://www.youtube.com/watch?v=MfMq4sVJSFc</link>
+      <guid isPermaLink="false">2026-12-30:yt:MfMq4sVJSFc</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:34 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 8.0/10 · VIDEO 01:48:33]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;PART 1* — a comprehensive update on mechanistic interpretability: https://www.youtube.com/watch?v=5FdO1MEumbI At 26, ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;80,000 Hours（原题：I lead a Google DeepMind team at 26. If you want to work at an AI company... | Neel Nanda (Part 2)）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;PART 1* — a comprehensive update on mechanistic interpretability: https://www.youtube.com/watch?v=5FdO1MEumbI At 26, ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=MfMq4sVJSFc"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #08] Neel Nanda – Mechanistic Interpretability: A Whirlwind Tour</title>
+      <link>https://www.youtube.com/watch?v=veT2VI4vHyU</link>
+      <guid isPermaLink="false">2026-12-30:yt:veT2VI4vHyU</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:32 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 8.0/10 · VIDEO 21:32]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;Neel Nanda from DeepMind presenting &amp;#x27;Mechanistic Interpretability: A Whirlwind Tour&amp;#x27; on July 21, 2024 at the Vienna Alignment ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;FAR․AI（原题：Neel Nanda – Mechanistic Interpretability: A Whirlwind Tour）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;Neel Nanda from DeepMind presenting &amp;#x27;Mechanistic Interpretability: A Whirlwind Tour&amp;#x27; on July 21, 2024 at the Vienna Alignment ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=veT2VI4vHyU"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #09] The RLVR Revolution — with Nathan Lambert (AI2, Interconnects.ai)</title>
+      <link>https://www.youtube.com/watch?v=PAz_-xPJcRM</link>
+      <guid isPermaLink="false">2026-12-30:yt:PAz_-xPJcRM</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:37 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 7.7/10 · VIDEO 01:19:00]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;00:00:00 Welcome and Guest Introduction 00:01:18 Tulu, OVR, and the RLVR Journey 00:03:40 Industry Approaches to ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Latent Space（原题：The RLVR Revolution — with Nathan Lambert (AI2, Interconnects.ai)）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;00:00:00 Welcome and Guest Introduction 00:01:18 Tulu, OVR, and the RLVR Journey 00:03:40 Industry Approaches to ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;关键章节&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;00:00&lt;/code&gt; Welcome and Guest Introduction 00:01:18 Tulu, OVR, and the RLVR Journey 00:03:40 Industry Approaches to ...&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=PAz_-xPJcRM"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>[2026-12-30 #10] Experimenting with Reinforcement Learning with Verifiable Rewards (RLVR)</title>
+      <link>https://www.youtube.com/watch?v=zYeIqzULzr0</link>
+      <guid isPermaLink="false">2026-12-30:yt:zYeIqzULzr0</guid>
+      <pubDate>Wed, 30 Dec 2026 03:23:37 +0000</pubDate>
+      <category>前沿算法 &amp; 思想</category>
+      <description>&lt;p&gt;&lt;strong&gt;[前沿算法 &amp;amp; 思想 · 综合分 7.7/10 · VIDEO 47:13]&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;核心命题：&lt;/strong&gt;Here&amp;#x27;s the latest talk I gave, last friday at the USC Information Sciences Institute. It&amp;#x27;s a slightly more technical version of the RL ...&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;为什么不是新闻：&lt;/strong&gt;通过高信噪比信源与去新闻化规则筛选（离线启发式模式，配置 LLM_API_KEY 后将生成基于完整字幕的深度中文剖析）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;来源：&lt;/strong&gt;Nathan Lambert（原题：Experimenting with Reinforcement Learning with Verifiable Rewards (RLVR)）&lt;/p&gt;
+&lt;h4&gt;核心研发养分&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;Here&amp;#x27;s the latest talk I gave, last friday at the USC Information Sciences Institute. It&amp;#x27;s a slightly more technical version of the RL ...&lt;/li&gt;&lt;/ul&gt;
+&lt;h4&gt;可落地研发启发&lt;/h4&gt;&lt;ul&gt;&lt;li&gt;配置 LLM_API_KEY 后将自动提取可迁移的研发方法论与章节时间戳。&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=zYeIqzULzr0"&gt;打开原始视频 / 播客 ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
     <item>
       <title>[2026-12-28 #01] 月合 11,000 个 PR 且回滚率仅 0.5%：土豆姐 Lauren Tan 拆解规模化 AI 编码工厂</title>
       <link>https://www.youtube.com/watch?v=O_zcc6Xl12g</link>

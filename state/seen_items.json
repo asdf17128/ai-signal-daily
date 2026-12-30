@@ -68,5 +68,75 @@
     "published_digest_date": "2026-12-28",
     "composite_score": 8.63,
     "status": "published"
+  },
+  "yt:96jN2OCOfLs": {
+    "title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan",
+    "url": "https://www.youtube.com/watch?v=96jN2OCOfLs",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.05,
+    "status": "published"
+  },
+  "yt:lXUZvyajciY": {
+    "title": "Andrej Karpathy — “We’re summoning ghosts, not building animals”",
+    "url": "https://www.youtube.com/watch?v=lXUZvyajciY",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.05,
+    "status": "published"
+  },
+  "yt:oUxt3qG3QvE": {
+    "title": "Poteto's secret to quality AI Code",
+    "url": "https://www.youtube.com/watch?v=oUxt3qG3QvE",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.05,
+    "status": "published"
+  },
+  "yt:Z-jNqqIYGm4": {
+    "title": "here's how i shipped 2,500 PRs last month to production - Lauren Tan https://x.com/poteto",
+    "url": "https://www.youtube.com/watch?v=Z-jNqqIYGm4",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.05,
+    "status": "published"
+  },
+  "yt:SnZcjk62lA0": {
+    "title": "Anthropic CEO Dario Amodei 在 60 minutes 的訪問",
+    "url": "https://www.youtube.com/watch?v=SnZcjk62lA0",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.95,
+    "status": "published"
+  },
+  "yt:hQR_VJF6ukk": {
+    "title": "Extended interview: Dario Amodei",
+    "url": "https://www.youtube.com/watch?v=hQR_VJF6ukk",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.95,
+    "status": "published"
+  },
+  "yt:MfMq4sVJSFc": {
+    "title": "I lead a Google DeepMind team at 26. If you want to work at an AI company... | Neel Nanda (Part 2)",
+    "url": "https://www.youtube.com/watch?v=MfMq4sVJSFc",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.95,
+    "status": "published"
+  },
+  "yt:veT2VI4vHyU": {
+    "title": "Neel Nanda – Mechanistic Interpretability: A Whirlwind Tour",
+    "url": "https://www.youtube.com/watch?v=veT2VI4vHyU",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.95,
+    "status": "published"
+  },
+  "yt:PAz_-xPJcRM": {
+    "title": "The RLVR Revolution — with Nathan Lambert (AI2, Interconnects.ai)",
+    "url": "https://www.youtube.com/watch?v=PAz_-xPJcRM",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.65,
+    "status": "published"
+  },
+  "yt:zYeIqzULzr0": {
+    "title": "Experimenting with Reinforcement Learning with Verifiable Rewards (RLVR)",
+    "url": "https://www.youtube.com/watch?v=zYeIqzULzr0",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.65,
+    "status": "published"
   }
 }
