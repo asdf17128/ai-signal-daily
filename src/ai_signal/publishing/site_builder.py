@@ -32,6 +32,7 @@ def build_static_site(digests: list[DailyDigest], config: RuntimeConfig) -> Path
             "description": config.profile.site.description,
             "base_url": config.site_base_url or "",
             "custom_domain": custom_domain,
+            "podcast_cover": config.profile.podcast.cover_rel_path,
         },
         "quality_definition": config.profile.quality_definition.model_dump(mode="json"),
         "tracks": {
@@ -1834,6 +1835,9 @@ APP_JS = r"""(() => {
     document.getElementById("podcast-title").textContent = ep.episode_title || `Issue #${digest.issue_number} 音频版`;
     document.getElementById("podcast-summary").textContent = ep.summary || "";
 
+    const coverEl = document.getElementById("podcast-cover");
+    const coverRel = state.data?.site?.podcast_cover || "assets/podcast-cover.jpg";
+    if (coverEl) coverEl.setAttribute("src", `./${coverRel.replace(/^\/+/, "")}`);
     const audioEl = document.getElementById("podcast-audio");
     const srcPath = `./${ep.audio_rel_path.replace(/^\/+/, "")}`;
     if (audioEl.getAttribute("src") !== srcPath) {

@@ -4,7 +4,8 @@
     "subtitle": "每日 6 篇 AI 精选：1 篇本日要闻 · 1 篇热议论文 · 2 篇大佬思想/创业 · 2 篇 Agent & Coding 工程",
     "description": "面向一线 AI 研发者与创业者的每日 6 篇高信噪比精选：今天 AI 圈发生了什么、本周最火的硬核论文讲了什么、大佬对 AI 思想/创业/新方向的判断、以及 Agent 与 Coding 的一线工程实战。",
     "base_url": "https://blog.vinividivici.top",
-    "custom_domain": "blog.vinividivici.top"
+    "custom_domain": "blog.vinividivici.top",
+    "podcast_cover": "assets/podcast-cover-v2.jpg"
   },
   "quality_definition": {
     "core_principle": "高质量 = 时效新鲜（绝不混入几年前老片）× 社区有讨论度与引证（论文/代码/HN/YouTube/X）× 一手实践者视角 × 去 AI 味的直白中文精读。",
@@ -1548,8 +1549,8 @@
         "episode_title": "AI写代码越来越快，该用编译器焊死还是拆掉护栏？｜12.30",
         "summary": "从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。",
         "audio_rel_path": "audio/episodes/2026-12-30.mp3",
-        "audio_bytes": 13911140,
-        "duration_seconds": 869,
+        "audio_bytes": 13916546,
+        "duration_seconds": 870,
         "tts_model": "mlx-community/VoxCPM2-8bit",
         "chapters": [
           {
@@ -1573,8 +1574,8 @@
             "title": "工程对撞：编译器焊死边界 vs 裸Agent自由探索"
           },
           {
-            "timestamp": "09:33",
-            "seconds": 573,
+            "timestamp": "09:34",
+            "seconds": 574,
             "title": "创业实战：Greptile CEO 聊验证即护城河"
           },
           {
@@ -1589,7 +1590,7 @@
             "chapter_title": "开场与今日主线",
             "cue_before": "intro",
             "pause_after": 0.3,
-            "text": "你好，这里是 AI Signal Daily，十二月三十号。今天两条主线：一边是几篇重磅论文和一线工程实战在吵同一件事，AI 写代码越来越快，到底该用编译器焊死边界，还是放手让它自由探索；另一边是 Anthropic 撤功能、Google 测试环境数据外泄、还有两G多的小模型跑赢大参数。"
+            "text": "你好，这里是 AI早高峰，十二月三十号。今天两条主线：一边是几篇重磅论文和一线工程实战在吵同一件事，AI 写代码越来越快，到底该用编译器焊死边界，还是放手让它自由探索；另一边是 Anthropic 撤功能、Google 测试环境数据外泄、还有两G多的小模型跑赢大参数。"
           },
           {
             "segment_id": "02_news_1",
@@ -1725,8 +1726,8 @@
             "text": "聊到外界最爱问的「AI 有百分之十概率毁灭人类」，Dario 认为这是个极懒的框架，它抹掉了所有具体节点的选择，真正靠谱的做法是逐个模型审风险，不放心就继续延迟，直到实在搞不定就停下来。至于治理，他坦言无论单个巨头还是单个政府都不值得完全托付，包括他们和国防部在大规模监控与全自主武器上的分歧，未来必须建立多方制衡。本期全部原始论文、视频和完整图文精读讲义，都已经整理在 Shownotes 和网站里，下期见。"
           }
         ],
-        "shownotes_html": "<p>从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。</p>\n<p><strong>本期时间轴（点击空降）</strong></p><ul>\n<li>00:00 开场与今日主线</li>\n<li>00:29 全球一手 AI 要闻</li>\n<li>02:07 论文精读：65个3D游戏测出Coding Agent的记忆盲区</li>\n<li>04:52 工程对撞：编译器焊死边界 vs 裸Agent自由探索</li>\n<li>09:33 创业实战：Greptile CEO 聊验证即护城河</li>\n<li>12:01 大佬访谈：Dario Amodei 的安全博弈与14天控制棒</li>\n</ul>\n<p><strong>本期参考论文、视频与一手信源</strong></p><ul>\n<li>[本日 AI 要闻] <a href=\"https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording\">Google 年度 AI 盘点、Meta AI 负责人私下言论流出、Anthropic 砍掉静默扫描功能</a>（聚合 21 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>\n<li>[热议论文精读] <a href=\"https://arxiv.org/abs/2612.41291\">65个3D游戏、529条需求：一个专门折腾Coding Agent的基准测试</a>（HF Papers 253 赞 / 8 评 · GitHub 69 ★ · arXiv:2612.41291）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://latent.space/p/greptile\">Greptile CEO 聊代码审查自动化：从 PMF 焦虑到验证即护城河</a>（YouTube 9.1k 播放 · 59 赞）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://www.youtube.com/watch?v=GZ5yON9Bhpk\">Dario Amodei 聊 Anthropic 安全策略、基因组凝视与 RSI 时间线</a>（YouTube 155.1万 播放 · 2.4万 赞）</li>\n<li>[Agent &amp; Coding 工程] <a href=\"https://www.youtube.com/watch?v=t6vpcfz7THc\">Together 编译器：用 Agent 做持续推理优化，去掉人工启发反而更好</a>（YouTube 6.5k 播放 · 77 赞 · 关联 1 篇论文 (3 引用)）</li>\n<li>[Agent &amp; Coding 工程] <a href=\"https://podcasts.apple.com/us/podcast/lauren-tan-poteto-your-programming-language-is-an/id1811089330?i=1000809385847&amp;uo=4\">Agent 时代编程语言变约束框架：形式化证明、确定性测试与重写代价</a>（YouTube 1.8万 播放 · 253 赞）</li>\n</ul>\n<p>完整图文精读讲义、对比矩阵与自测题：<a href=\"https://blog.vinividivici.top\">https://blog.vinividivici.top</a></p>",
-        "generated_at": "2026-12-30T10:09:53.553671Z"
+        "shownotes_html": "<p>从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。</p>\n<p><strong>本期时间轴（点击空降）</strong></p><ul>\n<li>00:00 开场与今日主线</li>\n<li>00:29 全球一手 AI 要闻</li>\n<li>02:07 论文精读：65个3D游戏测出Coding Agent的记忆盲区</li>\n<li>04:52 工程对撞：编译器焊死边界 vs 裸Agent自由探索</li>\n<li>09:34 创业实战：Greptile CEO 聊验证即护城河</li>\n<li>12:01 大佬访谈：Dario Amodei 的安全博弈与14天控制棒</li>\n</ul>\n<p><strong>本期参考论文、视频与一手信源</strong></p><ul>\n<li>[本日 AI 要闻] <a href=\"https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording\">Google 年度 AI 盘点、Meta AI 负责人私下言论流出、Anthropic 砍掉静默扫描功能</a>（聚合 21 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>\n<li>[热议论文精读] <a href=\"https://arxiv.org/abs/2612.41291\">65个3D游戏、529条需求：一个专门折腾Coding Agent的基准测试</a>（HF Papers 253 赞 / 8 评 · GitHub 69 ★ · arXiv:2612.41291）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://latent.space/p/greptile\">Greptile CEO 聊代码审查自动化：从 PMF 焦虑到验证即护城河</a>（YouTube 9.1k 播放 · 59 赞）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://www.youtube.com/watch?v=GZ5yON9Bhpk\">Dario Amodei 聊 Anthropic 安全策略、基因组凝视与 RSI 时间线</a>（YouTube 155.1万 播放 · 2.4万 赞）</li>\n<li>[Agent &amp; Coding 工程] <a href=\"https://www.youtube.com/watch?v=t6vpcfz7THc\">Together 编译器：用 Agent 做持续推理优化，去掉人工启发反而更好</a>（YouTube 6.5k 播放 · 77 赞 · 关联 1 篇论文 (3 引用)）</li>\n<li>[Agent &amp; Coding 工程] <a href=\"https://podcasts.apple.com/us/podcast/lauren-tan-poteto-your-programming-language-is-an/id1811089330?i=1000809385847&amp;uo=4\">Agent 时代编程语言变约束框架：形式化证明、确定性测试与重写代价</a>（YouTube 1.8万 播放 · 253 赞）</li>\n</ul>\n<p>完整图文精读讲义、对比矩阵与自测题：<a href=\"https://blog.vinividivici.top\">https://blog.vinividivici.top</a></p>",
+        "generated_at": "2026-12-30T12:37:50.272550Z"
       },
       "stats": {
         "ingested_total": 167,

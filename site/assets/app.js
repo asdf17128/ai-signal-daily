@@ -142,6 +142,9 @@
     document.getElementById("podcast-title").textContent = ep.episode_title || `Issue #${digest.issue_number} 音频版`;
     document.getElementById("podcast-summary").textContent = ep.summary || "";
 
+    const coverEl = document.getElementById("podcast-cover");
+    const coverRel = state.data?.site?.podcast_cover || "assets/podcast-cover.jpg";
+    if (coverEl) coverEl.setAttribute("src", `./${coverRel.replace(/^\/+/, "")}`);
     const audioEl = document.getElementById("podcast-audio");
     const srcPath = `./${ep.audio_rel_path.replace(/^\/+/, "")}`;
     if (audioEl.getAttribute("src") !== srcPath) {

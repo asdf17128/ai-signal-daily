@@ -20,7 +20,7 @@ podcast:
   language: "zh-cn"
   category: "Technology"
   explicit: false
-  cover_rel_path: "assets/podcast-cover.jpg"
+  cover_rel_path: "assets/podcast-cover-v2.jpg"
   tts_model: "mlx-community/VoxCPM2-8bit"
   ref_audio_path: "voice_ref/host_ref_44k.wav"
   ref_text: "你可以顺手听听这套音效的感觉，等你那段十五秒原声放到目录报告给我，我就直接把你的克隆原声和这个转场的效果直接放在里面，合成出这个 round two 试听样板推送上线。"
