@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>AI Signal Daily · 每日 AI 信号</title>
+    <link>https://blog.vinividivici.top/</link>
+    <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
+    <language>zh-cn</language>
+    <copyright>Copyright &#xA9; 2026 AI Signal Daily</copyright>
+    <lastBuildDate>Wed, 30 Dec 2026 10:09:53 +0000</lastBuildDate>
+    <description>面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。每天 15–20 分钟， 剥掉二手通稿与营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。</description>
+    <itunes:subtitle>写给一线 Builders 与聪明听众的每日 15–20 分钟硬核 AI 播客</itunes:subtitle>
+    <itunes:summary>面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。每天 15–20 分钟， 剥掉二手通稿与营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。</itunes:summary>
+    <itunes:author>AI Signal Daily</itunes:author>
+    <itunes:type>episodic</itunes:type>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:owner>
+      <itunes:name>AI Signal Daily</itunes:name>
+      <itunes:email>podcast@vinividivici.top</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://blog.vinividivici.top/assets/podcast-cover.jpg" />
+    <image>
+      <url>https://blog.vinividivici.top/assets/podcast-cover.jpg</url>
+      <title>AI Signal Daily · 每日 AI 信号</title>
+      <link>https://blog.vinividivici.top/</link>
+    </image>
+    <itunes:category text="Technology" />
+    <item>
+      <title>AI写代码越来越快，该用编译器焊死还是拆掉护栏？｜12.30</title>
+      <link>https://blog.vinividivici.top/</link>
+      <guid isPermaLink="false">ai-signal-daily-ep-002-2026-12-30</guid>
+      <pubDate>Wed, 30 Dec 2026 10:09:53 +0000</pubDate>
+      <description><![CDATA[从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。]]></description>
+      <content:encoded><![CDATA[<p>从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。</p>
+<p><strong>本期时间轴（点击空降）</strong></p><ul>
+<li>00:00 开场与今日主线</li>
+<li>00:29 全球一手 AI 要闻</li>
+<li>02:07 论文精读：65个3D游戏测出Coding Agent的记忆盲区</li>
+<li>04:52 工程对撞：编译器焊死边界 vs 裸Agent自由探索</li>
+<li>09:33 创业实战：Greptile CEO 聊验证即护城河</li>
+<li>12:01 大佬访谈：Dario Amodei 的安全博弈与14天控制棒</li>
+</ul>
+<p><strong>本期参考论文、视频与一手信源</strong></p><ul>
+<li>[本日 AI 要闻] <a href="https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording">Google 年度 AI 盘点、Meta AI 负责人私下言论流出、Anthropic 砍掉静默扫描功能</a>（聚合 21 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>
+<li>[热议论文精读] <a href="https://arxiv.org/abs/2612.41291">65个3D游戏、529条需求：一个专门折腾Coding Agent的基准测试</a>（HF Papers 253 赞 / 8 评 · GitHub 69 ★ · arXiv:2612.41291）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://latent.space/p/greptile">Greptile CEO 聊代码审查自动化：从 PMF 焦虑到验证即护城河</a>（YouTube 9.1k 播放 · 59 赞）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://www.youtube.com/watch?v=GZ5yON9Bhpk">Dario Amodei 聊 Anthropic 安全策略、基因组凝视与 RSI 时间线</a>（YouTube 155.1万 播放 · 2.4万 赞）</li>
+<li>[Agent &amp; Coding 工程] <a href="https://www.youtube.com/watch?v=t6vpcfz7THc">Together 编译器：用 Agent 做持续推理优化，去掉人工启发反而更好</a>（YouTube 6.5k 播放 · 77 赞 · 关联 1 篇论文 (3 引用)）</li>
+<li>[Agent &amp; Coding 工程] <a href="https://podcasts.apple.com/us/podcast/lauren-tan-poteto-your-programming-language-is-an/id1811089330?i=1000809385847&amp;uo=4">Agent 时代编程语言变约束框架：形式化证明、确定性测试与重写代价</a>（YouTube 1.8万 播放 · 253 赞）</li>
+</ul>
+<p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
+      <enclosure url="https://blog.vinividivici.top/audio/episodes/2026-12-30.mp3" length="13911140" type="audio/mpeg" />
+      <itunes:title>AI写代码越来越快，该用编译器焊死还是拆掉护栏？｜12.30</itunes:title>
+      <itunes:author>AI Signal Daily</itunes:author>
+      <itunes:summary>从 65 个 3D 游戏多轮测试、Cloudflare 重写 Next.js 翻车、Claude 删代码过数学证明，到 Together 裸 Agent 胜过专家系统，以及 Greptile 创始人与 Dario Amodei 的最新一手访谈。</itunes:summary>
+      <itunes:duration>14:29</itunes:duration>
+      <itunes:episode>2</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://blog.vinividivici.top/assets/podcast-cover.jpg" />
+    </item>
+  </channel>
+</rss>

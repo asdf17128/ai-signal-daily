@@ -8,10 +8,14 @@ import sys
 from pathlib import Path
 
 from ai_signal.config import load_config
+from ai_signal.curation.llm_client import UnifiedLLMClient
 from ai_signal.curation.pipeline import polish_digest_prose, run_curation_pipeline
-from ai_signal.models import DailyDigest
+from ai_signal.models import DailyDigest, PodcastSegment
+from ai_signal.podcast.scriptwriter import generate_podcast_script
+from ai_signal.podcast.synthesizer import synthesize_and_master_episode
 from ai_signal.publishing.feed import write_feeds
 from ai_signal.publishing.markdown_archive import write_markdown_archive
+from ai_signal.publishing.podcast_feed import write_podcast_feed
 from ai_signal.publishing.site_builder import build_static_site
 from ai_signal.storage import StateStore
 
@@ -51,6 +55,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     digests = store.load_all_digests()
     build_static_site(digests, config)
     write_feeds(digests, config)
+    write_podcast_feed(digests, config)
     write_markdown_archive(digests, config.archive_dir)
 
     print(
@@ -78,8 +83,84 @@ def cmd_polish(args: argparse.Namespace) -> int:
     digests = store.load_all_digests()
     index_path = build_static_site(digests, config)
     write_feeds(digests, config)
+    write_podcast_feed(digests, config)
     write_markdown_archive(digests, config.archive_dir)
     print(f"✓ Polished Issue #{polished.issue_number:03d} ({polished.date}) — site rebuilt at {index_path}")
+    if getattr(args, "deploy", False):
+        return _deploy_blog(config.root_dir)
+    return 0
+
+
+def cmd_podcast(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    store = StateStore(config.state_dir)
+    dig_path = config.state_dir / "digests" / f"{args.date}.json"
+    if not dig_path.exists():
+        print(f"Digest not found: {dig_path}", file=sys.stderr)
+        return 1
+    digest = DailyDigest.model_validate(json.loads(dig_path.read_text(encoding="utf-8")))
+
+    script_cache = config.state_dir / "cache_tmp" / "podcast" / digest.date / "script.json"
+    script_cache.parent.mkdir(parents=True, exist_ok=True)
+
+    if args.reuse_script and script_cache.exists():
+        cached = json.loads(script_cache.read_text(encoding="utf-8"))
+        ep_title = str(cached["episode_title"])
+        ep_summary = str(cached["episode_summary"])
+        segments = [PodcastSegment.model_validate(s) for s in cached["segments"]]
+        print(f"✓ Reusing cached podcast script ({len(segments)} segments, {sum(len(s.text) for s in segments)} chars)")
+    else:
+        if not config.llm_configured:
+            print("LLM is not configured; cannot write podcast script.", file=sys.stderr)
+            return 1
+        llm = UnifiedLLMClient(
+            provider=config.llm_provider,
+            api_key=config.llm_api_key,
+            model=config.llm_model,
+            base_url=config.llm_base_url,
+            timeout=config.llm_timeout,
+            use_json_mode=config.llm_use_json_mode,
+            extra_body=config.llm_extra_body,
+        )
+        try:
+            ep_title, ep_summary, segments = generate_podcast_script(digest, config, llm)
+        finally:
+            llm.close()
+        script_cache.write_text(
+            json.dumps(
+                {
+                    "episode_title": ep_title,
+                    "episode_summary": ep_summary,
+                    "segments": [s.model_dump(mode="json") for s in segments],
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(
+            f"✓ Wrote zero-fluff podcast script -> {script_cache} "
+            f"({len(segments)} segments, {sum(len(s.text) for s in segments)} chars)"
+        )
+
+    if args.script_only:
+        return 0
+
+    episode = synthesize_and_master_episode(digest, ep_title, ep_summary, segments, config)
+    updated = digest.model_copy(update={"podcast": episode})
+    store.save_digest(updated)
+
+    digests = store.load_all_digests()
+    build_static_site(digests, config)
+    write_feeds(digests, config)
+    pod_rss = write_podcast_feed(digests, config)
+    write_markdown_archive(digests, config.archive_dir)
+    print(
+        f"✓ Produced Podcast EP #{digest.issue_number:03d}: {episode.episode_title} "
+        f"({episode.duration_seconds // 60}m{episode.duration_seconds % 60:02d}s, "
+        f"{episode.audio_bytes / 1024 / 1024:.2f} MB)"
+    )
+    print(f"  Podcast RSS: {pod_rss}")
     if getattr(args, "deploy", False):
         return _deploy_blog(config.root_dir)
     return 0
@@ -91,10 +172,12 @@ def cmd_build_site(args: argparse.Namespace) -> int:
     digests = store.load_all_digests()
     index_path = build_static_site(digests, config)
     atom_path, rss_path = write_feeds(digests, config)
+    pod_path = write_podcast_feed(digests, config)
     write_markdown_archive(digests, config.archive_dir)
     print(f"✓ Built static site ({len(digests)} issues): {index_path}")
-    print(f"  Atom feed: {atom_path}")
-    print(f"  RSS feed:  {rss_path}")
+    print(f"  Atom feed:    {atom_path}")
+    print(f"  RSS feed:     {rss_path}")
+    print(f"  Podcast RSS:  {pod_path}")
     if getattr(args, "deploy", False):
         return _deploy_blog(config.root_dir)
     return 0
@@ -173,6 +256,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_deploy = sub.add_parser("deploy", help="Rsync site/ directly to blog.vinividivici.top VPS")
     p_deploy.set_defaults(func=cmd_deploy)
+
+    p_pod = sub.add_parser("podcast", help="Write zero-fluff script, synthesize local VoxCPM2 episode, and build podcast.xml")
+    p_pod.add_argument("--date", type=str, required=True, help="Target digest date (YYYY-MM-DD)")
+    p_pod.add_argument("--script-only", action="store_true", help="Only write and cache the spoken script JSON without running TTS")
+    p_pod.add_argument("--reuse-script", action="store_true", help="Reuse cached script.json and run TTS synthesis/mastering only")
+    p_pod.add_argument("--deploy", action="store_true", help="Deploy built site/ and audio/ to blog.vinividivici.top after mastering")
+    p_pod.set_defaults(func=cmd_podcast)
 
     p_seed = sub.add_parser("seed-demo", help="Seed initial showcase issue from data/sample_digest.json and build site")
     p_seed.set_defaults(func=cmd_seed_demo)

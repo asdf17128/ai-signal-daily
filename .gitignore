@@ -9,3 +9,5 @@ dist/
 build/
 .DS_Store
 state/cache_tmp/
+site/audio/
+voice_ref/

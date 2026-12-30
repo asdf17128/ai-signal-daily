@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -55,6 +56,14 @@ def build_static_site(digests: list[DailyDigest], config: RuntimeConfig) -> Path
     (assets_dir / "styles.css").write_text(STYLES_CSS, encoding="utf-8")
     (assets_dir / "app.js").write_text(APP_JS, encoding="utf-8")
 
+    # Copy podcast cover art (3000x3000 RGB JPG for 小宇宙 / Apple Podcasts) when present
+    src_cover = config.root_dir / config.profile.podcast.cover_rel_path
+    if src_cover.exists():
+        dst_cover = site_dir / config.profile.podcast.cover_rel_path
+        dst_cover.parent.mkdir(parents=True, exist_ok=True)
+        if src_cover.resolve() != dst_cover.resolve():
+            shutil.copy2(src_cover, dst_cover)
+
     html_out = INDEX_HTML.replace("__SITE_TITLE__", config.profile.site.title).replace(
         "__SITE_DESC__",
         config.profile.site.description or config.profile.site.subtitle,
@@ -73,6 +82,7 @@ INDEX_HTML = """<!doctype html>
   <meta name="description" content="__SITE_DESC__">
   <link rel="alternate" type="application/atom+xml" title="__SITE_TITLE__ Atom Feed" href="./feed.xml">
   <link rel="alternate" type="application/rss+xml" title="__SITE_TITLE__ RSS Feed" href="./rss.xml">
+  <link rel="alternate" type="application/rss+xml" title="__SITE_TITLE__ Podcast RSS" href="./podcast.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -99,6 +109,9 @@ INDEX_HTML = """<!doctype html>
             <span class="picker-label">归档期号</span>
             <select id="issue-select" aria-label="选择日期期号"></select>
           </label>
+          <a class="btn btn-quiet" href="./podcast.xml" target="_blank" rel="noopener" id="podcast-rss-link" title="小宇宙 / Apple Podcasts 播客订阅源">
+            播客 RSS
+          </a>
           <a class="btn btn-quiet" href="./feed.xml" target="_blank" rel="noopener" id="rss-link" title="订阅 Atom Feed">
             RSS / Atom
           </a>
@@ -122,6 +135,32 @@ INDEX_HTML = """<!doctype html>
           <p class="roadmap-body" id="learning-roadmap"></p>
         </div>
         <div class="note-meta" id="pipeline-meta"></div>
+      </section>
+
+      <section class="podcast-card hidden" id="podcast-card" aria-label="本期播客音频">
+        <img class="podcast-cover" id="podcast-cover" src="./assets/podcast-cover.jpg" alt="播客封面" loading="lazy">
+        <div class="podcast-body">
+          <div class="podcast-head">
+            <div>
+              <span class="mono-tag" id="podcast-badge">PODCAST EPISODE</span>
+              <h2 class="podcast-title" id="podcast-title"></h2>
+            </div>
+            <div class="podcast-tools">
+              <div class="podcast-speeds" id="podcast-speeds">
+                <button type="button" class="speed-chip active" data-rate="1">1.0x</button>
+                <button type="button" class="speed-chip" data-rate="1.15">1.15x</button>
+                <button type="button" class="speed-chip" data-rate="1.25">1.25x</button>
+                <button type="button" class="speed-chip" data-rate="1.5">1.5x</button>
+              </div>
+              <button type="button" class="btn btn-quiet" id="copy-podcast-rss-btn" title="复制播客 RSS 链接粘贴到小宇宙 / Apple Podcasts 订阅">
+                复制小宇宙 RSS
+              </button>
+            </div>
+          </div>
+          <p class="podcast-summary" id="podcast-summary"></p>
+          <audio class="podcast-audio" id="podcast-audio" controls preload="metadata"></audio>
+          <div class="podcast-chapters" id="podcast-chapters"></div>
+        </div>
       </section>
     </div>
   </header>
@@ -171,6 +210,8 @@ INDEX_HTML = """<!doctype html>
         <strong>AI Signal Daily</strong> · 坚持去新闻化原则，低于质量底线绝不凑数。
       </div>
       <div class="footer-links">
+        <a href="./podcast.xml">Podcast RSS (小宇宙)</a>
+        <span>·</span>
         <a href="./feed.xml">Atom Feed</a>
         <span>·</span>
         <a href="./rss.xml">RSS 2.0</a>
@@ -1520,6 +1561,132 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Podcast Player Bar */
+.podcast-card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.podcast-cover {
+  width: 92px;
+  height: 92px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.podcast-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.podcast-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.podcast-title {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.podcast-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.podcast-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.podcast-speeds {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.speed-chip {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.speed-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.podcast-audio {
+  width: 100%;
+  height: 38px;
+}
+
+.podcast-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pod-ch-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.77rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pod-ch-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.pod-ch-ts {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .podcast-card {
+    grid-template-columns: 1fr;
+  }
+  .podcast-cover {
+    width: 72px;
+    height: 72px;
+  }
+}
 """
 
 
@@ -1650,6 +1817,67 @@ APP_JS = r"""(() => {
       st.llm_model && st.llm_model !== "none" ? `Model: ${st.llm_model}` : "",
     ].filter(Boolean);
     document.getElementById("pipeline-meta").innerHTML = pills.map((p) => `<span>${escapeHtml(p)}</span>`).join("");
+    renderPodcastPlayer(digest);
+  }
+
+  function renderPodcastPlayer(digest) {
+    const card = document.getElementById("podcast-card");
+    const ep = digest?.podcast;
+    if (!card || !ep || !ep.audio_rel_path) {
+      if (card) card.classList.add("hidden");
+      return;
+    }
+    card.classList.remove("hidden");
+    const mins = Math.max(1, Math.round((ep.duration_seconds || 0) / 60));
+    document.getElementById("podcast-badge").textContent =
+      `EP #${String(digest.issue_number).padStart(3, "0")} · 约 ${mins} 分钟 · 零废话音频版`;
+    document.getElementById("podcast-title").textContent = ep.episode_title || `Issue #${digest.issue_number} 音频版`;
+    document.getElementById("podcast-summary").textContent = ep.summary || "";
+
+    const audioEl = document.getElementById("podcast-audio");
+    const srcPath = `./${ep.audio_rel_path.replace(/^\/+/, "")}`;
+    if (audioEl.getAttribute("src") !== srcPath) {
+      audioEl.setAttribute("src", srcPath);
+    }
+
+    const chWrap = document.getElementById("podcast-chapters");
+    const chapters = ep.chapters || [];
+    chWrap.innerHTML = chapters
+      .map(
+        (c) =>
+          `<button type="button" class="pod-ch-btn" data-sec="${Number(c.seconds || 0)}">` +
+          `<span class="pod-ch-ts">${escapeHtml(c.timestamp)}</span>` +
+          `<span>${escapeHtml(c.title)}</span></button>`
+      )
+      .join("");
+    chWrap.querySelectorAll(".pod-ch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.sec || 0);
+        audioEl.currentTime = sec;
+        audioEl.play().catch(() => {});
+      });
+    });
+
+    document.querySelectorAll("#podcast-speeds .speed-chip").forEach((btn) => {
+      btn.onclick = () => {
+        const rate = Number(btn.dataset.rate || 1);
+        document.querySelectorAll("#podcast-speeds .speed-chip").forEach((b) => b.classList.toggle("active", b === btn));
+        audioEl.playbackRate = rate;
+      };
+    });
+
+    const copyBtn = document.getElementById("copy-podcast-rss-btn");
+    copyBtn.onclick = async () => {
+      const base = (state.data?.site?.base_url || window.location.origin || "").replace(/\/+$/, "");
+      const rssUrl = `${base}/podcast.xml`;
+      try {
+        await navigator.clipboard.writeText(rssUrl);
+        copyBtn.textContent = "已复制 podcast.xml ✓";
+        setTimeout(() => (copyBtn.textContent = "复制小宇宙 RSS"), 1800);
+      } catch {
+        window.open("./podcast.xml", "_blank");
+      }
+    };
   }
 
   function renderTrackTabs(digest) {

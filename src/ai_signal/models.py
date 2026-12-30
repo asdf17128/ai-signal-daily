@@ -245,6 +245,39 @@ class PipelineStats(BaseModel):
     completion_tokens: int = 0
 
 
+class PodcastChapter(BaseModel):
+    """Exact audio chapter marker computed from the mastered episode timeline."""
+
+    timestamp: str  # MM:SS
+    seconds: int = Field(0, ge=0)
+    title: str
+
+
+class PodcastSegment(BaseModel):
+    """Single spoken unit inside a podcast episode script."""
+
+    segment_id: str
+    chapter_title: str = ""
+    cue_before: str = "none"  # intro | tick | bridge | outro_under | none
+    pause_after: float = 0.35
+    text: str
+
+
+class PodcastEpisode(BaseModel):
+    """Published podcast episode metadata linked to a DailyDigest."""
+
+    episode_title: str
+    summary: str
+    audio_rel_path: str  # e.g. audio/episodes/2026-12-30.mp3
+    audio_bytes: int = 0
+    duration_seconds: int = 0
+    tts_model: str = ""
+    chapters: list[PodcastChapter] = Field(default_factory=list)
+    segments: list[PodcastSegment] = Field(default_factory=list)
+    shownotes_html: str = ""
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
 class DailyDigest(BaseModel):
     date: str  # YYYY-MM-DD
     issue_number: int = 1
@@ -252,4 +285,5 @@ class DailyDigest(BaseModel):
     editorial_overview: str = ""
     learning_roadmap: str = ""
     entries: list[CuratedEntry] = Field(default_factory=list)
+    podcast: PodcastEpisode | None = None
     stats: PipelineStats = Field(default_factory=PipelineStats)

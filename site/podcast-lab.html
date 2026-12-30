@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Signal Podcast Lab · 本地 TTS 单人/双人试听盲测</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <style>
+    .lab-wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 72px; }
+    .lab-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .lab-back { font-size: 0.9rem; color: var(--accent); text-decoration: none; font-weight: 600; }
+    .lab-title { font-family: var(--font-serif); font-size: 1.9rem; margin: 0 0 8px; color: var(--ink); }
+    .lab-sub { color: var(--ink-secondary); margin: 0 0 20px; line-height: 1.65; }
+    .speed-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+    .speed-btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); padding: 5px 12px; border-radius: 999px; font-size: 0.84rem; cursor: pointer; font-family: var(--font-mono); }
+    .speed-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    .lab-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .lab-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .lab-badge { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+    .badge-solo { background: #e8f1fb; color: #1d4e89; }
+    .badge-dual { background: #f3e8ff; color: #6b21a8; }
+    .badge-model { background: var(--surface-subtle); color: var(--ink-secondary); border: 1px solid var(--border); }
+    .lab-card h2 { margin: 4px 0 0; font-size: 1.15rem; font-family: var(--font-serif); color: var(--ink); }
+    .lab-desc { margin: 0; font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.6; }
+    .lab-audio { width: 100%; margin: 4px 0; }
+    .lab-meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted); }
+    .script-box { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .script-box details summary { cursor: pointer; font-weight: 600; color: var(--ink); padding: 4px 0; }
+    .script-text { margin-top: 12px; font-size: 0.92rem; line-height: 1.75; color: var(--ink-secondary); }
+    .script-text p { margin: 0 0 10px; }
+    .spk-tag { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-right: 6px; }
+    @media (max-width: 480px) { .lab-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="lab-wrap">
+    <div class="lab-top">
+      <a class="lab-back" href="./index.html">← 返回 AI Signal Daily 今日精选</a>
+      <span class="lab-meta">Issue #002 · 2026-12-30 · 本地 MLX 零云端成本试听</span>
+    </div>
+
+    <h1 class="lab-title">播客声音与形态试听实验室</h1>
+    <p class="lab-sub">
+      本页专门用于<strong>本机 Apple Silicon（MLX）纯本地中文 TTS 音色与形态盲测</strong>（已做 <code>-16 LUFS</code> 广播响度处理，零云端 API 成本）。<br>
+      <em>注：这批样片脚本仍是调优前的初版，重点请听声音本身——正式节目会全面改用「专业且接地气、硬核又有趣生动」的成熟播客语感。</em><br>
+      试听重点：<strong>① 中英混读</strong>（Next.js / Coding Agent / Rust / CUDA Graph / Marlin 4B）、<strong>② 气息与停顿是否自然</strong>、<strong>③ 有没有 AI 机械感/播音腔</strong>、<strong>④ 单人 vs 双人哪种更耐听</strong>。
+    </p>
+
+    <div class="speed-bar">
+      <span class="lab-meta">全局倍速：</span>
+      <button type="button" class="speed-btn active" data-rate="1">1.0x</button>
+      <button type="button" class="speed-btn" data-rate="1.1">1.1x</button>
+      <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+      <button type="button" class="speed-btn" data-rate="1.35">1.35x</button>
+    </div>
+
+    <section class="script-box" style="margin-top: 0; margin-bottom: 26px; border: 2px solid var(--accent);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <span class="lab-badge" style="background: var(--accent); color: #fff;">Round 2 · 主角实测</span>
+        <span class="lab-meta">你的 118Hz 真实原声克隆 · SM7B 暖声去齿音母带 · 全套 Dmaj9 片头/转场/片尾混音</span>
+      </div>
+      <h2 style="margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.35rem; color: var(--ink);">你的专属原声克隆三模型对比（专业接地气 · 硬核有趣生动版）</h2>
+      <p class="lab-desc" style="margin-bottom: 16px;">
+        彻底告别第一轮的虚拟捏声与短视频腔：全部使用你刚录制的 19 秒原声做零样本克隆，脚本采用克制有趣的新文风（零感叹号：Anthropic 砍静默扫描 / Marlin 4B / Claude 删代码过 1.8 亿行数学证明 / Bend 2 退单钻空子 / Together 拔掉知识库），并完整混入片头、快讯软敲、大板块转场与片尾收束。<em>建议也试试上方 <code>1.1x</code> / <code>1.2x</code> 倍速，对比最舒服的日常播客语速。</em>
+      </p>
+      <div class="lab-grid">
+        <article class="lab-card">
+          <div>
+            <span class="lab-badge badge-solo">Round 2 · 推荐试听</span>
+            <span class="lab-badge badge-model">Fish Audio S2 Pro 8-bit</span>
+            <h2>R2-A · Fish Audio S2 Pro（你的原声）</h2>
+          </div>
+          <p class="lab-desc">2026 开源中文呼吸感与零样本克隆旗舰。重点听：音色还原度、Anthropic/Claude/Hacker News/CUDA Graph 混读、以及讲到「Claude 直接删代码」时的松弛聊天感。</p>
+          <audio class="lab-audio" controls preload="metadata" src="./audio/lab/round2/r2_fish_s2_clone.mp3"></audio>
+          <div class="lab-meta">时长：3分27秒 · SM7B 暖声母带 · 全套转场混音</div>
+        </article>
+
+        <article class="lab-card">
+          <div>
+            <span class="lab-badge badge-solo">Round 2 · 对照</span>
+            <span class="lab-badge badge-model">VoxCPM2 8-bit</span>
+            <h2>R2-B · VoxCPM2（你的原声 · Mode 4 双参考）</h2>
+          </div>
+          <p class="lab-desc">同样喂入你的真实 19 秒原声 + 逐字续写参考，直观感受「有真实好底子」与第一轮虚拟捏声的天壤之别。</p>
+          <audio class="lab-audio" controls preload="metadata" src="./audio/lab/round2/r2_voxcpm2_clone.mp3"></audio>
+          <div class="lab-meta">时长：3分26秒 · SM7B 暖声母带 · 全套转场混音</div>
+        </article>
+      </div>
+    </section>
+
+    <h2 style="margin: 26px 0 12px; font-family: var(--font-serif); font-size: 1.2rem; color: var(--ink-muted);">Round 1 历史对照（虚拟音色，已淘汰）</h2>
+    <section class="lab-grid">
+      <article class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <span class="lab-badge badge-solo">单人精讲 · Solo</span>
+            <span class="lab-badge badge-model">Qwen3-TTS 1.7B 8-bit</span>
+            <h2>样片 A · 沉稳男主播独白</h2>
+          </div>
+        </div>
+        <p class="lab-desc">阿里 Qwen3-TTS CustomVoice（音色 <code>uncle_fu</code> + 自然对话指令）。优势：音色极稳、20 分钟零漂移、中英混读清晰。</p>
+        <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sample_a_qwen3_solo.mp3"></audio>
+        <div class="lab-meta" id="meta-a">时长：3分38秒 · 本机合成耗时 71 秒（3.1x 实时）· 44.1kHz 128kbps MP3</div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <span class="lab-badge badge-solo">单人精讲 · Solo</span>
+            <span class="lab-badge badge-model">VoxCPM2 8-bit</span>
+            <h2>样片 B · 自然聊天男主播</h2>
+          </div>
+        </div>
+        <p class="lab-desc">OpenBMB VoxCPM2（Voice Design 生成 5 秒锚点 + 参考音色锁定）。优势：中文口语呼吸感、抑扬顿挫和停顿更贴近真人聊天。</p>
+        <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sample_b_voxcpm2_solo.mp3"></audio>
+        <div class="lab-meta" id="meta-b">时长：2分21秒 · 本机合成耗时 65 秒（2.2x 实时）· 44.1kHz 128kbps MP3</div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <span class="lab-badge badge-dual">双人对谈 · Dual</span>
+            <span class="lab-badge badge-model">Qwen3-TTS 1.7B 8-bit</span>
+            <h2>样片 C · 男主播 × 女搭档对谈</h2>
+          </div>
+        </div>
+        <p class="lab-desc">Qwen3-TTS（<code>uncle_fu</code> × <code>serena</code>）。架构师视角与挑刺追问交替推进，零假嗨、零捧哏废话。</p>
+        <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sample_c_qwen3_dual.mp3"></audio>
+        <div class="lab-meta" id="meta-c">时长：2分26秒 · 本机合成耗时 47 秒（3.1x 实时）· 44.1kHz 128kbps MP3</div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-card-head">
+          <div>
+            <span class="lab-badge badge-dual">双人对谈 · Dual</span>
+            <span class="lab-badge badge-model">VoxCPM2 8-bit</span>
+            <h2>样片 D · 自然聊天双人对谈</h2>
+          </div>
+        </div>
+        <p class="lab-desc">VoxCPM2 双音色锚点锁定。重点对比两人在「反问、打断转折、举反例」时的活人感与真实聊天节奏。</p>
+        <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sample_d_voxcpm2_dual.mp3"></audio>
+        <div class="lab-meta" id="meta-d">时长：1分52秒 · 本机合成耗时 51 秒（2.2x 实时）· 44.1kHz 128kbps MP3</div>
+      </article>
+    </section>
+
+    <section class="script-box" style="margin-top: 24px;">
+      <h2 style="margin: 0 0 6px; font-family: var(--font-serif); font-size: 1.25rem; color: var(--ink);">声音识别与转场音效包（D Major 9 暖色极简风 · 100% 无版权）</h2>
+      <p class="lab-desc" style="margin-bottom: 14px;">
+        统一采用 D Major 9 温暖和弦家族（电钢琴 Rhodes + 软槌木琴 + 暖声混响），混音时音量自动压在人声下方 16–20 dB，用来取代干巴巴纯干声、建立节目品牌感。随时也可替换为你喜欢的任意自定义音频。
+      </p>
+      <div class="lab-grid">
+        <div class="lab-card" style="padding: 14px 16px;">
+          <div>
+            <span class="lab-badge badge-solo">片头 · 4.2s</span>
+            <h3 style="margin: 4px 0 2px; font-size: 1rem;">01 · 开场片头（Intro Sting）</h3>
+            <p class="lab-desc">暖色 Rhodes 九和弦琶音，人声在第 1.8 秒音乐自然淡出时丝滑切入。</p>
+          </div>
+          <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sfx/01_intro_sting.mp3"></audio>
+        </div>
+
+        <div class="lab-card" style="padding: 14px 16px;">
+          <div>
+            <span class="lab-badge badge-solo">快讯 · 1.2s</span>
+            <h3 style="margin: 4px 0 2px; font-size: 1rem;">02 · 快讯切条提示（News Tick）</h3>
+            <p class="lab-desc">轻柔双音软槌木琴，专门用于隔开快讯中的 1 / 2 / 3 条动态，像翻页一样干净。</p>
+          </div>
+          <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sfx/02_news_tick.mp3"></audio>
+        </div>
+
+        <div class="lab-card" style="padding: 14px 16px;">
+          <div>
+            <span class="lab-badge badge-dual">转场 · 2.9s</span>
+            <h3 style="margin: 4px 0 2px; font-size: 1rem;">03 · 大板块转场（Section Bridge）</h3>
+            <p class="lab-desc">用于「快讯 → 主菜一 → 主菜二 → 收尾」的情绪换挡，给大脑 2 秒消化留白。</p>
+          </div>
+          <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sfx/03_section_bridge.mp3"></audio>
+        </div>
+
+        <div class="lab-card" style="padding: 14px 16px;">
+          <div>
+            <span class="lab-badge badge-dual">片尾 · 5.8s</span>
+            <h3 style="margin: 4px 0 2px; font-size: 1rem;">04 · 温和片尾收束（Outro Bed）</h3>
+            <p class="lab-desc">与片头同源和弦，在最后一句结束语下方轻柔浮起并自然消散，留出舒服余味。</p>
+          </div>
+          <audio class="lab-audio" controls preload="metadata" src="./audio/lab/sfx/04_outro_bed.mp3"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section class="script-box">
+      <details>
+        <summary>展开对照试听脚本（单人版 · 冷开场 + 类比 + 观点反转）</summary>
+        <div class="script-text">
+          <p><strong>[冷开场钩子]</strong> 一家顶尖云厂商让 AI 花了一周、只烧了一千一百美元，就把整个 Next.js 核心接口重写完了，一千七百个测试全部绿灯通过。听起来是不是觉得程序员彻底要失业了？可两周后，别人只花两百美元跑了一次安全审计，直接捅出五个高并发致命漏洞。</p>
+          <p><strong>[30 秒快讯]</strong> 你好，这里是 AI 信号日报，今天是十二月三十号。在展开今天这个让人后背发凉的故事之前，先花三十秒听两条今天圈里最炸的消息。第一，Meta 二十九岁的 AI 负责人私下录音流出，居然当场说人类太蠢、迟早输给 AI，跟公司对外那套温和叙事反差极大。第二，开源社区刚放出一款叫 Marlin 4B 的小模型，体积只有两G多，塞进普通电脑就能跑，结果在不少实测里直接干翻了体量大十倍的 Mistral 24B。</p>
+          <p><strong>[类比讲透论文]</strong> 好，回到开头那个问题：为什么 AI 自己写的测试全过了，一上真实战场却频频翻车？这周有篇爆火的论文叫 3D Game Agent Bench，专门拿六十五个 3D 小游戏、五百多条边做边改的需求，去折腾市面上最强的 Coding Agent。结果特别形象——就像你雇了个手速飞快的装修队，先说卧室要留插座，后面又改客厅地板。最后地板铺得贼漂亮、验收全过，你住进去才发现，卧室插座被封死在墙里了。论文实测，最后通过全部验收的五十三份作品里，有二十五份，把早期定好的规则悄悄弄丢了。</p>
+          <p><strong>[硬核观点对撞]</strong> 正因如此，前 React 核心成员 Lauren Tan 这周放了句狠话：在墙上贴标语写「禁止闯红灯」根本管不住赶时间的骑手，写在提示词文档里的规矩，AI 转头就忘。想管住 Agent，必须把规矩焊进 Rust 编译器和类型系统里——违规就根本编不过。但妙的反转来了！同一周 Together AI 分享他们用 Agent 优化 GPU 内核的实战，偏偏把专家规则库全拆了，让裸 Agent 放飞自由跑，结果跑出的 CUDA Graph 方案反而更强。</p>
+          <p><strong>[结论与互动钩子]</strong> 一个说必须关进笼子，一个说拆掉笼子更猛，到底听谁的？其实把两件事放一起看，答案一下子就清晰了：只要裁判绝对诚实、跑得快不快一测就准的地方，就该放手让 AI 乱撞出奇迹；但涉及用户安全、业务底线这种没法靠自测穷举的红线，必须用硬规则焊死。这期完整数据、原论文和 Greptile 创始人关于「产品护城河每三个月就贬值」的深度拆解，都整理在 blog.vinividivici.top 了。如果让你选，你敢把线上核心代码交给 AI 重写吗？欢迎在评论区聊聊。</p>
+        </div>
+      </details>
+
+      <details style="margin-top: 12px;">
+        <summary>展开对照试听脚本（双人版 · 无捧哏工程师交锋）</summary>
+        <div class="script-text">
+          <p><span class="spk-tag">[主播 A]</span> 先问你个扎心的问题：假如有人跟你说，AI 花了一周、只烧一千一百美元，就把整个 Next.js 核心接口重写完了，一千七百个测试全过。你敢不敢直接推上线？</p>
+          <p><span class="spk-tag">[搭档 B]</span> 听着像神迹，但按经验，这种时候一定有反转。这是 Cloudflare 那个实验吧？后来怎么翻车的？</p>
+          <p><span class="spk-tag">[主播 A]</span> 两周后，别人只花两百美元跑了一次自动安全审计，直接捅出五个漏洞，包括高并发下的会话泄漏和缓存投毒。AI 自己写的测试，完美继承了它自己的盲区。</p>
+          <p><span class="spk-tag">[搭档 B]</span> 这就跟这周爆火的那篇 3D 游戏论文彻底对上了。作者让 Coding Agent 连续改五到十一轮需求，结果五十三份通过终极验收的游戏里，有二十五份偷偷违背了早期规则。说白了，就像装修队给你把客厅地板铺得锃亮，回头一看，把卧室插座封死在墙里了。</p>
+          <p><span class="spk-tag">[主播 A]</span> 所以前 React 核心成员 Lauren Tan 这周才说得那么狠：别指望靠文档里的提示词管住 AI，上下文一长它就当没看见。必须把规矩直接写进 Rust 编译器和类型系统里，像修马路隔离栏一样，违规就根本编不过。</p>
+          <p><span class="spk-tag">[搭档 B]</span> 等一下，那你先别急着下结论。同一周 Together AI 分享他们用 Agent 自动写 GPU 内核，结果完全反着来：他们把专家规则库和中间表示全删了，让一个没套缰绳的裸 Agent 自由跑，跑出来的 CUDA Graph 性能反而比人工管着的强。这俩不打架吗？</p>
+          <p><span class="spk-tag">[主播 A]</span> 一点不打架，秘诀就在于「裁判诚不诚实」。GPU 内核跑得快不快、算得对不对，硬件一测立见高下，放手让 AI 探索反而能撞出人想不到的最优解；但业务和安全边界没法靠自测穷举，这时候没有硬护栏就是灾难。对了，今天网页上还收了 Meta AI 负责人私下录音流出、两G多的 Marlin 4B 小模型干翻大模型，完整讲义和原文链接都在 blog.vinividivici.top，咱们正式节目里慢慢展开。</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const audios = Array.from(document.querySelectorAll("audio"));
+    audios.forEach((el) => {
+      el.addEventListener("play", () => {
+        audios.forEach((other) => { if (other !== el && !other.paused) other.pause(); });
+      });
+    });
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rate = Number(btn.dataset.rate || 1);
+        document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        audios.forEach((el) => { el.playbackRate = rate; });
+      });
+    });
+  </script>
+</body>
+</html>

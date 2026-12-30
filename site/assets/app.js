@@ -125,6 +125,67 @@
       st.llm_model && st.llm_model !== "none" ? `Model: ${st.llm_model}` : "",
     ].filter(Boolean);
     document.getElementById("pipeline-meta").innerHTML = pills.map((p) => `<span>${escapeHtml(p)}</span>`).join("");
+    renderPodcastPlayer(digest);
+  }
+
+  function renderPodcastPlayer(digest) {
+    const card = document.getElementById("podcast-card");
+    const ep = digest?.podcast;
+    if (!card || !ep || !ep.audio_rel_path) {
+      if (card) card.classList.add("hidden");
+      return;
+    }
+    card.classList.remove("hidden");
+    const mins = Math.max(1, Math.round((ep.duration_seconds || 0) / 60));
+    document.getElementById("podcast-badge").textContent =
+      `EP #${String(digest.issue_number).padStart(3, "0")} · 约 ${mins} 分钟 · 零废话音频版`;
+    document.getElementById("podcast-title").textContent = ep.episode_title || `Issue #${digest.issue_number} 音频版`;
+    document.getElementById("podcast-summary").textContent = ep.summary || "";
+
+    const audioEl = document.getElementById("podcast-audio");
+    const srcPath = `./${ep.audio_rel_path.replace(/^\/+/, "")}`;
+    if (audioEl.getAttribute("src") !== srcPath) {
+      audioEl.setAttribute("src", srcPath);
+    }
+
+    const chWrap = document.getElementById("podcast-chapters");
+    const chapters = ep.chapters || [];
+    chWrap.innerHTML = chapters
+      .map(
+        (c) =>
+          `<button type="button" class="pod-ch-btn" data-sec="${Number(c.seconds || 0)}">` +
+          `<span class="pod-ch-ts">${escapeHtml(c.timestamp)}</span>` +
+          `<span>${escapeHtml(c.title)}</span></button>`
+      )
+      .join("");
+    chWrap.querySelectorAll(".pod-ch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.sec || 0);
+        audioEl.currentTime = sec;
+        audioEl.play().catch(() => {});
+      });
+    });
+
+    document.querySelectorAll("#podcast-speeds .speed-chip").forEach((btn) => {
+      btn.onclick = () => {
+        const rate = Number(btn.dataset.rate || 1);
+        document.querySelectorAll("#podcast-speeds .speed-chip").forEach((b) => b.classList.toggle("active", b === btn));
+        audioEl.playbackRate = rate;
+      };
+    });
+
+    const copyBtn = document.getElementById("copy-podcast-rss-btn");
+    copyBtn.onclick = async () => {
+      const base = (state.data?.site?.base_url || window.location.origin || "").replace(/\/+$/, "");
+      const rssUrl = `${base}/podcast.xml`;
+      try {
+        await navigator.clipboard.writeText(rssUrl);
+        copyBtn.textContent = "已复制 podcast.xml ✓";
+        setTimeout(() => (copyBtn.textContent = "复制小宇宙 RSS"), 1800);
+      } catch {
+        window.open("./podcast.xml", "_blank");
+      }
+    };
   }
 
   function renderTrackTabs(digest) {

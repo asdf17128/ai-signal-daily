@@ -104,8 +104,34 @@ class UserFeedbackConfig(BaseModel):
     blocked_keywords: list[str] = Field(default_factory=list)
 
 
+class PodcastConfig(BaseModel):
+    title: str = "AI Signal Daily · 每日 AI 信号"
+    subtitle: str = "写给一线 Builders 与聪明听众的每日 15 分钟硬核 AI 播客"
+    description: str = (
+        "面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。"
+        "每天 15–20 分钟，剥掉二手通稿和营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。"
+    )
+    author: str = "AI Signal Daily"
+    owner_name: str = "AI Signal Daily"
+    owner_email: str = "podcast@vinividivici.top"
+    language: str = "zh-cn"
+    category: str = "Technology"
+    explicit: bool = False
+    cover_rel_path: str = "assets/podcast-cover.jpg"
+    tts_model: str = "mlx-community/VoxCPM2-8bit"
+    ref_audio_path: str = "voice_ref/host_ref_44k.wav"
+    ref_text: str = (
+        "你可以顺手听听这套音效的感觉，等你那段十五秒原声放到目录报告给我，"
+        "我就直接把你的克隆原声和这个转场的效果直接放在里面，合成出这个 round two 试听样板推送上线。"
+    )
+    target_minutes: int = 16
+    batch_segments_per_worker: int = 3
+    mlx_cache_limit_mb: int = 256
+
+
 class ProfileConfig(BaseModel):
     site: SiteConfig = Field(default_factory=SiteConfig)
+    podcast: PodcastConfig = Field(default_factory=PodcastConfig)
     quality_definition: QualityDefinitionConfig = Field(default_factory=QualityDefinitionConfig)
     selection: SelectionConfig = Field(default_factory=SelectionConfig)
     tracks: dict[str, TrackConfig] = Field(default_factory=dict)
