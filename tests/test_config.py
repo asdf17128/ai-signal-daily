@@ -10,17 +10,27 @@ def test_real_configs_load_and_cross_validate() -> None:
 
     assert cfg.profile.site.custom_domain == "blog.vinividivici.top"
     assert cfg.site_base_url == "https://blog.vinividivici.top"
-    assert cfg.profile.selection.daily_target == 10
+    assert cfg.profile.selection.daily_target == 6
     assert cfg.profile.selection.min_composite_score >= 7.0
-    assert set(cfg.profile.tracks.keys()) == {"ai_infra", "agent_eval", "frontier_thought"}
+    assert set(cfg.profile.tracks.keys()) == {
+        "daily_news",
+        "hot_paper",
+        "thought_founder",
+        "agent_coding",
+    }
+    assert len(cfg.sources.news_feeds) >= 8
 
-    # Rubric weights sum to 1.0
+    # Rubric weights derived from quality_definition.dimensions and sum to 1.0
     assert abs(sum(cfg.profile.rubric_weights.values()) - 1.0) < 1e-6
+    for dim_key, spec in cfg.profile.quality_definition.dimensions.items():
+        assert cfg.profile.rubric_weights[dim_key] == spec.weight
 
-    # Quality definition present with 5 dimensions and calibration anchors
+    # Quality definition present with 6 dimensions (including community_citation) and calibration anchors
     qd = cfg.profile.quality_definition
     assert qd.core_principle
-    assert len(qd.dimensions) == 5
+    assert len(qd.dimensions) == 6
+    assert "community_citation" in qd.dimensions
+    assert cfg.profile.selection.max_content_age_days <= 30
     assert len(qd.calibration_anchors.gold_9_5) >= 3
     assert len(qd.calibration_anchors.reject_below_5) >= 3
 

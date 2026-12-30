@@ -42,16 +42,27 @@ class StateStore:
         self.save_seen(seen)
 
     def mark_rejected(self, item_id: str, title: str, reason: str, digest_date: str) -> None:
-        seen = self.load_seen()
-        if item_id in seen and seen[item_id].get("status") == "published":
+        self.mark_rejected_batch([(item_id, title, reason)], digest_date)
+
+    def mark_rejected_batch(
+        self, records: list[tuple[str, str, str]], digest_date: str
+    ) -> None:
+        if not records:
             return
-        seen[item_id] = {
-            "title": title,
-            "checked_date": digest_date,
-            "status": "rejected",
-            "reason": reason[:200],
-        }
-        self.save_seen(seen)
+        seen = self.load_seen()
+        changed = False
+        for item_id, title, reason in records:
+            if item_id in seen and seen[item_id].get("status") == "published":
+                continue
+            seen[item_id] = {
+                "title": title,
+                "checked_date": digest_date,
+                "status": "rejected",
+                "reason": reason[:200],
+            }
+            changed = True
+        if changed:
+            self.save_seen(seen)
 
     # --- Rolling High-Signal Backlog Pool ---
     def load_backlog(self, max_age_days: int = 21) -> list[CuratedEntry]:

@@ -3,11 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import subprocess
 import sys
 from pathlib import Path
 
 from ai_signal.config import load_config
-from ai_signal.curation.pipeline import run_curation_pipeline
+from ai_signal.curation.pipeline import polish_digest_prose, run_curation_pipeline
 from ai_signal.models import DailyDigest
 from ai_signal.publishing.feed import write_feeds
 from ai_signal.publishing.markdown_archive import write_markdown_archive
@@ -21,6 +22,20 @@ def _setup_logging(verbose: bool) -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         datefmt="%H:%M:%S",
     )
+
+
+def _deploy_blog(root_dir: Path) -> int:
+    script = root_dir / "scripts" / "deploy-blog.sh"
+    if not script.exists():
+        print(f"Deploy script not found: {script}", file=sys.stderr)
+        return 1
+    proc = subprocess.run(["bash", str(script)], cwd=root_dir, check=False)
+    return int(proc.returncode)
+
+
+def cmd_deploy(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    return _deploy_blog(config.root_dir)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -46,6 +61,27 @@ def cmd_run(args: argparse.Namespace) -> int:
         f"transcripts={digest.stats.transcripts_fetched}, "
         f"tokens={digest.stats.prompt_tokens}+{digest.stats.completion_tokens})"
     )
+    if getattr(args, "deploy", False):
+        return _deploy_blog(config.root_dir)
+    return 0
+
+
+def cmd_polish(args: argparse.Namespace) -> int:
+    config = load_config(args.root)
+    store = StateStore(config.state_dir)
+    dig_path = config.state_dir / "digests" / f"{args.date}.json"
+    if not dig_path.exists():
+        print(f"Digest not found: {dig_path}", file=sys.stderr)
+        return 1
+    digest = DailyDigest.model_validate(json.loads(dig_path.read_text(encoding="utf-8")))
+    polished = polish_digest_prose(digest, config, store)
+    digests = store.load_all_digests()
+    index_path = build_static_site(digests, config)
+    write_feeds(digests, config)
+    write_markdown_archive(digests, config.archive_dir)
+    print(f"✓ Polished Issue #{polished.issue_number:03d} ({polished.date}) — site rebuilt at {index_path}")
+    if getattr(args, "deploy", False):
+        return _deploy_blog(config.root_dir)
     return 0
 
 
@@ -59,6 +95,8 @@ def cmd_build_site(args: argparse.Namespace) -> int:
     print(f"✓ Built static site ({len(digests)} issues): {index_path}")
     print(f"  Atom feed: {atom_path}")
     print(f"  RSS feed:  {rss_path}")
+    if getattr(args, "deploy", False):
+        return _deploy_blog(config.root_dir)
     return 0
 
 
@@ -96,7 +134,13 @@ def cmd_validate_config(args: argparse.Namespace) -> int:
     )
     print(
         f"✓ LLM config: provider={config.llm_provider}, model={config.llm_model}, "
-        f"api_key_set={bool(config.llm_api_key)}"
+        f"base_url={config.llm_base_url or '(default)'}, ready={config.llm_configured}, "
+        f"json_mode={config.llm_use_json_mode}, extra_body={config.llm_extra_body or {}}"
+    )
+    print(
+        f"✓ Ingestion/ASR: youtube_api_key={bool(config.youtube_api_key)}, "
+        f"ytdlp_cookies={config.ytdlp_cookies_file or config.ytdlp_cookies_from_browser or 'none'}, "
+        f"audio_asr_backend={config.audio_asr_backend} ({config.audio_asr_model or 'default'})"
     )
     return 0
 
@@ -115,10 +159,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--date", type=str, default=None, help="Target digest date (YYYY-MM-DD)")
     p_run.add_argument("--no-llm", action="store_true", help="Run without LLM calls (heuristic fallback)")
     p_run.add_argument("--skip-radar", action="store_true", help="Skip Layer 2/3 radar discovery")
+    p_run.add_argument("--deploy", action="store_true", help="Deploy built site/ to blog.vinividivici.top after run")
     p_run.set_defaults(func=cmd_run)
 
     p_build = sub.add_parser("build-site", help="Rebuild static site, RSS/Atom feeds, and Markdown archive from state/")
+    p_build.add_argument("--deploy", action="store_true", help="Deploy built site/ to blog.vinividivici.top after build")
     p_build.set_defaults(func=cmd_build_site)
+
+    p_polish = sub.add_parser("polish", help="Rewrite an existing digest in natural Chinese without AI-ese and rebuild site")
+    p_polish.add_argument("--date", type=str, required=True, help="Target digest date (YYYY-MM-DD)")
+    p_polish.add_argument("--deploy", action="store_true", help="Deploy built site/ to blog.vinividivici.top after polish")
+    p_polish.set_defaults(func=cmd_polish)
+
+    p_deploy = sub.add_parser("deploy", help="Rsync site/ directly to blog.vinividivici.top VPS")
+    p_deploy.set_defaults(func=cmd_deploy)
 
     p_seed = sub.add_parser("seed-demo", help="Seed initial showcase issue from data/sample_digest.json and build site")
     p_seed.set_defaults(func=cmd_seed_demo)

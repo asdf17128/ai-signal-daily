@@ -1,0 +1,18 @@
+{
+  "youtube_handles": {
+    "@aiDotEngineer": "UCLKPca3kwwd-B59HNr-_lvA",
+    "@anthropic-ai": "UCrDwWp7EBBv4NwvScIpBDOA",
+    "@GPUMODE": "UCJgIbYl6C5no72a0NUAPcTA",
+    "https://www.youtube.com/c/stanfordmlsysseminars": "UCzz6ructab1U44QPI3HpZEQ",
+    "@PyTorch": "UCWXI5YeOsh03QvJ59PMaXFw",
+    "@neelnanda2469": "UCBMJ0D-omcRay8dh4QT0doQ",
+    "@YannicKilcher": "UCHmD-oSpV0sNfAUnpYpj8KA",
+    "@stanfordonline": "UCBa5G_ESCn8Yd4vw5U-gIcg"
+  },
+  "apple_podcasts": {
+    "1510472996": "https://anchor.fm/s/1e4a0eac/podcast/rss",
+    "1750736528": "https://feeds.megaphone.fm/trainingdata",
+    "1603927994": "https://anchor.fm/s/7bdd3314/podcast/rss",
+    "1245002988": "https://feeds.transistor.fm/80000-hours-podcast"
+  }
+}

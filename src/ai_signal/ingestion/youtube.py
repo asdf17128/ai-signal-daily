@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import json
 import logging
 import re
+import subprocess
+import threading
+import time
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
@@ -11,6 +15,9 @@ from ai_signal.ingestion.http_client import HttpClient
 from ai_signal.models import DiscoveryLayer, MediaFormat, MediaItem
 
 logger = logging.getLogger(__name__)
+
+# Gentle concurrency cap for YouTube's legacy Atom RSS endpoint to avoid burst 503 throttling
+_YT_RSS_SEMAPHORE = threading.Semaphore(2)
 
 ATOM_NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -27,6 +34,18 @@ CHANNEL_ID_PATTERNS = [
 
 LENGTH_SECONDS_RE = re.compile(r'"lengthSeconds"\s*:\s*"(\d+)"')
 IS_SHORT_RE = re.compile(r'youtube\.com/shorts/', re.IGNORECASE)
+ISO_DURATION_RE = re.compile(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
+
+
+def parse_iso8601_duration(raw: str | None) -> int | None:
+    """Parse YouTube Data API ISO-8601 durations like 'PT1H23M45S' into seconds."""
+    if not raw:
+        return None
+    m = ISO_DURATION_RE.match(raw.strip().upper())
+    if not m:
+        return None
+    h, mins, secs = (int(g or 0) for g in m.groups())
+    return h * 3600 + mins * 60 + secs
 
 
 def extract_youtube_video_id(url: str) -> str | None:
@@ -116,6 +135,8 @@ def parse_youtube_atom(
             continue
 
         published_at = _parse_iso_datetime(published_raw)
+        if published_at is None:
+            continue
         if cutoff and published_at < cutoff:
             continue
 
@@ -176,47 +197,281 @@ def fetch_youtube_channel(
     handle_cache: dict[str, str],
     *,
     lookback_hours: int = 96,
+    youtube_api_key: str = "",
+    cookies_from_browser: str = "",
+    cookies_file: str = "",
 ) -> list[MediaItem]:
     channel_id = resolve_youtube_channel_id(source, http, handle_cache)
     if not channel_id:
         return []
 
+    cutoff = datetime.now(UTC) - timedelta(hours=lookback_hours)
+
+    # 1. Preferred when YOUTUBE_API_KEY is configured: official Data API v3 (1+1 quota units, zero 503s)
+    if youtube_api_key:
+        api_items = _fetch_youtube_channel_via_api(source, channel_id, http, youtube_api_key, cutoff)
+        if api_items is not None:
+            return api_items
+
+    # 2. Zero-quota Atom RSS with gentle concurrency cap to prevent burst 503s
     feed_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
     try:
-        xml_text = http.get_text(feed_url)
+        with _YT_RSS_SEMAPHORE:
+            time.sleep(0.25)
+            xml_text = http.get_text(feed_url)
+        return parse_youtube_atom(xml_text, source, cutoff=cutoff)
     except Exception as exc:
-        logger.warning("Failed fetching YouTube RSS for %s (%s): %s", source.name, channel_id, exc)
+        logger.warning(
+            "YouTube RSS failed for %s (%s): %s; falling back to yt-dlp channel listing.",
+            source.name,
+            channel_id,
+            exc,
+        )
+
+    # 3. Resilient fallback: yt-dlp flat playlist on the channel's /videos tab
+    return _fetch_youtube_channel_via_ytdlp(
+        source,
+        channel_id,
+        cutoff=cutoff,
+        cookies_from_browser=cookies_from_browser,
+        cookies_file=cookies_file,
+    )
+
+
+def _fetch_youtube_channel_via_api(
+    source: YouTubeChannelSource,
+    channel_id: str,
+    http: HttpClient,
+    api_key: str,
+    cutoff: datetime,
+) -> list[MediaItem] | None:
+    """Fetch latest channel uploads using YouTube Data API v3 (playlistItems + videos.list)."""
+    uploads_playlist = f"UU{channel_id[2:]}" if channel_id.startswith("UC") else channel_id
+    try:
+        pl_data = http.get_json(
+            "https://www.googleapis.com/youtube/v3/playlistItems",
+            params={
+                "part": "snippet,contentDetails",
+                "playlistId": uploads_playlist,
+                "maxResults": 15,
+                "key": api_key,
+            },
+        )
+    except Exception as exc:
+        logger.warning("YouTube Data API playlistItems failed for %s: %s", source.name, exc)
+        return None
+
+    recent_entries: list[tuple[str, dict[str, object], datetime]] = []
+    for row in pl_data.get("items") or []:
+        snippet = row.get("snippet") or {}
+        cd = row.get("contentDetails") or {}
+        vid = str(cd.get("videoId") or (snippet.get("resourceId") or {}).get("videoId") or "").strip()
+        pub_raw = str(cd.get("videoPublishedAt") or snippet.get("publishedAt") or "")
+        if not vid:
+            continue
+        published_at = _parse_iso_datetime(pub_raw)
+        if published_at is None or published_at < cutoff:
+            continue
+        recent_entries.append((vid, snippet, published_at))
+
+    if not recent_entries:
         return []
 
-    cutoff = datetime.now(UTC) - timedelta(hours=lookback_hours)
-    return parse_youtube_atom(xml_text, source, cutoff=cutoff)
+    # Enrich exact durations & view counts in a single batch call (1 quota unit for up to 50 videos)
+    video_meta: dict[str, dict[str, object]] = {}
+    try:
+        vids_param = ",".join(vid for vid, _, _ in recent_entries[:50])
+        v_data = http.get_json(
+            "https://www.googleapis.com/youtube/v3/videos",
+            params={
+                "part": "contentDetails,statistics,snippet",
+                "id": vids_param,
+                "key": api_key,
+            },
+        )
+        for vrow in v_data.get("items") or []:
+            if vrow.get("id"):
+                video_meta[str(vrow["id"])] = vrow
+    except Exception as exc:
+        logger.debug("YouTube Data API videos.list enrichment failed for %s: %s", source.name, exc)
+
+    items: list[MediaItem] = []
+    for vid, snippet, published_at in recent_entries:
+        vrow = video_meta.get(vid) or {}
+        v_snippet = vrow.get("snippet") if isinstance(vrow.get("snippet"), dict) else snippet
+        title = str(v_snippet.get("title") or snippet.get("title") or "").strip()
+        if not title:
+            continue
+        desc = str(v_snippet.get("description") or snippet.get("description") or "").strip()
+        author = str(v_snippet.get("channelTitle") or source.name).strip()
+
+        v_cd = vrow.get("contentDetails") if isinstance(vrow.get("contentDetails"), dict) else {}
+        duration_sec = parse_iso8601_duration(str(v_cd.get("duration") or ""))
+
+        v_stats = vrow.get("statistics") if isinstance(vrow.get("statistics"), dict) else {}
+        views: int | None = None
+        if v_stats.get("viewCount"):
+            try:
+                views = int(str(v_stats["viewCount"]))
+            except ValueError:
+                views = None
+
+        is_short = "#shorts" in title.lower() or (duration_sec is not None and duration_sec <= 65)
+        external_signals: dict[str, object] = {}
+        if views is not None:
+            external_signals["views"] = views
+        if is_short:
+            external_signals["is_short"] = True
+
+        items.append(
+            MediaItem(
+                item_id=f"yt:{vid}",
+                title=title,
+                url=f"https://www.youtube.com/watch?v={vid}",
+                media_format=MediaFormat.VIDEO,
+                source_id=source.id,
+                source_name=source.name,
+                author=author,
+                published_at=published_at,
+                description=desc[:4000],
+                duration_seconds=duration_sec,
+                thumbnail_url=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                language=source.language,
+                track_hint=source.track,
+                discovery_layer=DiscoveryLayer.CURATED_FEED,
+                discovery_label=source.name,
+                source_priority=source.priority,
+                strict_filter=source.strict_filter,
+                external_signals=external_signals,
+            )
+        )
+    return items
+
+
+def _fetch_youtube_channel_via_ytdlp(
+    source: YouTubeChannelSource,
+    channel_id: str,
+    *,
+    cutoff: datetime,
+    cookies_from_browser: str = "",
+    cookies_file: str = "",
+) -> list[MediaItem]:
+    """Zero-key fallback listing the channel's recent uploads when Atom RSS returns 503."""
+    # Channel flat-playlist listing works anonymously; keep cookies untouched for subtitle fetching.
+    cmd = [
+        "yt-dlp",
+        "--flat-playlist",
+        "--dump-json",
+        "--playlist-end",
+        "12",
+        "--extractor-args",
+        "youtubetab:approximate_date",
+        "--no-warnings",
+        "--quiet",
+        f"https://www.youtube.com/channel/{channel_id}/videos",
+    ]
+
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=False)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        logger.warning("yt-dlp channel fallback failed for %s: %s", source.name, exc)
+        return []
+
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return []
+
+    items: list[MediaItem] = []
+    for line in proc.stdout.splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        vid = str(row.get("id") or "").strip()
+        title = str(row.get("title") or "").strip()
+        if not vid or not title:
+            continue
+
+        published_at: datetime | None = None
+        if row.get("timestamp"):
+            published_at = datetime.fromtimestamp(int(row["timestamp"]), tz=UTC)
+        elif row.get("upload_date") and len(str(row["upload_date"])) == 8:
+            try:
+                published_at = datetime.strptime(str(row["upload_date"]), "%Y%m%d").replace(tzinfo=UTC)
+            except ValueError:
+                published_at = None
+        if published_at is None or published_at < cutoff:
+            continue
+
+        duration = int(row["duration"]) if isinstance(row.get("duration"), (int, float)) else None
+        is_short = "#shorts" in title.lower() or (duration is not None and duration <= 65)
+        external_signals: dict[str, object] = {}
+        if row.get("view_count"):
+            external_signals["views"] = int(row["view_count"])
+        if is_short:
+            external_signals["is_short"] = True
+
+        items.append(
+            MediaItem(
+                item_id=f"yt:{vid}",
+                title=title,
+                url=f"https://www.youtube.com/watch?v={vid}",
+                media_format=MediaFormat.VIDEO,
+                source_id=source.id,
+                source_name=source.name,
+                author=str(row.get("channel") or source.name),
+                published_at=published_at,
+                description=str(row.get("description") or "")[:4000],
+                duration_seconds=duration,
+                thumbnail_url=f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                language=source.language,
+                track_hint=source.track,
+                discovery_layer=DiscoveryLayer.CURATED_FEED,
+                discovery_label=source.name,
+                source_priority=source.priority,
+                strict_filter=source.strict_filter,
+                external_signals=external_signals,
+            )
+        )
+    return items
 
 
 def enrich_youtube_duration(item: MediaItem, http: HttpClient) -> int | None:
-    """Best-effort fetch of video duration (in seconds) without requiring YouTube API key."""
-    if item.duration_seconds is not None:
-        return item.duration_seconds
+    """Best-effort fetch of video duration, views/likes/comments, and real publishDate without API key."""
     vid = item.youtube_video_id
     if not vid:
-        return None
+        return item.duration_seconds
+    needs_stats = (
+        item.duration_seconds is None
+        or item.external_signals.get("views") is None
+        or item.external_signals.get("likes") is None
+    )
+    if not needs_stats:
+        return item.duration_seconds
     try:
+        from ai_signal.ingestion.signals import extract_youtube_watch_stats
+
         html = http.get_text(f"https://www.youtube.com/watch?v={vid}")
-        match = LENGTH_SECONDS_RE.search(html)
-        if match:
-            seconds = int(match.group(1))
-            item.duration_seconds = seconds
-            return seconds
+        stats = extract_youtube_watch_stats(html)
+        if item.duration_seconds is None and stats.get("duration_seconds") is not None:
+            item.duration_seconds = int(stats["duration_seconds"])
+        for key in ("views", "likes", "comments"):
+            if stats.get(key) is not None and item.external_signals.get(key) is None:
+                item.external_signals[key] = stats[key]
+        real_pub = stats.get("published_at")
+        if isinstance(real_pub, datetime) and real_pub < item.published_at:
+            item.published_at = real_pub
+        return item.duration_seconds
     except Exception as exc:
-        logger.debug("Duration enrichment failed for %s: %s", vid, exc)
-    return None
+        logger.debug("YouTube watch metadata enrichment failed for %s: %s", vid, exc)
+    return item.duration_seconds
 
 
-def _parse_iso_datetime(raw: str) -> datetime:
+def _parse_iso_datetime(raw: str) -> datetime | None:
     if not raw:
-        return datetime.now(UTC)
+        return None
     normalized = raw.replace("Z", "+00:00")
     try:
         dt = datetime.fromisoformat(normalized)
         return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
     except ValueError:
-        return datetime.now(UTC)
+        return None

@@ -1,16 +1,63 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 from difflib import SequenceMatcher
 from typing import Any
 
 from ai_signal.config import ProfileConfig, SourcesConfig
 from ai_signal.models import DiscoveryLayer, MediaFormat, MediaItem
 
+STOP_TITLE_TOKENS = {
+    "podcast",
+    "episode",
+    "interview",
+    "talk",
+    "lecture",
+    "video",
+    "with",
+    "about",
+    "from",
+    "that",
+    "this",
+    "what",
+    "when",
+    "your",
+    "their",
+    "into",
+    "have",
+    "will",
+    "future",
+    "full",
+    "official",
+}
+
 
 def normalize_title(title: str) -> str:
-    cleaned = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", title.lower()).strip()
+    # Strip trailing "| Channel Name" or "— Channel" suffixes that break cross-platform dedup
+    base = re.split(r"\s+\|\s+", title, maxsplit=1)[0]
+    cleaned = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", base.lower()).strip()
     return re.sub(r"\s+", " ", cleaned)
+
+
+def titles_are_duplicate(title_a: str, title_b: str) -> bool:
+    """Detect same episode across YouTube / Podcast RSS / previous digests despite prefix/suffix differences."""
+    na = normalize_title(title_a)
+    nb = normalize_title(title_b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    if min(len(na), len(nb)) > 18 and SequenceMatcher(None, na, nb).ratio() >= 0.80:
+        return True
+    ta = {tok for tok in na.split() if len(tok) >= 4 and tok not in STOP_TITLE_TOKENS}
+    tb = {tok for tok in nb.split() if len(tok) >= 4 and tok not in STOP_TITLE_TOKENS}
+    if len(ta) >= 4 and len(tb) >= 4:
+        shared = len(ta & tb)
+        containment = shared / min(len(ta), len(tb))
+        if shared >= 4 and containment >= 0.72:
+            return True
+    return False
 
 
 def deduplicate_items(items: list[MediaItem]) -> list[MediaItem]:
@@ -23,23 +70,26 @@ def deduplicate_items(items: list[MediaItem]) -> list[MediaItem]:
         else:
             by_id[item.item_id] = _merge_duplicate(existing, item)
 
-    # Cross-format dedup (same episode published on both YouTube and Podcast RSS)
+    # Cross-format dedup (same episode published on both YouTube and Podcast RSS), preferring Curated Feed first
     kept: list[MediaItem] = []
-    norm_titles: list[str] = []
-    for item in sorted(by_id.values(), key=lambda x: (x.source_priority, len(x.description)), reverse=True):
-        nt = normalize_title(item.title)
+    for item in sorted(
+        by_id.values(),
+        key=lambda x: (
+            1 if x.discovery_layer == DiscoveryLayer.CURATED_FEED else 0,
+            x.source_priority,
+            len(x.description),
+        ),
+        reverse=True,
+    ):
         matched_idx: int | None = None
-        for idx, prev_nt in enumerate(norm_titles):
-            if not nt or not prev_nt:
-                continue
-            if nt == prev_nt or (len(nt) > 18 and SequenceMatcher(None, nt, prev_nt).ratio() >= 0.86):
+        for idx, prev_item in enumerate(kept):
+            if titles_are_duplicate(item.title, prev_item.title):
                 matched_idx = idx
                 break
         if matched_idx is not None:
             kept[matched_idx] = _merge_duplicate(kept[matched_idx], item)
         else:
             kept.append(item)
-            norm_titles.append(nt)
     return kept
 
 
@@ -70,8 +120,52 @@ def _merge_duplicate(primary: MediaItem, secondary: MediaItem) -> MediaItem:
         chosen.discovery_layer = DiscoveryLayer.PEOPLE_RADAR
         chosen.discovery_label = secondary.discovery_label
     chosen.source_priority = max(chosen.source_priority, secondary.source_priority)
+    prev_mentions = int(primary.external_signals.get("cross_source_mentions") or 1)
+    sec_mentions = int(secondary.external_signals.get("cross_source_mentions") or 1)
+    is_distinct_origin = (
+        primary.source_id != secondary.source_id
+        or primary.discovery_layer != secondary.discovery_layer
+        or primary.media_format != secondary.media_format
+    )
     chosen.external_signals = {**secondary.external_signals, **chosen.external_signals}
+    chosen.external_signals["cross_source_mentions"] = (
+        prev_mentions + sec_mentions if is_distinct_origin else max(prev_mentions, sec_mentions)
+    )
     return chosen
+
+
+OLD_YEAR_CONTEXT_RE = re.compile(
+    r"(?:[\(\[\|]\s*(201\d|202\d)\s*[\)\]]|\b(?:recorded in|from|filmed in|neurips|icml|iclr|acl|emnlp|cvpr|osdi|sosp|cs\d{3}[a-z]?)\s+(201\d|202\d)\b)",
+    re.IGNORECASE,
+)
+
+
+def detect_stale_content(
+    item: MediaItem,
+    *,
+    reference_date: datetime,
+    max_age_days: int = 30,
+) -> str | None:
+    """Reject content older than max_age_days or re-uploads explicitly stamped with a years-old recording year."""
+    pub = item.published_at
+    if pub.tzinfo is None:
+        pub = pub.replace(tzinfo=UTC)
+    age_days = (reference_date - pub).total_seconds() / 86400.0
+    if age_days > max_age_days:
+        return f"too_old:{int(age_days)}d>{max_age_days}d"
+
+    stale_cutoff_year = reference_date.year - 2
+    cur_year_str = str(reference_date.year)
+    prev_year_str = str(reference_date.year - 1)
+    snippet = f"{item.title} {item.description[:350]}"
+    # Allow comparative retrospectives like "From 2023 to 2026" that explicitly mention current/prior year in title
+    if cur_year_str in item.title or prev_year_str in item.title:
+        return None
+    for match in OLD_YEAR_CONTEXT_RE.finditer(snippet):
+        yr_str = match.group(1) or match.group(2)
+        if yr_str and int(yr_str) <= stale_cutoff_year:
+            return f"stale_recording_year:{yr_str}"
+    return None
 
 
 def stage0_filter_and_rank(
@@ -79,9 +173,14 @@ def stage0_filter_and_rank(
     profile: ProfileConfig,
     sources: SourcesConfig,
     seen_ledger: dict[str, dict[str, Any]],
+    backlog_ids: set[str] | None = None,
+    reference_date: datetime | None = None,
 ) -> tuple[list[MediaItem], list[tuple[MediaItem, str]]]:
-    """Zero-cost Stage 0 gate: dedup, duration floor, user blocks, and hard anti-news rejection."""
+    """Zero-cost Stage 0 gate: dedup, freshness, duration floor, user blocks, and hard anti-news rejection."""
     deduped = deduplicate_items(items)
+    backlog_id_set = backlog_ids or set()
+    ref_dt = reference_date or datetime.now(UTC)
+    max_age_days = profile.selection.max_content_age_days
 
     # Build source min_duration lookup
     source_min_dur: dict[str, int] = {}
@@ -98,13 +197,25 @@ def stage0_filter_and_rank(
     boost_keywords = [k.lower() for k in profile.user_feedback.boost_keywords]
     soft_penalties = [k.lower() for k in profile.anti_news.soft_penalty_keywords]
 
+    published_titles = [
+        str(meta.get("title") or "")
+        for meta in seen_ledger.values()
+        if meta.get("status") == "published" and meta.get("title")
+    ]
+
     passed: list[tuple[float, MediaItem]] = []
     rejected: list[tuple[MediaItem, str]] = []
 
     for item in deduped:
-        # 1. Already published or already checked/rejected
+        # 1. Already published, checked/rejected, or waiting in evaluated backlog pool
         if item.item_id in seen_ledger:
             rejected.append((item, f"already_{seen_ledger[item.item_id].get('status', 'seen')}"))
+            continue
+        if item.item_id in backlog_id_set:
+            rejected.append((item, "already_in_backlog"))
+            continue
+        if any(titles_are_duplicate(item.title, pt) for pt in published_titles):
+            rejected.append((item, "already_published_cross_platform"))
             continue
 
         # 2. User blocklists
@@ -117,6 +228,12 @@ def stage0_filter_and_rank(
 
         if any(kw in haystack for kw in blocked_keywords):
             rejected.append((item, "blocked_keyword"))
+            continue
+
+        # 2.5 Strict recency / anti-old-content gate (never let years-old talks sneak in)
+        stale_reason = detect_stale_content(item, reference_date=ref_dt, max_age_days=max_age_days)
+        if stale_reason:
+            rejected.append((item, stale_reason))
             continue
 
         # 3. Shorts & Duration floor
@@ -136,11 +253,18 @@ def stage0_filter_and_rank(
             continue
 
         # 5. Heuristic pre-ranking score for Stage 1 ordering
+        # Verified Layer 1 curated feeds get strong priority so unverified radar re-uploads cannot crowd them out
         pre_score = item.source_priority * 5.0
+        if item.discovery_layer == DiscoveryLayer.CURATED_FEED:
+            pre_score += 2.4
+            if item.transcript_url:
+                pre_score += 0.8
+        elif item.discovery_layer == DiscoveryLayer.COMMUNITY_HN:
+            pre_score += 0.6
 
-        # VIP person boost
+        # VIP person boost (modest for unverified radar hits so they don't eclipse curated feeds)
         if item.matched_person:
-            pre_score += 1.6
+            pre_score += 0.9 if item.discovery_layer == DiscoveryLayer.CURATED_FEED else 0.55
 
         # Boost keywords match
         boost_hits = sum(1 for kw in boost_keywords if kw in haystack)
@@ -153,12 +277,29 @@ def stage0_filter_and_rank(
             elif item.duration_seconds > 10800:
                 pre_score += 0.5
 
-        # Community upvote signal (HN)
+        # Community discussion & cross-platform resonance signals (HN, YouTube views, multi-source)
         hn_points = int(item.external_signals.get("hn_points") or 0)
         if hn_points >= 150:
-            pre_score += 1.2
-        elif hn_points >= 60:
-            pre_score += 0.6
+            pre_score += 1.4
+        elif hn_points >= 50:
+            pre_score += 0.8
+        elif hn_points >= 15:
+            pre_score += 0.35
+
+        cross_mentions = int(item.external_signals.get("cross_source_mentions") or 1)
+        if cross_mentions >= 2:
+            pre_score += min(1.2, 0.6 * (cross_mentions - 1))
+
+        views_raw = item.external_signals.get("views")
+        if isinstance(views_raw, (int, float)):
+            views = int(views_raw)
+            if views >= 20_000:
+                pre_score += 0.9
+            elif views >= 5_000:
+                pre_score += 0.45
+            elif views < 500 and item.discovery_layer != DiscoveryLayer.CURATED_FEED:
+                # Penalize obscure, zero-discussion unverified radar uploads
+                pre_score -= 1.8
 
         # Soft newsy penalty (doesn't auto-kill, just lowers priority unless deep content compensates)
         penalty_hits = sum(1 for kw in soft_penalties if kw in title_lower)

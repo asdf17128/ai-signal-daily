@@ -117,6 +117,10 @@ INDEX_HTML = """<!doctype html>
       <section class="editorial-note" id="editorial-note" aria-label="今日编者按">
         <div class="note-label">今日编者按</div>
         <p class="note-body" id="editorial-overview">正在加载今日深度精选...</p>
+        <div class="roadmap-box hidden" id="learning-roadmap-box">
+          <span class="roadmap-label">今日阅读顺序建议</span>
+          <p class="roadmap-body" id="learning-roadmap"></p>
+        </div>
         <div class="note-meta" id="pipeline-meta"></div>
       </section>
     </div>
@@ -128,10 +132,11 @@ INDEX_HTML = """<!doctype html>
 
       <div class="control-right">
         <div class="segmented" role="group" aria-label="媒体形式筛选">
-          <button type="button" class="seg-btn active" data-format="all">全部形式</button>
+          <button type="button" class="seg-btn active" data-format="all">全部</button>
+          <button type="button" class="seg-btn" data-format="news_digest">要闻</button>
+          <button type="button" class="seg-btn" data-format="paper">论文</button>
           <button type="button" class="seg-btn" data-format="video">视频</button>
           <button type="button" class="seg-btn" data-format="podcast">播客</button>
-          <button type="button" class="seg-btn" data-format="radar">人物雷达</button>
         </div>
 
         <div class="segmented" role="group" aria-label="阅读状态筛选">
@@ -200,6 +205,20 @@ INDEX_HTML = """<!doctype html>
       <button type="button" class="btn btn-icon" id="close-quality-btn" aria-label="关闭弹窗">✕</button>
     </div>
     <div id="quality-spec-body" class="quality-spec-body"></div>
+  </dialog>
+
+  <dialog id="study-dialog" class="study-dialog" aria-labelledby="study-dialog-title">
+    <div class="study-dialog-head">
+      <div>
+        <div class="mono-tag" id="study-dialog-meta">DEEP STUDY DOSSIER</div>
+        <h2 id="study-dialog-title">深度研学讲义</h2>
+      </div>
+      <div class="dialog-btns">
+        <button type="button" class="btn btn-quiet" id="copy-study-md-btn">复制完整 Markdown</button>
+        <button type="button" class="btn btn-icon" id="close-study-btn" aria-label="关闭精读弹窗">✕</button>
+      </div>
+    </div>
+    <div id="study-dialog-body" class="study-dialog-body"></div>
   </dialog>
 
   <script src="./data/digests.js"></script>
@@ -462,6 +481,331 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.roadmap-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.roadmap-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--track-agent-ink);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.roadmap-body {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+/* Study Dossier Workbench */
+.grounding-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 5px;
+  color: var(--track-agent-ink);
+  background: var(--track-agent-bg);
+  font-weight: 500;
+}
+
+.study-drawer {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.study-drawer summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+}
+
+.study-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-content {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.study-block-title {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.study-context-box {
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: var(--surface);
+  border-left: 3px solid var(--track-infra-ink);
+  font-size: 0.93rem;
+  color: var(--ink);
+  line-height: 1.72;
+}
+
+.module-card {
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.module-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.module-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.module-arg {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.evidence-box {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.tradeoff-table-wrap {
+  overflow-x: auto;
+}
+
+.tradeoff-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.86rem;
+}
+
+.tradeoff-table th,
+.tradeoff-table td {
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tradeoff-table th {
+  background: var(--surface-subtle);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.study-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.pitfall-box,
+.playbook-box {
+  padding: 13px 15px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.pitfall-box {
+  border-top: 3px solid var(--accent);
+}
+
+.playbook-box {
+  border-top: 3px solid var(--track-agent-ink);
+}
+
+.qa-item {
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.qa-item summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.qa-answer {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.glossary-item {
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+.proof-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+}
+
+.proof-bar a {
+  color: var(--track-infra-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.proof-bar a:hover {
+  text-decoration: underline;
+}
+
+.ref-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ref-item {
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ref-kind {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-subtle);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ref-metric {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.study-dialog {
+  width: min(920px, 95vw);
+  max-height: 90vh;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+}
+
+.study-dialog::backdrop {
+  background: rgba(15, 17, 21, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.study-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.study-dialog-head h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.study-dialog-body {
+  padding: 20px 24px 28px;
+  overflow-y: auto;
+  max-height: calc(90vh - 90px);
+}
+
+@media (max-width: 720px) {
+  .study-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Controls */
 .main-content {
   padding-top: 24px;
@@ -646,19 +990,94 @@ body {
   font-weight: 600;
 }
 
-.track-ai_infra {
+.track-ai_infra,
+.track-hot_paper {
   color: var(--track-infra-ink);
   background: var(--track-infra-bg);
 }
 
-.track-agent_eval {
+.track-agent_eval,
+.track-agent_coding {
   color: var(--track-agent-ink);
   background: var(--track-agent-bg);
 }
 
-.track-frontier_thought {
+.track-frontier_thought,
+.track-thought_founder {
   color: var(--track-frontier-ink);
   background: var(--track-frontier-bg);
+}
+
+.track-daily_news {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.news-digest-wrap {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.news-cat-box {
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.news-cat-title {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.news-item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.news-item-row {
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.news-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.news-item-head a {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.news-item-head a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.news-item-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
 }
 
 .meta-pill {
@@ -1212,9 +1631,20 @@ APP_JS = r"""(() => {
       `ISSUE #${String(digest.issue_number).padStart(3, "0")} · ${digest.date}`;
     document.getElementById("editorial-overview").textContent = digest.editorial_overview || "";
 
+    const rmBox = document.getElementById("learning-roadmap-box");
+    const rmBody = document.getElementById("learning-roadmap");
+    if (digest.learning_roadmap) {
+      rmBody.textContent = digest.learning_roadmap;
+      rmBox.classList.remove("hidden");
+    } else {
+      rmBox.classList.add("hidden");
+    }
+
     const st = digest.stats || {};
+    const dossierCount = (digest.entries || []).filter((e) => e.study_dossier).length;
     const pills = [
       `入选 ${digest.entries.length} 条`,
+      dossierCount ? `含全文深度研学讲义 ${dossierCount} 篇` : "",
       st.ingested_total ? `抓取 ${st.ingested_total} → 初筛 ${st.after_stage1_triage} → 深度评估 ${st.stage2_evaluated}` : "",
       st.transcripts_fetched ? `字幕/逐字稿覆盖 ${st.transcripts_fetched} 条` : "",
       st.llm_model && st.llm_model !== "none" ? `Model: ${st.llm_model}` : "",
@@ -1260,7 +1690,14 @@ APP_JS = r"""(() => {
     if (state.track !== "all" && entry.track !== state.track) return false;
     if (state.format === "video" && entry.media_format !== "video") return false;
     if (state.format === "podcast" && entry.media_format !== "podcast") return false;
-    if (state.format === "radar" && entry.discovery_layer !== "people_radar" && entry.discovery_layer !== "topic_radar") {
+    if (state.format === "paper" && entry.media_format !== "paper") return false;
+    if (state.format === "news_digest" && entry.media_format !== "news_digest") return false;
+    if (
+      state.format === "radar" &&
+      entry.discovery_layer !== "people_radar" &&
+      entry.discovery_layer !== "topic_radar" &&
+      entry.discovery_layer !== "community_hn"
+    ) {
       return false;
     }
     if (state.readFilter === "unread" && state.marks.read[entry.item_id]) return false;
@@ -1293,6 +1730,7 @@ APP_JS = r"""(() => {
       ["第一性原理", rubric.first_principles],
       ["长期保鲜", rubric.longevity],
       ["信息密度", rubric.signal_density],
+      ["引证讨论", rubric.community_citation ?? 7.0],
     ];
     return dims
       .map(([name, val]) => {
@@ -1306,6 +1744,215 @@ APP_JS = r"""(() => {
         );
       })
       .join("");
+  }
+
+  function transcriptBadgeLabel(entry) {
+    const src = entry.transcript_source || "none";
+    const words = Number(entry.transcript_words || 0);
+    if (!words || src === "none" || src === "show_notes") return "";
+    if (src === "news_rss_hn") return `全球一手源聚合`;
+    const wLabel = words >= 1000 ? `${(words / 1000).toFixed(1)}k 词` : `${words} 词`;
+    if (src === "arxiv_html") return `论文全文 · ${wLabel}`;
+    if (src === "arxiv_abstract") return `论文摘要 · ${wLabel}`;
+    if (src.startsWith("local_asr")) return `本地高精度转写 · ${wLabel}`;
+    if (src.includes("podcast")) return `官方逐字稿 · ${wLabel}`;
+    return `完整字幕 · ${wLabel}`;
+  }
+
+  function renderNewsDigestHtml(entry) {
+    const items = entry.news_items || [];
+    if (!items.length) return "";
+    const grouped = {};
+    items.forEach((ni) => {
+      const cat = ni.category || "产业与动态";
+      if (!grouped[cat]) grouped[cat] = [];
+      grouped[cat].push(ni);
+    });
+    return (
+      `<div class="news-digest-wrap">` +
+      Object.entries(grouped)
+        .map(
+          ([cat, list]) =>
+            `<div class="news-cat-box">` +
+            `<div class="news-cat-title">${escapeHtml(cat)}（${list.length}）</div>` +
+            `<ul class="news-item-list">` +
+            list
+              .map(
+                (ni) =>
+                  `<li class="news-item-row">` +
+                  `<div class="news-item-head">` +
+                  `<a href="${escapeHtml(ni.url)}" target="_blank" rel="noopener">${escapeHtml(ni.headline)} ↗</a>` +
+                  `<span class="ref-metric">${escapeHtml(ni.heat_label || ni.source_name || "")}</span>` +
+                  `</div>` +
+                  `<p class="news-item-summary">${escapeHtml(ni.summary)}</p>` +
+                  `</li>`
+              )
+              .join("") +
+            `</ul></div>`
+        )
+        .join("") +
+      `</div>`
+    );
+  }
+
+  function renderStudyDossierHtml(entry) {
+    const sd = entry.study_dossier;
+    if (!sd) return "";
+
+    const modulesHtml = (sd.deep_modules || [])
+      .map((m, idx) => {
+        const detHtml = (m.technical_details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("");
+        const tsBadge = m.timestamp
+          ? `<a class="chapter-link" href="${escapeHtml(chapterHref(entry, m.seconds || 0))}" target="_blank" rel="noopener"><span class="chapter-ts">[${escapeHtml(m.timestamp)}]</span></a>`
+          : "";
+        return (
+          `<div class="module-card">` +
+          `<div class="module-head"><h4 class="module-title">${String(idx + 1).padStart(2, "0")}. ${escapeHtml(m.heading)}</h4>${tsBadge}</div>` +
+          `<p class="module-arg">${escapeHtml(m.core_argument)}</p>` +
+          (detHtml ? `<ul class="insight-list">${detHtml}</ul>` : "") +
+          (m.evidence_or_numbers ? `<div class="evidence-box"><strong>实证数据 / 案例：</strong>${escapeHtml(m.evidence_or_numbers)}</div>` : "") +
+          `</div>`
+        );
+      })
+      .join("");
+
+    const tradeoffRows = (sd.tradeoff_matrix || [])
+      .map(
+        (c) =>
+          `<tr><td><strong>${escapeHtml(c.topic)}</strong></td><td>${escapeHtml(c.approach_a)}</td><td>${escapeHtml(c.approach_b)}</td><td>${escapeHtml(c.tradeoff_verdict)}</td></tr>`
+      )
+      .join("");
+
+    const pitfallsHtml = (sd.pitfalls_and_antipatterns || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("");
+    const playbookHtml = (sd.engineering_playbook || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("");
+    const qaHtml = (sd.mastery_checks || [])
+      .map(
+        (mc, idx) =>
+          `<details class="qa-item"><summary>Q${idx + 1}：${escapeHtml(mc.question)}</summary>` +
+          `<p class="qa-answer"><strong>参考要点：</strong>${escapeHtml(mc.answer_key)}</p></details>`
+      )
+      .join("");
+    const glossaryHtml = (sd.glossary || []).map((g) => `<div class="glossary-item">${escapeHtml(g)}</div>`).join("");
+    const cs = entry.community_signals || {};
+    const refs = cs.references || [];
+    const reactions = (sd.community_reactions && sd.community_reactions.length)
+      ? sd.community_reactions
+      : [...(cs.hn_top_comments || []), ...(cs.x_top_posts || [])];
+    const kindLabels = { paper: "论文", github: "开源", hn_discussion: "HN讨论", x_discussion: "X讨论", web: "引用" };
+    const refsHtml = refs
+      .map(
+        (r) =>
+          `<li class="ref-item">` +
+          `<span class="ref-kind">${escapeHtml(kindLabels[r.kind] || "引用")}</span>` +
+          `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>` +
+          (r.metric_label ? `<span class="ref-metric">${escapeHtml(r.metric_label)}</span>` : "") +
+          `</li>`
+      )
+      .join("");
+    const reactionsHtml = reactions.map((x) => `<li>${escapeHtml(x)}</li>`).join("");
+
+    return (
+      `<div class="study-content">` +
+      (sd.problem_context
+        ? `<div><div class="study-block-title">背景与卡点</div><div class="study-context-box">${escapeHtml(sd.problem_context)}</div></div>`
+        : "") +
+      (modulesHtml ? `<div><div class="study-block-title">正文精讲</div><div style="display:flex;flex-direction:column;gap:12px">${modulesHtml}</div></div>` : "") +
+      (tradeoffRows
+        ? `<div><div class="study-block-title">关键方案取舍</div><div class="tradeoff-table-wrap"><table class="tradeoff-table"><thead><tr><th>议题</th><th>方案 A</th><th>方案 B</th><th>工程结论</th></tr></thead><tbody>${tradeoffRows}</tbody></table></div></div>`
+        : "") +
+      (pitfallsHtml || playbookHtml
+        ? `<div class="study-two-col">` +
+          `<div class="pitfall-box"><div class="study-block-title" style="margin-bottom:6px">常见坑与反例</div><ul class="insight-list">${pitfallsHtml}</ul></div>` +
+          `<div class="playbook-box"><div class="study-block-title" style="color:var(--track-agent-ink);margin-bottom:6px">项目实操建议</div><ul class="insight-list">${playbookHtml}</ul></div>` +
+          `</div>`
+        : "") +
+      (qaHtml ? `<div><div class="study-block-title">自测题（点开看思路）</div>${qaHtml}</div>` : "") +
+      (glossaryHtml ? `<div><div class="study-block-title">名词速查</div><div class="glossary-grid">${glossaryHtml}</div></div>` : "") +
+      (refsHtml || reactionsHtml
+        ? `<div><div class="study-block-title">引证来源与社区评议（References & Peer Discussion）</div>` +
+          (refsHtml ? `<ul class="ref-list">${refsHtml}</ul>` : "") +
+          (reactionsHtml ? `<ul class="insight-list" style="margin-top:8px">${reactionsHtml}</ul>` : "") +
+          `</div>`
+        : "") +
+      `</div>`
+    );
+  }
+
+  function buildStudyMarkdown(entry) {
+    const sd = entry.study_dossier;
+    const lines = [
+      `# #${String(entry.rank).padStart(2, "0")} ${entry.zh_title}`,
+      "",
+      `- 原题: [${entry.original_title}](${entry.url})`,
+      `- 来源: ${entry.source_name} | 方向: ${entry.track_label} | 综合分: ${Number(entry.composite_score).toFixed(1)}/10`,
+      "",
+      `> **核心命题**: ${entry.one_line_thesis}`,
+      "",
+    ];
+    if (!sd) return lines.join("\n");
+    if (sd.problem_context) lines.push("## 背景与卡点", "", sd.problem_context, "");
+    if ((sd.deep_modules || []).length) {
+      lines.push("## 正文精讲", "");
+      sd.deep_modules.forEach((m, i) => {
+        lines.push(`### ${i + 1}. ${m.heading}${m.timestamp ? ` (${m.timestamp})` : ""}`, "", m.core_argument, "");
+        (m.technical_details || []).forEach((d) => lines.push(`- ${d}`));
+        if (m.evidence_or_numbers) lines.push(`- **实证数据 / 案例**: ${m.evidence_or_numbers}`);
+        lines.push("");
+      });
+    }
+    if ((sd.tradeoff_matrix || []).length) {
+      lines.push("## 关键方案取舍", "", "| 议题 | 方案 A | 方案 B | 工程结论 |", "| --- | --- | --- | --- |");
+      sd.tradeoff_matrix.forEach((c) => lines.push(`| ${c.topic} | ${c.approach_a} | ${c.approach_b} | ${c.tradeoff_verdict} |`));
+      lines.push("");
+    }
+    if ((sd.pitfalls_and_antipatterns || []).length) {
+      lines.push("## 常见坑与反例", "");
+      sd.pitfalls_and_antipatterns.forEach((p) => lines.push(`- ${p}`));
+      lines.push("");
+    }
+    if ((sd.engineering_playbook || []).length) {
+      lines.push("## 项目实操建议", "");
+      sd.engineering_playbook.forEach((p) => lines.push(`- [ ] ${p}`));
+      lines.push("");
+    }
+    if ((sd.mastery_checks || []).length) {
+      lines.push("## 自测题", "");
+      sd.mastery_checks.forEach((mc, i) => {
+        lines.push(`- **Q${i + 1}**: ${mc.question}`);
+        lines.push(`  - 参考思路: ${mc.answer_key}`);
+      });
+      lines.push("");
+    }
+    if ((sd.glossary || []).length) {
+      lines.push("## 名词速查", "");
+      sd.glossary.forEach((g) => lines.push(`- ${g}`));
+      lines.push("");
+    }
+    const cs = entry.community_signals || {};
+    if ((cs.references || []).length) {
+      lines.push("## 引证来源（References）", "");
+      cs.references.forEach((r) => lines.push(`- [${r.title}](${r.url}) — ${r.metric_label || r.kind}`));
+      lines.push("");
+    }
+    if ((sd.community_reactions || []).length) {
+      lines.push("## 社区同行评议", "");
+      sd.community_reactions.forEach((x) => lines.push(`- ${x}`));
+    }
+    return lines.join("\n");
+  }
+
+  let activeStudyEntry = null;
+
+  function openStudyDialog(entry) {
+    activeStudyEntry = entry;
+    const dialog = document.getElementById("study-dialog");
+    document.getElementById("study-dialog-meta").textContent =
+      `#${String(entry.rank).padStart(2, "0")} · ${entry.track_label} · 预计精读 ${entry.study_dossier?.estimated_study_minutes || 10} 分钟`;
+    document.getElementById("study-dialog-title").textContent = entry.zh_title;
+    document.getElementById("study-dialog-body").innerHTML =
+      `<p class="thesis-line" style="margin-top:0">${escapeHtml(entry.one_line_thesis)}</p>` +
+      renderStudyDossierHtml(entry);
+    dialog.showModal();
   }
 
   function renderEntries(digest) {
@@ -1333,8 +1980,12 @@ APP_JS = r"""(() => {
         const isSaved = Boolean(state.marks.saved[entry.item_id]);
         const isNoisy = Boolean(state.marks.noisy[entry.item_id]);
         const dur = formatDuration(entry.duration_seconds);
-        const fmtLabel = entry.media_format === "video" ? "VIDEO" : "PODCAST";
+        const fmtMap = { video: "VIDEO", podcast: "PODCAST", paper: "PAPER", news_digest: "NEWS" };
+        const fmtLabel = fmtMap[entry.media_format] || String(entry.media_format || "").toUpperCase();
         const isRadar = entry.discovery_layer === "people_radar" || entry.discovery_layer === "topic_radar" || entry.discovery_layer === "community_hn";
+        const trBadge = transcriptBadgeLabel(entry);
+        const hasDossier = Boolean(entry.study_dossier && (entry.study_dossier.deep_modules || []).length);
+        const hasNewsItems = Boolean(entry.news_items && entry.news_items.length);
 
         const insightsHtml = (entry.key_insights || [])
           .map((item) => `<li>${escapeHtml(item)}</li>`)
@@ -1362,9 +2013,10 @@ APP_JS = r"""(() => {
                 <span class="track-badge track-${escapeHtml(entry.track)}">${escapeHtml(entry.track_label)}</span>
                 <span class="meta-pill">${fmtLabel}${dur ? " · " + dur : ""}</span>
                 <span class="meta-pill">${escapeHtml(entry.language.toUpperCase())}</span>
+                ${trBadge ? `<span class="grounding-pill">${escapeHtml(trBadge)}</span>` : ""}
                 ${isRadar ? `<span class="radar-badge">${escapeHtml(entry.discovery_label || "动态雷达发现")}</span>` : ""}
               </div>
-              <div class="score-box" title="五维加权综合信号分">
+              <div class="score-box" title="六维加权综合信号分">
                 <span class="score-val">${Number(entry.composite_score).toFixed(1)}</span>
                 <span class="score-max">/ 10</span>
               </div>
@@ -1374,18 +2026,47 @@ APP_JS = r"""(() => {
               <a href="${escapeHtml(entry.url)}" target="_blank" rel="noopener">${escapeHtml(entry.zh_title)}</a>
             </h2>
             <p class="card-title-orig">${escapeHtml(entry.original_title)}</p>
+            ${
+              entry.community_signals && (entry.community_signals.proof_summary || entry.community_signals.x_search_url || entry.community_signals.hn_url)
+                ? `<div class="proof-bar">` +
+                  (entry.community_signals.proof_summary
+                    ? `<span>引证与讨论：${escapeHtml(entry.community_signals.proof_summary)}</span>`
+                    : `<span>社区讨论入口：</span>`) +
+                  (entry.community_signals.hn_url
+                    ? `<a href="${escapeHtml(entry.community_signals.hn_url)}" target="_blank" rel="noopener">HN 讨论 ↗</a>`
+                    : "") +
+                  (entry.community_signals.x_search_url
+                    ? `<a href="${escapeHtml(entry.community_signals.x_search_url)}" target="_blank" rel="noopener">X 讨论 ↗</a>`
+                    : "") +
+                  `</div>`
+                : ""
+            }
 
             <p class="thesis-line">${escapeHtml(entry.one_line_thesis)}</p>
 
             <div class="why-not-news">
-              <strong>为什么值得投入时间（非新闻判定）：</strong>${escapeHtml(entry.why_not_news)}
+              <strong>为什么值得看：</strong>${escapeHtml(entry.why_not_news)}
             </div>
 
-            <div class="section-head">核心研发养分</div>
+            <div class="section-head">要点速览</div>
             <ul class="insight-list">${insightsHtml}</ul>
 
+            ${hasNewsItems ? renderNewsDigestHtml(entry) : ""}
+
+            ${
+              hasDossier
+                ? `<details class="study-drawer">
+                    <summary>
+                      <span>📖 展开全文讲义（约 ${entry.study_dossier.estimated_study_minutes || 12} 分钟读完）</span>
+                      <span class="mono-muted">${(entry.study_dossier.deep_modules || []).length} 节正文 · ${(entry.study_dossier.tradeoff_matrix || []).length} 组对比 · ${(entry.study_dossier.mastery_checks || []).length} 道自测</span>
+                    </summary>
+                    ${renderStudyDossierHtml(entry)}
+                  </details>`
+                : ""
+            }
+
             <details class="deep-drawer">
-              <summary>展开深度详情（可落地启发 · 五维评分 · 章节跳转）</summary>
+              <summary>展开深度详情（可落地启发 · 六维评分${chaptersHtml ? " · 章节跳转" : ""}）</summary>
               <div class="deep-grid">
                 <div>
                   ${takeawaysHtml ? `<div class="section-head" style="margin-top:0">可落地研发启发</div><ul class="insight-list">${takeawaysHtml}</ul>` : ""}
@@ -1393,7 +2074,7 @@ APP_JS = r"""(() => {
                   ${entry.target_audience ? `<p class="source-caption" style="margin-top:12px"><strong>适合人群：</strong>${escapeHtml(entry.target_audience)}</p>` : ""}
                 </div>
                 <div>
-                  <div class="section-head" style="margin-top:0">五维信号评估</div>
+                  <div class="section-head" style="margin-top:0">六维信号评估</div>
                   <div class="rubric-list">${renderRubricRows(entry.rubric || {})}</div>
                   ${chaptersHtml ? `<div class="section-head">关键章节</div><ul class="chapter-list">${chaptersHtml}</ul>` : ""}
                 </div>
@@ -1403,9 +2084,20 @@ APP_JS = r"""(() => {
 
             <div class="card-actions">
               <div class="action-left">
-                <a class="btn btn-primary" href="${escapeHtml(entry.url)}" target="_blank" rel="noopener">
-                  ${entry.media_format === "video" ? "观看原视频 ↗" : "收听原播客 ↗"}
-                </a>
+                ${
+                  hasDossier
+                    ? `<button type="button" class="btn btn-primary open-study-btn" data-id="${escapeHtml(entry.item_id)}">📖 沉浸精读讲义</button>`
+                    : ""
+                }
+                ${
+                  entry.media_format !== "news_digest"
+                    ? `<a class="btn ${hasDossier ? "btn-quiet" : "btn-primary"}" href="${escapeHtml(entry.url)}" target="_blank" rel="noopener">
+                  ${
+                    { video: "原视频 ↗", podcast: "原播客 ↗", paper: "原论文 ↗" }[entry.media_format] || "原文链接 ↗"
+                  }
+                </a>`
+                    : ""
+                }
                 <span class="source-caption">${escapeHtml(entry.source_name)} · ${formatDateShort(entry.published_at)}</span>
               </div>
               <div class="action-buttons">
@@ -1424,6 +2116,14 @@ APP_JS = r"""(() => {
         `;
       })
       .join("");
+
+    listEl.querySelectorAll(".open-study-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const found = allEntries.find((e) => e.item_id === id);
+        if (found) openStudyDialog(found);
+      });
+    });
 
     listEl.querySelectorAll(".state-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1501,7 +2201,7 @@ APP_JS = r"""(() => {
       .join("");
     body.innerHTML =
       `<p class="thesis-line" style="margin-top:0;margin-bottom:16px">${escapeHtml(qd.core_principle)}</p>` +
-      `<div class="section-head" style="margin-top:0">五维量化标尺（综合分 ≥ 7.2 才入选）</div>` +
+      `<div class="section-head" style="margin-top:0">六维量化标尺（综合分 ≥ 7.2 才入选）</div>` +
       dimsHtml +
       (goldHtml ? `<div class="section-head">9.5 分标杆示例</div><ul class="insight-list">${goldHtml}</ul>` : "") +
       (rejectHtml ? `<div class="section-head">5 分以下一票否决反例</div><ul class="insight-list">${rejectHtml}</ul>` : "");
@@ -1565,6 +2265,20 @@ APP_JS = r"""(() => {
       qDialog.showModal();
     });
     document.getElementById("close-quality-btn").addEventListener("click", () => qDialog.close());
+
+    const studyDialog = document.getElementById("study-dialog");
+    document.getElementById("close-study-btn").addEventListener("click", () => studyDialog.close());
+    document.getElementById("copy-study-md-btn").addEventListener("click", async () => {
+      if (!activeStudyEntry) return;
+      try {
+        await navigator.clipboard.writeText(buildStudyMarkdown(activeStudyEntry));
+        const btn = document.getElementById("copy-study-md-btn");
+        btn.textContent = "已复制讲义 ✓";
+        setTimeout(() => (btn.textContent = "复制完整 Markdown"), 1600);
+      } catch {
+        // Ignore clipboard errors
+      }
+    });
 
     const dialog = document.getElementById("feedback-dialog");
     document.getElementById("export-feedback-btn").addEventListener("click", () => {

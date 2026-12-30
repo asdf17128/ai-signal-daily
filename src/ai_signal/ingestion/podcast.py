@@ -12,12 +12,21 @@ from bs4 import BeautifulSoup
 
 from ai_signal.config import PodcastSource
 from ai_signal.ingestion.http_client import HttpClient
+from ai_signal.ingestion.youtube import extract_youtube_video_id
 from ai_signal.models import DiscoveryLayer, MediaFormat, MediaItem
 
 logger = logging.getLogger(__name__)
 
 TRANSCRIPT_LINK_RE = re.compile(
-    r'https?://[^\s"<>]+(?:transcript|episode|axrp\.net/episode|dwarkesh\.com/p/|lexfridman\.com/[a-z0-9-]+)',
+    r'https?://[^\s"<>]+(?:transcript|axrp\.net/episode|dwarkesh\.com/p/|lexfridman\.com/[a-z0-9-]+-transcript|80000hours\.org/podcast/episodes/)',
+    re.IGNORECASE,
+)
+DIRECT_TRANSCRIPT_PAGE_RE = re.compile(
+    r'https?://(?:www\.)?(?:axrp\.net/episode/[^\s"<>]+|dwarkesh\.com/p/[^\s"<>]+|80000hours\.org/podcast/episodes/[^\s"<>]+|lexfridman\.com/[a-z0-9-]+-transcript/?)',
+    re.IGNORECASE,
+)
+YOUTUBE_URL_RE = re.compile(
+    r'https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?[^\s"<>]+|live/[A-Za-z0-9_-]{8,})|youtu\.be/[A-Za-z0-9_-]{8,})',
     re.IGNORECASE,
 )
 
@@ -132,7 +141,11 @@ def parse_podcast_rss(
 
         duration = parse_itunes_duration(entry.get("itunes_duration"))
 
-        transcript_url = _extract_transcript_url(entry, best_html)
+        transcript_url = _extract_transcript_url(entry, best_html, link_url)
+        embedded_yt_id = _extract_embedded_youtube_id(best_html, link_url)
+        external_signals: dict[str, Any] = {}
+        if embedded_yt_id:
+            external_signals["youtube_video_id"] = embedded_yt_id
         ep_image = ""
         if isinstance(entry.get("image"), dict):
             ep_image = entry["image"].get("href", "") or ""
@@ -160,6 +173,7 @@ def parse_podcast_rss(
                 discovery_label=source.name,
                 source_priority=source.priority,
                 strict_filter=source.strict_filter,
+                external_signals=external_signals,
             )
         )
 
@@ -190,21 +204,62 @@ def fetch_podcast_source(
     return parse_podcast_rss(xml_text, source, cutoff=cutoff)
 
 
-def _extract_transcript_url(entry: Any, raw_html: str) -> str:
-    # Podcasting 2.0 <podcast:transcript url="..." type="..."/>
+def _transcript_format_rank(mime: str, url: str) -> int:
+    hint = f"{mime} {url}".lower()
+    if "vtt" in hint:
+        return 5
+    if "srt" in hint or "subrip" in hint:
+        return 4
+    if "json" in hint:
+        return 3
+    if "ttml" in hint:
+        return 3
+    if "text/plain" in hint or ".txt" in hint:
+        return 2
+    return 1
+
+
+def _extract_transcript_url(entry: Any, raw_html: str, link_url: str = "") -> str:
+    # 1. Podcasting 2.0 <podcast:transcript url="..." type="..."/>
     podcast_transcript = entry.get("podcast_transcript")
+    candidates: list[tuple[int, str]] = []
     if isinstance(podcast_transcript, dict) and podcast_transcript.get("url"):
-        return str(podcast_transcript["url"])
-    if isinstance(podcast_transcript, list):
+        url = str(podcast_transcript["url"]).strip()
+        candidates.append((_transcript_format_rank(str(podcast_transcript.get("type") or ""), url), url))
+    elif isinstance(podcast_transcript, list):
         for item in podcast_transcript:
             if isinstance(item, dict) and item.get("url"):
-                return str(item["url"])
+                url = str(item["url"]).strip()
+                candidates.append((_transcript_format_rank(str(item.get("type") or ""), url), url))
+    if candidates:
+        candidates.sort(key=lambda pair: pair[0], reverse=True)
+        return candidates[0][1]
 
-    # Fallback: explicit transcript link mentioned in show notes
+    # 2. Known transcript-hosting pages linked in show notes or episode canonical link
+    for blob in (raw_html, link_url):
+        if not blob:
+            continue
+        direct = DIRECT_TRANSCRIPT_PAGE_RE.search(blob)
+        if direct:
+            return direct.group(0).rstrip(").,;")
+
+    # 3. Fallback: explicit transcript link mentioned in show notes
     if raw_html and "transcript" in raw_html.lower():
         match = TRANSCRIPT_LINK_RE.search(raw_html)
         if match:
             return match.group(0).rstrip(").,;")
+    return ""
+
+
+def _extract_embedded_youtube_id(raw_html: str, link_url: str = "") -> str:
+    for blob in (raw_html, link_url):
+        if not blob:
+            continue
+        for match in YOUTUBE_URL_RE.finditer(blob):
+            url = match.group(0).rstrip(").,;")
+            vid = extract_youtube_video_id(url)
+            if vid:
+                return vid
     return ""
 
 

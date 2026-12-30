@@ -1,99 +1,109 @@
-# Layer 2 & Layer 3: People Radar, Frontier Topic Radar & Community Video/Podcast Discovery
-# Designed to catch breakout talks & cross-channel guest appearances (e.g. Lauren Tan / @poteto
-# appearing on conference channels, Syntax.fm, X live recordings, or independent engineering podcasts).
+# Layer 2 & Layer 3: People Radar, Topic Radar & Hacker News Discovery
+# Tracks mapped to: `thought_founder` (AI thought leaders / founders / new directions) & `agent_coding` (Agent & coding engineering)
 
 people_radar:
   enabled: true
   max_results_per_query: 4
   people:
-    # --- Agent Engineering, Coding Harnesses & Evals ---
+    # --- Agent & Coding Engineering Optimization (`agent_coding`) ---
     - name: "Lauren Tan (poteto / 土豆姐)"
       aliases: ["Lauren Tan poteto", "poteto agent", "poteto grok bot"]
-      track: agent_eval
-      boost: 1.30
-      notes: "SpaceXSI / Grok Bot 工程负责人，分享 Software Factories、Agent Harness、pstack 与 Lean 4 形式化验证实战"
+      track: agent_coding
+      boost: 1.35
+      notes: "SpaceXSI / Grok Bot 核心工程师，分享 Agent Harness、类型系统约束、Software Factory 与形式化验证"
 
     - name: "Boris Cherny"
       aliases: ["Boris Cherny Claude Code", "Boris Cherny agent"]
-      track: agent_eval
-      boost: 1.25
-      notes: "Claude Code 核心构建者，Coding Agent 架构与工程工作流第一手思考"
+      track: agent_coding
+      boost: 1.30
+      notes: "Claude Code 核心构建者，Coding Agent 架构与工程工作流一手分享"
 
     - name: "Hamel Husain"
       aliases: ["Hamel Husain evals", "Shreya Shankar evals"]
-      track: agent_eval
+      track: agent_coding
       boost: 1.20
-      notes: "AI Eval 与错误分析方法论专家"
+      notes: "Agent Eval、Trace 分析与错误归因实战专家"
 
-    # --- AI Infra, GPU Kernels & Inference Systems ---
     - name: "Tri Dao"
       aliases: ["Tri Dao FlashAttention", "Tri Dao GPU"]
-      track: ai_infra
-      boost: 1.25
+      track: agent_coding
+      boost: 1.20
       notes: "FlashAttention / Mamba / GPU 底层算子与硬件协同设计核心研究者"
 
     - name: "Horace He"
       aliases: ["Horace He PyTorch", "Horace He GPU compiler"]
-      track: ai_infra
-      boost: 1.25
+      track: agent_coding
+      boost: 1.20
       notes: "PyTorch 编译器、Triton 与 GPU 系统性能深度剖析"
 
+    # --- Thought Leaders, Founders & New Directions (`thought_founder`) ---
     - name: "Andrej Karpathy"
       aliases: ["Andrej Karpathy talk", "Andrej Karpathy podcast"]
-      track: ai_infra
+      track: thought_founder
       boost: 1.30
-      notes: "底层原理、训练系统与 Software 3.0 思想"
+      notes: "底层原理、Software 3.0 与 AI 演进方向"
 
-    # --- Frontier Research, Interpretability, RL & Alignment ---
+    - name: "Dario Amodei"
+      aliases: ["Dario Amodei interview", "Dario Amodei podcast"]
+      track: thought_founder
+      boost: 1.30
+      notes: "Anthropic CEO 谈 Scaling、可解释性、安全治理与前沿路线"
+
+    - name: "Demis Hassabis"
+      aliases: ["Demis Hassabis research", "Demis Hassabis interview"]
+      track: thought_founder
+      boost: 1.25
+      notes: "Google DeepMind CEO 谈世界模型、科学 AI 与 AGI 路线"
+
+    - name: "Ilya Sutskever"
+      aliases: ["Ilya Sutskever interview", "Ilya Sutskever talk"]
+      track: thought_founder
+      boost: 1.25
+      notes: "Safe Superintelligence 联合创始人谈泛化、安全与前沿瓶颈"
+
     - name: "Neel Nanda"
       aliases: ["Neel Nanda interpretability", "Neel Nanda DeepMind"]
-      track: frontier_thought
-      boost: 1.25
+      track: thought_founder
+      boost: 1.20
       notes: "机制可解释性与实用可解释性转向核心研究者"
 
     - name: "Noam Brown"
       aliases: ["Noam Brown reasoning", "Noam Brown search"]
-      track: frontier_thought
-      boost: 1.25
+      track: thought_founder
+      boost: 1.20
       notes: "测试时计算、推理与搜索范式核心研究员"
 
     - name: "Nathan Lambert"
       aliases: ["Nathan Lambert RLVR", "Nathan Lambert post-training"]
-      track: frontier_thought
+      track: thought_founder
       boost: 1.15
       notes: "后训练、RLVR 与开源前沿模型深度剖析"
 
     - name: "Richard Sutton"
       aliases: ["Richard Sutton AI", "Richard Sutton continual learning"]
-      track: frontier_thought
-      boost: 1.25
-      notes: "强化学习奠基人，经验时代与持续学习第一性原理思考"
-
-    - name: "Ilya Sutskever / Dario Amodei / Demis Hassabis"
-      aliases: ["Ilya Sutskever interview", "Dario Amodei interview", "Demis Hassabis research"]
-      track: frontier_thought
-      boost: 1.25
-      notes: "前沿实验室核心决策者关于技术演进与长远瓶颈的深度访谈"
+      track: thought_founder
+      boost: 1.20
+      notes: "强化学习奠基人，经验时代与持续学习思考"
 
 topic_radar:
   enabled: true
   max_results_per_query: 3
   queries:
-    - query: "Lean 4 formal verification AI code agent"
-      track: agent_eval
-      notes: "形式化验证与高可靠 AI 编程前沿交叉方向"
-    - query: "CUDA Triton megakernel GPU compiler lecture"
-      track: ai_infra
-      notes: "前沿算子融合、Megakernel 与 GPU 编译器讲座"
-    - query: "vLLM SGLang FlashInfer inference systems talk"
-      track: ai_infra
-      notes: "推理引擎与高吞吐低延迟服务架构演讲"
     - query: "coding agent harness software factory evals"
-      track: agent_eval
-      notes: "生产级 Coding Agent Harness 与评测体系"
-    - query: "mechanistic interpretability circuit tracing reward hacking"
-      track: frontier_thought
-      notes: "机制可解释性、回路追踪与奖励黑客研究演讲"
+      track: agent_coding
+      notes: "生产级 Coding Agent Harness、工程流优化与评测体系"
+    - query: "Lean 4 formal verification AI code agent"
+      track: agent_coding
+      notes: "形式化验证与高可靠 AI 编程前沿交叉方向"
+    - query: "vLLM SGLang FlashInfer inference compiler talk"
+      track: agent_coding
+      notes: "推理引擎与底层编译器工程优化"
+    - query: "AI founder CEO podcast startup direction 2026"
+      track: thought_founder
+      notes: "一线 AI 创业公司 CEO/创始人谈产品、壁垒与新方向"
+    - query: "mechanistic interpretability reward hacking alignment interview"
+      track: thought_founder
+      notes: "机制可解释性、安全对齐与模型本质长对话"
 
 community_discovery:
   hacker_news:
@@ -145,4 +155,5 @@ community_discovery:
       - "claude"
       - "karpathy"
       - "poteto"
-      - "mlsys"
+      - "startup"
+      - "founder"

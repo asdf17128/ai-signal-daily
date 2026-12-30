@@ -9,9 +9,12 @@ from typing import Any
 
 import httpx
 
+from ai_signal.config import is_local_url
+
 logger = logging.getLogger(__name__)
 
 CODE_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
+THINK_TAG_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
 
 @dataclass
@@ -29,7 +32,7 @@ class LLMError(RuntimeError):
 
 
 class UnifiedLLMClient:
-    """Provider-agnostic structured JSON LLM client (Gemini, OpenAI-compatible, Anthropic)."""
+    """Provider-agnostic structured JSON LLM client (Gemini, OpenAI-compatible/local, Anthropic)."""
 
     def __init__(
         self,
@@ -38,16 +41,22 @@ class UnifiedLLMClient:
         api_key: str,
         model: str,
         base_url: str = "",
-        timeout: float = 90.0,
+        timeout: float = 120.0,
         max_retries: int = 3,
+        use_json_mode: bool = True,
+        extra_body: dict[str, Any] | None = None,
     ) -> None:
         self.provider = provider.lower().strip()
         self.api_key = api_key
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.max_retries = max_retries
+        self.use_json_mode = use_json_mode
+        self.extra_body = dict(extra_body or {})
+        self.is_local = is_local_url(self.base_url)
         self.usage = TokenUsage()
-        self._client = httpx.Client(timeout=timeout)
+        # Bypass HTTP_PROXY/ALL_PROXY for localhost LLM servers (e.g. llama.cpp / vLLM / Ollama)
+        self._client = httpx.Client(timeout=timeout, trust_env=not self.is_local)
 
     def complete_json(
         self,
@@ -57,7 +66,7 @@ class UnifiedLLMClient:
         model_override: str | None = None,
         temperature: float = 0.2,
     ) -> dict[str, Any]:
-        if not self.api_key:
+        if not self.api_key and not self.is_local:
             raise LLMError("LLM_API_KEY is not configured.")
 
         target_model = model_override or self.model
@@ -69,7 +78,7 @@ class UnifiedLLMClient:
                     raw_text = self._call_gemini(target_model, system_prompt, user_prompt, temperature)
                 elif self.provider == "anthropic":
                     raw_text = self._call_anthropic(target_model, system_prompt, user_prompt, temperature)
-                elif self.provider in ("openai", "openai_compatible", "deepseek", "openrouter"):
+                elif self.provider in ("openai", "openai_compatible", "deepseek", "openrouter", "local"):
                     raw_text = self._call_openai_compatible(
                         target_model, system_prompt, user_prompt, temperature
                     )
@@ -132,10 +141,9 @@ class UnifiedLLMClient:
     ) -> str:
         base = self.base_url or "https://api.openai.com/v1"
         url = f"{base}/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-        }
+        headers: dict[str, str] = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
         payload: dict[str, Any] = {
             "model": model,
             "temperature": temperature,
@@ -143,10 +151,14 @@ class UnifiedLLMClient:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "response_format": {"type": "json_object"},
         }
+        if self.use_json_mode:
+            payload["response_format"] = {"type": "json_object"}
+        if self.extra_body:
+            payload.update(self.extra_body)
+
         resp = self._client.post(url, headers=headers, json=payload)
-        if resp.status_code == 400 and "response_format" in resp.text:
+        if resp.status_code == 400 and "response_format" in payload and "response_format" in resp.text:
             payload.pop("response_format", None)
             resp = self._client.post(url, headers=headers, json=payload)
         resp.raise_for_status()
@@ -157,7 +169,11 @@ class UnifiedLLMClient:
         choices = data.get("choices") or []
         if not choices:
             raise LLMError(f"OpenAI-compatible API returned no choices: {data}")
-        return str((choices[0].get("message") or {}).get("content") or "")
+        message = choices[0].get("message") or {}
+        text = str(message.get("content") or "")
+        if not text.strip():
+            raise LLMError("OpenAI-compatible API returned empty response content")
+        return text
 
     def _call_anthropic(
         self, model: str, system_prompt: str, user_prompt: str, temperature: float
@@ -199,10 +215,10 @@ class UnifiedLLMClient:
 
 
 def extract_json_object(raw_text: str) -> dict[str, Any]:
-    """Parse JSON safely even if wrapped in Markdown fences or surrounded by notes."""
-    text = raw_text.strip()
+    """Parse JSON safely even if wrapped in <think> blocks, Markdown fences, or prose."""
+    text = THINK_TAG_RE.sub("", raw_text).strip()
     try:
-        parsed = json.loads(text)
+        parsed = json.loads(text, strict=False)
         if isinstance(parsed, dict):
             return parsed
     except json.JSONDecodeError:
@@ -211,7 +227,7 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     fence_match = CODE_FENCE_RE.search(text)
     if fence_match:
         try:
-            parsed = json.loads(fence_match.group(1))
+            parsed = json.loads(fence_match.group(1), strict=False)
             if isinstance(parsed, dict):
                 return parsed
         except json.JSONDecodeError:
@@ -220,7 +236,7 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     start = text.find("{")
     end = text.rfind("}")
     if start != -1 and end > start:
-        parsed = json.loads(text[start : end + 1])
+        parsed = json.loads(text[start : end + 1], strict=False)
         if isinstance(parsed, dict):
             return parsed
 

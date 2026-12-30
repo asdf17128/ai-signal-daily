@@ -31,6 +31,28 @@ def _render_entry_html(entry: CuratedEntry) -> str:
         parts.append(f"<h4>可落地研发启发</h4><ul>{takeaways_li}</ul>")
     if entry.notable_quote:
         parts.append(f"<blockquote>{html.escape(entry.notable_quote)}</blockquote>")
+    if entry.study_dossier:
+        sd = entry.study_dossier
+        if sd.problem_context:
+            parts.append(f"<h4>问题背景与约束</h4><p>{html.escape(sd.problem_context)}</p>")
+        if sd.deep_modules:
+            mods_html = []
+            for mod in sd.deep_modules:
+                det_li = "".join(f"<li>{html.escape(d)}</li>" for d in mod.technical_details)
+                ts_prefix = f"<code>{html.escape(mod.timestamp)}</code> " if mod.timestamp else ""
+                ev_p = (
+                    f"<p><em>实证/案例：</em>{html.escape(mod.evidence_or_numbers)}</p>"
+                    if mod.evidence_or_numbers
+                    else ""
+                )
+                mods_html.append(
+                    f"<h5>{ts_prefix}{html.escape(mod.heading)}</h5>"
+                    f"<p>{html.escape(mod.core_argument)}</p><ul>{det_li}</ul>{ev_p}"
+                )
+            parts.append("<h4>深度研学讲义</h4>" + "".join(mods_html))
+        if sd.engineering_playbook:
+            pb_li = "".join(f"<li>{html.escape(p)}</li>" for p in sd.engineering_playbook)
+            parts.append(f"<h4>研发行动手册</h4><ul>{pb_li}</ul>")
     if chapters_li:
         parts.append(f"<h4>关键章节</h4><ul>{chapters_li}</ul>")
     parts.append(f'<p><a href="{html.escape(entry.url)}">打开原始视频 / 播客 ↗</a></p>')
@@ -75,8 +97,11 @@ def write_feeds(digests: list[DailyDigest], config: RuntimeConfig) -> tuple[Path
         pub = entry.published_at
         if pub.tzinfo is None:
             pub = pub.replace(tzinfo=UTC)
+        gen = digest.generated_at
+        if gen.tzinfo is None:
+            gen = gen.replace(tzinfo=UTC)
         ET.SubElement(node, "published").text = pub.isoformat()
-        ET.SubElement(node, "updated").text = digest.generated_at.isoformat()
+        ET.SubElement(node, "updated").text = gen.isoformat()
         author = ET.SubElement(node, "author")
         ET.SubElement(author, "name").text = entry.source_name
         ET.SubElement(node, "category", {"term": entry.track, "label": entry.track_label})

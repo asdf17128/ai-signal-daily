@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Signal Daily · 每日 AI 研发养分精选</title>
-  <meta name="description" content="面向 AI 研发者的每日 Top 10 深度视频与播客策展：聚焦 AI Infra / 算子与系统、Agent 架构与 Eval、前沿算法与一线思想访谈，过滤一切短期快讯与标题党。">
+  <meta name="description" content="面向一线 AI 研发者与创业者的每日 6 篇高信噪比精选：今天 AI 圈发生了什么、本周最火的硬核论文讲了什么、大佬对 AI 思想/创业/新方向的判断、以及 Agent 与 Coding 的一线工程实战。">
   <link rel="alternate" type="application/atom+xml" title="AI Signal Daily Atom Feed" href="./feed.xml">
   <link rel="alternate" type="application/rss+xml" title="AI Signal Daily RSS Feed" href="./rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +51,10 @@
       <section class="editorial-note" id="editorial-note" aria-label="今日编者按">
         <div class="note-label">今日编者按</div>
         <p class="note-body" id="editorial-overview">正在加载今日深度精选...</p>
+        <div class="roadmap-box hidden" id="learning-roadmap-box">
+          <span class="roadmap-label">今日阅读顺序建议</span>
+          <p class="roadmap-body" id="learning-roadmap"></p>
+        </div>
         <div class="note-meta" id="pipeline-meta"></div>
       </section>
     </div>
@@ -62,10 +66,11 @@
 
       <div class="control-right">
         <div class="segmented" role="group" aria-label="媒体形式筛选">
-          <button type="button" class="seg-btn active" data-format="all">全部形式</button>
+          <button type="button" class="seg-btn active" data-format="all">全部</button>
+          <button type="button" class="seg-btn" data-format="news_digest">要闻</button>
+          <button type="button" class="seg-btn" data-format="paper">论文</button>
           <button type="button" class="seg-btn" data-format="video">视频</button>
           <button type="button" class="seg-btn" data-format="podcast">播客</button>
-          <button type="button" class="seg-btn" data-format="radar">人物雷达</button>
         </div>
 
         <div class="segmented" role="group" aria-label="阅读状态筛选">
@@ -134,6 +139,20 @@
       <button type="button" class="btn btn-icon" id="close-quality-btn" aria-label="关闭弹窗">✕</button>
     </div>
     <div id="quality-spec-body" class="quality-spec-body"></div>
+  </dialog>
+
+  <dialog id="study-dialog" class="study-dialog" aria-labelledby="study-dialog-title">
+    <div class="study-dialog-head">
+      <div>
+        <div class="mono-tag" id="study-dialog-meta">DEEP STUDY DOSSIER</div>
+        <h2 id="study-dialog-title">深度研学讲义</h2>
+      </div>
+      <div class="dialog-btns">
+        <button type="button" class="btn btn-quiet" id="copy-study-md-btn">复制完整 Markdown</button>
+        <button type="button" class="btn btn-icon" id="close-study-btn" aria-label="关闭精读弹窗">✕</button>
+      </div>
+    </div>
+    <div id="study-dialog-body" class="study-dialog-body"></div>
   </dialog>
 
   <script src="./data/digests.js"></script>

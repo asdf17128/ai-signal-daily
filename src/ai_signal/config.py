@@ -1,11 +1,34 @@
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+LOCAL_HOSTNAMES = {"127.0.0.1", "localhost", "::1", "0.0.0.0"}
+
+DEFAULT_RUBRIC_WEIGHTS: dict[str, float] = {
+    "rd_nourishment": 0.25,
+    "frontier_depth": 0.22,
+    "first_principles": 0.18,
+    "longevity": 0.14,
+    "signal_density": 0.11,
+    "community_citation": 0.10,
+}
+
+
+def is_local_url(url: str) -> bool:
+    if not url:
+        return False
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return host in LOCAL_HOSTNAMES
 
 
 class SiteConfig(BaseModel):
@@ -38,17 +61,26 @@ class QualityDefinitionConfig(BaseModel):
 
 
 class SelectionConfig(BaseModel):
-    daily_target: int = 10
+    daily_target: int = 6
     min_composite_score: float = 7.2
-    max_per_source: int = 2
-    max_per_person: int = 2
-    max_chinese_items: int = 3
-    lookback_hours: int = 96
+    max_per_source: int = 1
+    max_per_person: int = 1
+    max_chinese_items: int = 2
+    lookback_hours: int = 336
     radar_lookback_days: int = 14
+    max_content_age_days: int = 30
     backlog_max_age_days: int = 21
     min_duration_seconds: int = 480
-    max_stage1_candidates: int = 60
-    max_stage2_deep_eval: int = 24
+    max_stage1_candidates: int = 50
+    max_stage2_deep_eval: int = 16
+    require_full_transcript: bool = True
+    min_transcript_words: int = 500
+    generate_study_dossier: bool = True
+    study_dossier_max_chars: int = 24000
+    enable_daily_news: bool = True
+    enable_hot_paper: bool = True
+    paper_lookback_days: int = 7
+    news_lookback_hours: int = 48
 
 
 class TrackConfig(BaseModel):
@@ -77,17 +109,21 @@ class ProfileConfig(BaseModel):
     quality_definition: QualityDefinitionConfig = Field(default_factory=QualityDefinitionConfig)
     selection: SelectionConfig = Field(default_factory=SelectionConfig)
     tracks: dict[str, TrackConfig] = Field(default_factory=dict)
-    rubric_weights: dict[str, float] = Field(
-        default_factory=lambda: {
-            "rd_nourishment": 0.28,
-            "frontier_depth": 0.24,
-            "first_principles": 0.20,
-            "longevity": 0.16,
-            "signal_density": 0.12,
-        }
-    )
+    rubric_weights: dict[str, float] = Field(default_factory=dict)
     anti_news: AntiNewsConfig = Field(default_factory=AntiNewsConfig)
     user_feedback: UserFeedbackConfig = Field(default_factory=UserFeedbackConfig)
+
+    @model_validator(mode="after")
+    def _sync_rubric_weights(self) -> ProfileConfig:
+        # Derive rubric_weights from quality_definition.dimensions when omitted (single source of truth)
+        if not self.rubric_weights:
+            if self.quality_definition.dimensions:
+                self.rubric_weights = {
+                    k: spec.weight for k, spec in self.quality_definition.dimensions.items()
+                }
+            else:
+                self.rubric_weights = dict(DEFAULT_RUBRIC_WEIGHTS)
+        return self
 
 
 class YouTubeChannelSource(BaseModel):
@@ -119,9 +155,19 @@ class PodcastSource(BaseModel):
     enabled: bool = True
 
 
+class NewsFeedSource(BaseModel):
+    id: str
+    name: str
+    feed_url: str
+    category_hint: str = "产业与动态"
+    priority: float = 1.0
+    enabled: bool = True
+
+
 class SourcesConfig(BaseModel):
     youtube_channels: list[YouTubeChannelSource] = Field(default_factory=list)
     podcasts: list[PodcastSource] = Field(default_factory=list)
+    news_feeds: list[NewsFeedSource] = Field(default_factory=list)
 
 
 class PersonWatch(BaseModel):
@@ -135,6 +181,7 @@ class PersonWatch(BaseModel):
 class PeopleRadarConfig(BaseModel):
     enabled: bool = True
     max_results_per_query: int = 4
+    max_aliases_per_person: int = 3
     people: list[PersonWatch] = Field(default_factory=list)
 
 
@@ -180,11 +227,57 @@ class RuntimeConfig(BaseModel):
     llm_model: str = "gemini-2.5-flash"
     llm_triage_model: str = ""
     llm_base_url: str = ""
+    llm_timeout: float = 120.0
+    llm_use_json_mode: bool = True
+    llm_extra_body: dict[str, Any] = Field(default_factory=dict)
     youtube_api_key: str = ""
+    x_bearer_token: str = ""
+    ytdlp_cookies_from_browser: str = ""
+    ytdlp_cookies_file: str = ""
+    audio_asr_backend: str = "none"
+    audio_asr_model: str = ""
+    audio_asr_max_minutes: int = 150
+    audio_asr_chunk_minutes: int = 5
     site_base_url: str = ""
     profile: ProfileConfig
     sources: SourcesConfig
     watchlist: WatchlistConfig
+
+    @property
+    def llm_configured(self) -> bool:
+        if self.llm_api_key:
+            return True
+        return (
+            self.llm_provider in ("openai", "openai_compatible", "deepseek", "openrouter", "local")
+            and is_local_url(self.llm_base_url)
+        )
+
+
+def _parse_bool_env(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() not in ("0", "false", "no", "off")
+
+
+def _parse_extra_body_env() -> dict[str, Any]:
+    extra: dict[str, Any] = {}
+    raw_json = os.getenv("LLM_EXTRA_BODY", "").strip()
+    if raw_json:
+        parsed = json.loads(raw_json)
+        if not isinstance(parsed, dict):
+            raise ValueError("LLM_EXTRA_BODY must be a JSON object")
+        extra.update(parsed)
+
+    raw_thinking = os.getenv("LLM_ENABLE_THINKING", "").strip()
+    if raw_thinking:
+        enable_thinking = raw_thinking.lower() not in ("0", "false", "no", "off")
+        ctk = extra.get("chat_template_kwargs")
+        if not isinstance(ctk, dict):
+            ctk = {}
+            extra["chat_template_kwargs"] = ctk
+        ctk.setdefault("enable_thinking", enable_thinking)
+    return extra
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -221,6 +314,9 @@ def load_config(root_dir: str | Path | None = None) -> RuntimeConfig:
     llm_provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
     llm_model = os.getenv("LLM_MODEL", "gemini-2.5-flash").strip()
     llm_triage_model = os.getenv("LLM_TRIAGE_MODEL", "").strip() or llm_model
+    llm_timeout = float(os.getenv("LLM_TIMEOUT", "120").strip() or "120")
+    llm_use_json_mode = _parse_bool_env("LLM_USE_JSON_MODE", default=True)
+    llm_extra_body = _parse_extra_body_env()
 
     site_base_url = (
         os.getenv("SITE_BASE_URL", "").strip().rstrip("/")
@@ -238,7 +334,17 @@ def load_config(root_dir: str | Path | None = None) -> RuntimeConfig:
         llm_model=llm_model,
         llm_triage_model=llm_triage_model,
         llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
+        llm_timeout=llm_timeout,
+        llm_use_json_mode=llm_use_json_mode,
+        llm_extra_body=llm_extra_body,
         youtube_api_key=os.getenv("YOUTUBE_API_KEY", "").strip(),
+        x_bearer_token=os.getenv("X_BEARER_TOKEN", "").strip(),
+        ytdlp_cookies_from_browser=os.getenv("YTDLP_COOKIES_FROM_BROWSER", "").strip(),
+        ytdlp_cookies_file=os.getenv("YTDLP_COOKIES_FILE", "").strip(),
+        audio_asr_backend=os.getenv("AUDIO_ASR_BACKEND", "none").strip().lower() or "none",
+        audio_asr_model=os.getenv("AUDIO_ASR_MODEL", "").strip(),
+        audio_asr_max_minutes=int(os.getenv("AUDIO_ASR_MAX_MINUTES", "150").strip() or "150"),
+        audio_asr_chunk_minutes=max(1, min(10, int(os.getenv("AUDIO_ASR_CHUNK_MINUTES", "5").strip() or "5"))),
         site_base_url=site_base_url,
         profile=profile,
         sources=sources,

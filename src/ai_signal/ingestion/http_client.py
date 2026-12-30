@@ -56,6 +56,28 @@ class HttpClient:
     def get_json(self, url: str, **kwargs: Any) -> Any:
         return self.get(url, **kwargs).json()
 
+    def download_to_file(
+        self,
+        url: str,
+        dest_path: str | Any,
+        *,
+        max_bytes: int = 260 * 1024 * 1024,
+        timeout: float = 120.0,
+    ) -> int:
+        """Stream a remote media file to disk safely with a hard byte cap."""
+        written = 0
+        with self._client.stream("GET", url, timeout=timeout) as resp:
+            resp.raise_for_status()
+            with open(dest_path, "wb") as fh:
+                for chunk in resp.iter_bytes(chunk_size=1024 * 128):
+                    if not chunk:
+                        continue
+                    written += len(chunk)
+                    if written > max_bytes:
+                        raise ValueError(f"Audio download exceeded {max_bytes} bytes limit")
+                    fh.write(chunk)
+        return written
+
     def close(self) -> None:
         self._client.close()
 

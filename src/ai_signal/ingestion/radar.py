@@ -5,7 +5,7 @@ import json
 import logging
 import subprocess
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlparse
+from urllib.parse import quote_plus, urlparse
 
 from ai_signal.config import RuntimeConfig
 from ai_signal.ingestion.http_client import HttpClient
@@ -16,20 +16,22 @@ logger = logging.getLogger(__name__)
 
 
 def discover_via_radar(config: RuntimeConfig, http: HttpClient) -> list[MediaItem]:
-    """Run Layer 2 (VIP People & Frontier Topic Radar) and Layer 3 (HN Video/Podcast discovery)."""
+    """Run Layer 2 (VIP People & Frontier Topic Radar) and Layer 3 (HN Video/Podcast discovery) sequentially."""
     discovered: list[MediaItem] = []
     cutoff = datetime.now(UTC) - timedelta(days=config.profile.selection.radar_lookback_days)
+    cookies_browser = config.ytdlp_cookies_from_browser
+    cookies_file = config.ytdlp_cookies_file
 
     # Layer 2a: VIP People Radar (catches cross-channel talks & guest podcasts like Lauren Tan / @poteto)
     if config.watchlist.people_radar.enabled:
-        max_per_q = config.watchlist.people_radar.max_results_per_query
+        people_limit = config.watchlist.people_radar.max_results_per_query
+        max_aliases = max(1, config.watchlist.people_radar.max_aliases_per_person)
         for person in config.watchlist.people_radar.people:
-            # Query first 2 aliases to stay polite & fast in daily CI runs
-            for alias in person.aliases[:2]:
+            for alias in person.aliases[:max_aliases]:
                 discovered.extend(
                     _search_apple_podcasts(
                         query=alias,
-                        limit=max_per_q,
+                        limit=people_limit,
                         cutoff=cutoff,
                         http=http,
                         track_hint=person.track,
@@ -42,10 +44,12 @@ def discover_via_radar(config: RuntimeConfig, http: HttpClient) -> list[MediaIte
                 discovered.extend(
                     _search_youtube_videos(
                         query=alias,
-                        limit=max_per_q,
+                        limit=people_limit,
                         cutoff=cutoff,
                         http=http,
                         youtube_api_key=config.youtube_api_key,
+                        cookies_from_browser=cookies_browser,
+                        cookies_file=cookies_file,
                         track_hint=person.track,
                         layer=DiscoveryLayer.PEOPLE_RADAR,
                         discovery_label=f"人物雷达 · {person.name}",
@@ -56,15 +60,18 @@ def discover_via_radar(config: RuntimeConfig, http: HttpClient) -> list[MediaIte
 
     # Layer 2b: Frontier Topic Radar
     if config.watchlist.topic_radar.enabled:
-        max_per_q = config.watchlist.topic_radar.max_results_per_query
+        topic_limit = config.watchlist.topic_radar.max_results_per_query
+        pod_topic_limit = max(2, topic_limit - 1)
         for tq in config.watchlist.topic_radar.queries:
             discovered.extend(
                 _search_youtube_videos(
                     query=tq.query,
-                    limit=max_per_q,
+                    limit=topic_limit,
                     cutoff=cutoff,
                     http=http,
                     youtube_api_key=config.youtube_api_key,
+                    cookies_from_browser=cookies_browser,
+                    cookies_file=cookies_file,
                     track_hint=tq.track,
                     layer=DiscoveryLayer.TOPIC_RADAR,
                     discovery_label=f"前沿议题雷达 · {tq.track}",
@@ -74,7 +81,7 @@ def discover_via_radar(config: RuntimeConfig, http: HttpClient) -> list[MediaIte
             discovered.extend(
                 _search_apple_podcasts(
                     query=tq.query,
-                    limit=max(2, max_per_q - 1),
+                    limit=pod_topic_limit,
                     cutoff=cutoff,
                     http=http,
                     track_hint=tq.track,
@@ -89,6 +96,32 @@ def discover_via_radar(config: RuntimeConfig, http: HttpClient) -> list[MediaIte
         discovered.extend(_discover_hacker_news_media(config, http))
 
     return discovered
+
+
+_UNOFFICIAL_REUPLOAD_PATTERNS = (
+    "deep dives into",
+    "lectures",
+    "talks & interviews",
+    "unofficial",
+    "podcast clips",
+    "best moments",
+    "summaries",
+)
+
+
+def _is_unofficial_person_reupload_podcast(show_name: str, matched_person: str) -> bool:
+    """Detect unofficial Apple Podcasts scraper feeds re-uploading old YouTube talks under a VIP's name."""
+    if not show_name or not matched_person:
+        return False
+    low_show = show_name.lower().strip()
+    low_person = matched_person.lower().strip()
+    if low_person in low_show and (
+        low_show.startswith(f"{low_person}:")
+        or low_show.startswith(f"{low_person} -")
+        or any(pat in low_show for pat in _UNOFFICIAL_REUPLOAD_PATTERNS)
+    ):
+        return True
+    return False
 
 
 def _search_apple_podcasts(
@@ -124,6 +157,9 @@ def _search_apple_podcasts(
         show_name = (row.get("collectionName") or "Podcast").strip()
         ep_url = (row.get("trackViewUrl") or row.get("episodeUrl") or "").strip()
         if not title or not ep_url:
+            continue
+        if _is_unofficial_person_reupload_podcast(show_name, matched_person):
+            logger.debug("Skipping unofficial reupload podcast feed %r (%s)", show_name, title[:50])
             continue
 
         pub_raw = (row.get("releaseDate") or "").replace("Z", "+00:00")
@@ -174,6 +210,8 @@ def _search_youtube_videos(
     cutoff: datetime,
     http: HttpClient,
     youtube_api_key: str,
+    cookies_from_browser: str = "",
+    cookies_file: str = "",
     track_hint: str,
     layer: DiscoveryLayer,
     discovery_label: str,
@@ -198,6 +236,8 @@ def _search_youtube_videos(
         query=query,
         limit=limit,
         cutoff=cutoff,
+        cookies_from_browser=cookies_from_browser,
+        cookies_file=cookies_file,
         track_hint=track_hint,
         layer=layer,
         discovery_label=discovery_label,
@@ -278,20 +318,29 @@ def _search_youtube_ytdlp(
     query: str,
     limit: int,
     cutoff: datetime,
+    cookies_from_browser: str = "",
+    cookies_file: str = "",
     track_hint: str,
     layer: DiscoveryLayer,
     discovery_label: str,
     priority: float,
     matched_person: str = "",
 ) -> list[MediaItem]:
-    """Zero-API-key YouTube discovery using yt-dlp search."""
+    """Zero-API-key YouTube discovery using yt-dlp filtered to recent uploads with approximate dates."""
+    # sp=EgIIBA%3D%3D restricts YouTube search results to uploads from the past month.
+    # Intentionally do NOT pass YouTube cookies to search listings to avoid burning/rotating session cookies.
+    search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&sp=EgIIBA%3D%3D"
     cmd = [
         "yt-dlp",
         "--flat-playlist",
         "--dump-json",
+        "--playlist-end",
+        str(max(limit * 2, 6)),
+        "--extractor-args",
+        "youtubetab:approximate_date",
         "--no-warnings",
         "--quiet",
-        f"ytsearch{limit}:{query}",
+        search_url,
     ]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=25, check=False)
@@ -304,6 +353,8 @@ def _search_youtube_ytdlp(
 
     items: list[MediaItem] = []
     for line in proc.stdout.splitlines():
+        if len(items) >= limit:
+            break
         try:
             row = json.loads(line)
         except json.JSONDecodeError:
@@ -313,7 +364,7 @@ def _search_youtube_ytdlp(
         if not vid or not title:
             continue
 
-        # Parse upload_date (YYYYMMDD) or timestamp when provided
+        # Parse upload_date (YYYYMMDD) or timestamp; never fabricate "now" for undated classics
         published_at: datetime | None = None
         if row.get("timestamp"):
             published_at = datetime.fromtimestamp(int(row["timestamp"]), tz=UTC)
@@ -324,12 +375,7 @@ def _search_youtube_ytdlp(
                 )
             except ValueError:
                 published_at = None
-        if published_at is None:
-            # Flat playlist sometimes omits timestamp; keep cautiously with current time only if duration >= 10m
-            if (row.get("duration") or 0) < 600:
-                continue
-            published_at = datetime.now(UTC)
-        elif published_at < cutoff:
+        if published_at is None or published_at < cutoff:
             continue
 
         channel = row.get("channel") or row.get("uploader") or "YouTube"

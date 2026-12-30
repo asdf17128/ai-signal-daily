@@ -2,12 +2,20 @@ from datetime import UTC, datetime
 
 from ai_signal.config import PodcastSource, YouTubeChannelSource
 from ai_signal.ingestion.podcast import parse_itunes_duration, parse_podcast_rss
+from ai_signal.ingestion.radar import _is_unofficial_person_reupload_podcast
 from ai_signal.ingestion.transcripts import (
+    _titles_match_podcast_mirror,
     format_seconds,
     parse_chapters_from_text,
+    parse_ttml_segments,
+    parse_vtt_srt_segments,
     sample_long_transcript,
 )
-from ai_signal.ingestion.youtube import extract_youtube_video_id, parse_youtube_atom
+from ai_signal.ingestion.youtube import (
+    extract_youtube_video_id,
+    parse_iso8601_duration,
+    parse_youtube_atom,
+)
 
 SAMPLE_YT_ATOM = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
@@ -63,6 +71,10 @@ def test_youtube_video_id_extraction() -> None:
     assert extract_youtube_video_id("https://youtu.be/TZnJYRTSGVk") == "TZnJYRTSGVk"
     assert extract_youtube_video_id("https://www.youtube.com/shorts/Eq_XN1p1MFU") == "Eq_XN1p1MFU"
     assert extract_youtube_video_id("https://example.com/article") is None
+    assert parse_iso8601_duration("PT1H23M45S") == 5025
+    assert parse_iso8601_duration("PT45M") == 2700
+    assert parse_iso8601_duration("PT58S") == 58
+    assert parse_iso8601_duration("") is None
 
 
 def test_parse_youtube_atom_and_shorts_flag() -> None:
@@ -113,3 +125,64 @@ def test_stratified_long_transcript_sampling() -> None:
     assert "片段 4/7" in sampled
     assert "片段 7/7" in sampled
     assert format_seconds(3665) == "01:01:05"
+
+
+def test_parse_vtt_ttml_and_podcast_youtube_extraction() -> None:
+    vtt = """WEBVTT
+
+00:00:05.000 --> 00:00:09.000
+Hello GPU engineers
+
+00:00:09.000 --> 00:00:14.000
+Hello GPU engineers today we cover PTX
+
+00:02:10.500 --> 00:02:15.000
+<c>Warp specialization details</c>
+"""
+    segs = parse_vtt_srt_segments(vtt)
+    assert segs == [
+        (5, "Hello GPU engineers"),
+        (9, "today we cover PTX"),
+        (130, "Warp specialization details"),
+    ]
+
+    ttml = """<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml">
+  <body><div>
+    <p begin="00:01:15.200" end="00:01:20.000">Welcome to the podcast.</p>
+    <p begin="185.5s" end="192.0s">Let us inspect the agent harness.</p>
+  </div></body>
+</tt>"""
+    ttml_segs = parse_ttml_segments(ttml)
+    assert ttml_segs == [
+        (75, "Welcome to the podcast."),
+        (185, "Let us inspect the agent harness."),
+    ]
+
+    rss_with_yt = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel><title>Lex Fridman Podcast</title>
+    <item>
+      <title>#507 – Boris Cherny: Claude Code</title>
+      <guid>lex-507</guid>
+      <link>https://lexfridman.com/boris-cherny/</link>
+      <pubDate>Sun, 27 Dec 2026 10:00:00 GMT</pubDate>
+      <itunes:duration>02:50:00</itunes:duration>
+      <description><![CDATA[<p>Watch on YouTube: https://www.youtube.com/watch?v=O_zcc6Xl12g</p>]]></description>
+    </item>
+  </channel>
+</rss>"""
+    src = PodcastSource(id="pod_lex", name="Lex Fridman Podcast", feed_url="https://example.com/rss")
+    parsed_items = parse_podcast_rss(rss_with_yt, src, cutoff=datetime(2026, 12, 26, tzinfo=UTC))
+    assert parsed_items[0].external_signals["youtube_video_id"] == "O_zcc6Xl12g"
+
+    assert _titles_match_podcast_mirror(
+        "#507 – Boris Cherny: Claude Code & AI Agents",
+        "Boris Cherny: Claude Code & AI Agents | Lex Fridman Podcast #507",
+    )
+    assert not _titles_match_podcast_mirror(
+        "Sergey Levine on General-Purpose Robotics",
+        "Top 10 Cooking Recipes for Beginners",
+    )
+    assert _is_unofficial_person_reupload_podcast("Andrej Karpathy: Deep Dives Into AI", "Andrej Karpathy")
+    assert not _is_unofficial_person_reupload_podcast("Latent Space: The AI Engineer Podcast", "Andrej Karpathy")

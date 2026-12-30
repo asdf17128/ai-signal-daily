@@ -2,10 +2,28 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from ai_signal.config import load_config
-from ai_signal.curation.heuristics import deduplicate_items, stage0_filter_and_rank
-from ai_signal.curation.llm_client import extract_json_object
-from ai_signal.curation.pipeline import select_daily_top_n
+from ai_signal.curation.heuristics import (
+    deduplicate_items,
+    detect_stale_content,
+    stage0_filter_and_rank,
+    titles_are_duplicate,
+)
+from ai_signal.curation.llm_client import UnifiedLLMClient, extract_json_object
+from ai_signal.curation.pipeline import _parse_study_dossier, select_daily_top_n
+from ai_signal.ingestion.news import _is_ai_relevant_text
+from ai_signal.ingestion.papers import _is_pure_theory_paper
+from ai_signal.ingestion.signals import (
+    build_x_search_url,
+    compute_discussion_heat_score,
+    extract_arxiv_ids,
+    extract_github_repos,
+    extract_x_status_urls,
+    extract_youtube_watch_stats,
+    format_proof_summary,
+    parse_compact_count,
+)
 from ai_signal.models import (
+    CommunitySignals,
     CuratedEntry,
     DiscoveryLayer,
     MediaFormat,
@@ -26,6 +44,7 @@ def _make_item(
     duration: int | None = 3200,
     matched_person: str = "",
     is_short: bool = False,
+    published_at: datetime | None = None,
 ) -> MediaItem:
     return MediaItem(
         item_id=item_id,
@@ -35,7 +54,7 @@ def _make_item(
         source_id=source_id,
         source_name=source_name,
         author=source_name,
-        published_at=datetime.now(UTC) - timedelta(hours=6),
+        published_at=published_at or (datetime.now(UTC) - timedelta(hours=6)),
         description="Deep technical walkthrough of kernels and agent harnesses.",
         duration_seconds=duration,
         matched_person=matched_person,
@@ -90,6 +109,108 @@ def test_extract_json_object_handles_fences_and_prose() -> None:
     parsed = extract_json_object(raw)
     assert parsed == {"keep": True, "score": 9.1}
 
+    think_wrapped = '<think>Let me analyze {"draft": 1} first.</think>\n{"keep": true, "score": 8.8}'
+    assert extract_json_object(think_wrapped) == {"keep": True, "score": 8.8}
+
+
+def test_stage0_skips_items_already_in_backlog() -> None:
+    cfg = load_config(ROOT)
+    items = [
+        _make_item("yt:already_backlog", "Lecture 125: Formalizing PTX in Lean", duration=5400),
+        _make_item("yt:fresh_talk", "Lecture 126: Triton Warp Specialization", duration=4200),
+    ]
+    passed, rejected = stage0_filter_and_rank(
+        items,
+        cfg.profile,
+        cfg.sources,
+        seen_ledger={},
+        backlog_ids={"yt:already_backlog"},
+    )
+    assert [i.item_id for i in passed] == ["yt:fresh_talk"]
+    assert rejected == [(items[0], "already_in_backlog")]
+
+
+def test_local_llm_client_settings() -> None:
+    client = UnifiedLLMClient(
+        provider="openai_compatible",
+        api_key="",
+        model="qwen4-35b-uncensored",
+        base_url="http://127.0.0.1:18089/v1",
+        use_json_mode=False,
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+    )
+    try:
+        assert client.is_local is True
+        assert client.use_json_mode is False
+        assert client.extra_body == {"chat_template_kwargs": {"enable_thinking": False}}
+    finally:
+        client.close()
+
+
+def test_cross_platform_token_dedup_and_study_dossier_parser() -> None:
+    assert titles_are_duplicate(
+        "Anthropic, Claude, Claude Code, AI Agents & the Future of Programming | Lex Fridman Podcast #507",
+        "#507 – Anthropic, Claude, Claude Code, AI Agents & the Future of Programming",
+    )
+    assert titles_are_duplicate(
+        "#507 – Boris Cherny & Katelyn Lesse: Anthropic, Claude, Claude Code, AI Agents & the Future of Software Engineering",
+        "Anthropic, Claude, Claude Code, AI Agents & the Future of Programming | Lex Fridman Podcast #507",
+    )
+    assert not titles_are_duplicate(
+        "Lecture 125: Formalizing PTX in Lean",
+        "Lecture 126: Together Compiler",
+    )
+
+    dossier = _parse_study_dossier(
+        {
+            "problem_context": "GPU kernels suffer silent numerical races.",
+            "deep_modules": [
+                {
+                    "heading": "Modeling PTX Memory Semantics in Lean 4",
+                    "timestamp": "18:30",
+                    "core_argument": "Formalize barrier invariants directly.",
+                    "technical_details": ["Encode warp barriers", "Verify equivalence"],
+                    "evidence_or_numbers": "Zero silent bugs across 40k steps",
+                }
+            ],
+            "tradeoff_matrix": [
+                {
+                    "topic": "Kernel Verification",
+                    "approach_a": "Random allclose testing",
+                    "approach_b": "Lean 4 formal proof",
+                    "tradeoff_verdict": "Use formal proofs for fused warp-specialized kernels.",
+                }
+            ],
+            "pitfalls_and_antipatterns": ["Relying solely on Gaussian random inputs"],
+            "engineering_playbook": ["Add formal invariant checks to autotuner loop"],
+            "mastery_checks": [{"question": "Why does random testing miss race bugs?", "answer_key": "Barrier races depend on rare scheduling interleavings."}],
+            "glossary": ["PTX: NVIDIA virtual GPU ISA"],
+            "estimated_study_minutes": 14,
+        }
+    )
+    assert dossier is not None
+    assert len(dossier.deep_modules) == 1
+    assert dossier.deep_modules[0].seconds == 1110
+    assert dossier.estimated_study_minutes == 14
+
+    no_ts = _parse_study_dossier(
+        {
+            "problem_context": "Unstamped summary text.",
+            "deep_modules": [
+                {
+                    "heading": "No-Timestamp Module",
+                    "timestamp": "00:15:00",
+                    "seconds": 900,
+                    "core_argument": "Core point.",
+                }
+            ],
+        },
+        allow_timestamps=False,
+    )
+    assert no_ts is not None
+    assert no_ts.deep_modules[0].timestamp == ""
+    assert no_ts.deep_modules[0].seconds == 0
+
 
 def test_select_daily_top_n_enforces_quality_floor_track_balance_and_caps() -> None:
     cfg = load_config(ROOT)
@@ -122,37 +243,106 @@ def test_select_daily_top_n_enforces_quality_floor_track_balance_and_caps() -> N
         )
 
     pool = [
-        # 5 ai_infra from 3 sources (one source has 3 items -> cap at 2)
-        mk_entry(1, "ai_infra", 9.6, "GPU MODE"),
-        mk_entry(2, "ai_infra", 9.5, "GPU MODE"),
-        mk_entry(3, "ai_infra", 9.4, "GPU MODE"),  # Must be capped by max_per_source=2
-        mk_entry(4, "ai_infra", 8.9, "Stanford MLSys"),
-        mk_entry(5, "ai_infra", 8.7, "Umar Jamil"),
-        # 4 agent_eval
-        mk_entry(6, "agent_eval", 9.5, "AI Engineer"),
-        mk_entry(7, "agent_eval", 9.1, "Hamel Husain"),
-        mk_entry(8, "agent_eval", 8.8, "Latent Space"),
-        mk_entry(9, "agent_eval", 8.4, "Anthropic"),
-        # 3 frontier_thought
-        mk_entry(10, "frontier_thought", 9.3, "Dwarkesh Podcast"),
-        mk_entry(11, "frontier_thought", 9.0, "AXRP"),
-        mk_entry(12, "frontier_thought", 8.6, "Neel Nanda"),
+        # 4 agent_coding (including 2 from same source -> capped by max_per_source=1)
+        mk_entry(1, "agent_coding", 9.5, "AI Engineer"),
+        mk_entry(2, "agent_coding", 9.3, "AI Engineer"),  # Must be capped by max_per_source=1
+        mk_entry(3, "agent_coding", 9.1, "Hamel Husain"),
+        mk_entry(4, "agent_coding", 8.8, "Syntax"),
+        # 3 thought_founder
+        mk_entry(5, "thought_founder", 9.4, "Dwarkesh Podcast"),
+        mk_entry(6, "thought_founder", 9.0, "No Priors"),
+        mk_entry(7, "thought_founder", 8.6, "Latent Space"),
         # 1 below quality floor (must never be selected!)
-        mk_entry(13, "frontier_thought", 6.5, "Noisy Channel"),
+        mk_entry(8, "thought_founder", 6.5, "Noisy Channel"),
     ]
 
-    selected = select_daily_top_n(pool, cfg.profile)
-    assert len(selected) == 10
+    selected = select_daily_top_n(
+        pool,
+        cfg.profile,
+        max_total=4,
+        exclude_tracks={"daily_news", "hot_paper"},
+    )
+    assert len(selected) == 4
     assert all(e.composite_score >= cfg.profile.selection.min_composite_score for e in selected)
-    assert sum(1 for e in selected if e.source_name == "GPU MODE") <= 2
-    assert "item:13" not in {e.item_id for e in selected}
+    assert sum(1 for e in selected if e.source_name == "AI Engineer") <= 1
+    assert "item:8" not in {e.item_id for e in selected}
 
-    # Every focus track gets at least min_items=2
-    for track_id in ("ai_infra", "agent_eval", "frontier_thought"):
+    # Exact 2+2 balance across thought_founder and agent_coding
+    for track_id in ("thought_founder", "agent_coding"):
         count = sum(1 for e in selected if e.track == track_id)
-        assert count >= 2, f"Expected >=2 items for {track_id}, got {count}"
+        assert count == 2, f"Expected 2 items for {track_id}, got {count}"
 
-    # Ranks are strictly 1..10 ordered by descending composite_score
-    assert [e.rank for e in selected] == list(range(1, 11))
+    assert [e.rank for e in selected] == [1, 2, 3, 4]
     scores = [e.composite_score for e in selected]
     assert scores == sorted(scores, reverse=True)
+
+    # Pure math-theory papers rejected; applied coding/agent papers kept
+    assert _is_pure_theory_paper("Minimax Lower Bounds for Non-Convex Optimization", "We prove a PAC-Bayes convergence rate theorem.")
+    assert not _is_pure_theory_paper("Code2Pref: Visual Code as an Interface for Multimodal Agents", "We build a coding agent benchmark.")
+    assert _is_ai_relevant_text("Sand.ai 开源视频模型 MAGI-2")
+    assert not _is_ai_relevant_text("某连锁咖啡品牌宣布降价促销")
+
+
+def test_stale_content_gate_and_citation_signal_extractors() -> None:
+    ref_dt = datetime(2026, 12, 30, tzinfo=UTC)
+    old_reupload = _make_item(
+        "yt:old23",
+        "Deep Learning Foundations (NeurIPS 2023)",
+        published_at=ref_dt - timedelta(days=2),
+    )
+    assert detect_stale_content(old_reupload, reference_date=ref_dt, max_age_days=30) == "stale_recording_year:2023"
+
+    aged_item = _make_item(
+        "yt:old60d",
+        "Fresh Title Without Year",
+        published_at=ref_dt - timedelta(days=45),
+    )
+    assert detect_stale_content(aged_item, reference_date=ref_dt, max_age_days=30) == "too_old:45d>30d"
+
+    retrospective_2026 = _make_item(
+        "yt:retro26",
+        "Scaling Laws From 2023 to 2026: What Changed",
+        published_at=ref_dt - timedelta(days=3),
+    )
+    assert detect_stale_content(retrospective_2026, reference_date=ref_dt, max_age_days=30) is None
+
+    text = "Papers: https://arxiv.org/abs/2210.10749v2 and arXiv:2405.12345. Code: https://github.com/pytorch/pytorch and https://github.com/topics/ai"
+    assert extract_arxiv_ids(text) == ["2210.10749", "2405.12345"]
+    assert extract_github_repos(text) == [("pytorch", "pytorch")]
+    assert parse_compact_count("17,907 views") == 17907
+    assert parse_compact_count("1.4K") == 1400
+
+    fake_html = '"lengthSeconds":"3600","videoViewCountRenderer":{"viewCount":{"simpleText":"17,907 views"}},"dateText":{"simpleText":"Dec 18, 2026"},like this video along with 420 other'
+    stats = extract_youtube_watch_stats(fake_html)
+    assert stats["duration_seconds"] == 3600
+    assert stats["views"] == 17907
+    assert stats["likes"] == 420
+    assert stats["published_at"].year == 2026
+
+    sig = CommunitySignals(
+        views=18500,
+        likes=620,
+        comments=45,
+        hn_points=142,
+        hn_comments=68,
+        cited_papers_count=2,
+        total_paper_citations=463,
+        github_repos_count=1,
+        total_github_stars=12400,
+        cross_source_mentions=2,
+    )
+    heat = compute_discussion_heat_score(sig, is_curated_source=True)
+    assert heat >= 8.5
+    summary = format_proof_summary(sig)
+    assert "HN 142 分" in summary
+    assert "463 引用" in summary
+
+    x_links = extract_x_status_urls(
+        "Thread: https://x.com/karpathy/status/1886192184808149383 and https://twitter.com/poteto/status/1999123456789012345"
+    )
+    assert [(h, sid) for h, sid, _ in x_links] == [
+        ("karpathy", "1886192184808149383"),
+        ("poteto", "1999123456789012345"),
+    ]
+    x_search = build_x_search_url(_make_item("yt:Q5BaZu80m9g", "Lecture 126: Together Compiler | GPU MODE"))
+    assert "x.com/search?" in x_search and "Q5BaZu80m9g" in x_search

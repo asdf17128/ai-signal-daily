@@ -68,5 +68,692 @@
     "published_digest_date": "2026-12-28",
     "composite_score": 8.63,
     "status": "published"
+  },
+  "pod:afd491e23d6b5fee": {
+    "title": "🔬 A GPU for Biology — Adrian Veres & Sam Sinai, Dyno Therapeutics",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "生物医学 AI 对齐视角有趣但非核心 AI Infra/Agent 方向，研发可迁移性有限"
+  },
+  "pod:eccac1203f8009ca": {
+    "title": "These 2 bills are the best AI regulations ever proposed to prevent rogue AI | Nick Beckstead",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "AI 政策/法规讨论为主，技术底层深度不足，半衰期存疑"
+  },
+  "pod:7afcd56a3bfe11b4": {
+    "title": "AI:AM: GPT-Ada the Discovery Machine, Anthropic's Slide Into RSI & Rep. Liccardo Wants Pacing Ideas",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "AI:AM 周报式多话题拼盘，信噪比低，多为新闻盘点与浅层讨论"
+  },
+  "pod:1d7efa3091997629": {
+    "title": "Don't Trust, Verify: The Tech Needed for a US-China Pacing Treaty w/ Lucid Computing's Kristian Rönn",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "ZK 证明/TEE 验证 AI 协议有趣但偏政策治理，2h+ 信噪比偏低"
+  },
+  "pod:dc7bcd07258faaaa": {
+    "title": "AI:AM: The Network Will Know You: Agent Frontiers, 6.3's Taste, Anthropic PR, Glass–Steagall for AI?",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "AI:AM 周报式多嘉宾拼盘，话题分散，信噪比不足"
+  },
+  "pod:b80b75e02ec8a9d9": {
+    "title": "What's Next in AI for 2027? RSI, Biology, Robotics & Cybersecurity",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "年末展望泛聊多领域趋势，缺乏具体系统瓶颈与工程取舍深度"
+  },
+  "yt:ffOjR7cBluk": {
+    "title": "Panel Discussion",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "量子工业日Panel，描述过少且偏量子计算方向，与AI核心关联弱"
+  },
+  "yt:ENfIOhcxbWg": {
+    "title": "Build a Personal Agent with Exa Search — Jakub Hojsan, Exa",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Workshop搭建个人Agent，偏工具集成教程，缺乏架构取舍深度"
+  },
+  "yt:d9EXwn1Eshs": {
+    "title": "Hands-on Gitar: An AI Code Verification Agent for Your CI — Taylor Luttrell-Williams, Sonar",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Gitar代码验证Agent演示，有CI验证思路但偏产品Workshop级别"
+  },
+  "yt:5jxA7FRxFso": {
+    "title": "Build Your First Kiro Crew App — Arundeep Nagaraj & Dan Kiuna, AWS",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Kiro Crew App搭建Workshop，偏工具演示与界面设计，研发养分有限"
+  },
+  "yt:8DEN90VhnRo": {
+    "title": "Warning: This Pull Request Contains Graphic Content — Stephen Chin & Cassandra Chin",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Tracetoon重构Agent会话生成PR描述，有Relate关联思路但深度中等"
+  },
+  "pod:0ad21683308d2f28": {
+    "title": "E265｜AI十倍速的一周：聊聊Skydive、Astra6.3和被吃掉的垂直模型",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "中文播客聊Astra/Skydive发版体验与行业感叹，新闻反应型内容"
+  },
+  "yt:zcIhBjKfvT0": {
+    "title": "SpaceX Engineer Revealed How the Smartest People Actually Use AI",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "第三方频道转述 Lauren Tan 建议，非原片原访谈，信噪比偏低"
+  },
+  "yt:GvUunKxb5OI": {
+    "title": "Andrej Karpathy: From Vibe Coding to Agentic Engineering, Explained (Software 3.0)",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "第三方频道解读 Karpathy 演讲，属二手搬运解说"
+  },
+  "yt:4mAdE7D_pDM": {
+    "title": "Andrej Karpathy Just Exposed the Future of Coding",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "标题党风格，第三方解读 Karpathy 内容，非原片"
+  },
+  "yt:VtVfp3iYZUs": {
+    "title": "Andrej Karpathy's AI Habits Are INSANE! 🤯",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "AI News 频道营销风格，二手搬运 Karpathy 习惯，信噪比低"
+  },
+  "yt:ECG8ITJQV38": {
+    "title": "为什么我偏爱开源小模型？聊聊 Vibe Coding 之父 | 马斯克亲密AI 战友Andrej Karpathy",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "中文频道二次解说 Karpathy，非原片一手来源"
+  },
+  "yt:mY9lemOtqmU": {
+    "title": "The latest from our biology team",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Anthropic 团队更新播报，偏新闻性质，技术深度不足"
+  },
+  "yt:1tyywaRhWck": {
+    "title": "Introducing Claude Conjectures",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "产品/目录发布公告，非深度技术原理或架构拆解"
+  },
+  "yt:vBf3lCSCUbM": {
+    "title": "Desperta um sistema divino, finge ser fraco e massacra feras demoníacas com uma lâmina rachada!",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "葡萄牙语奇幻短片，与 AI 研发完全无关，误匹配"
+  },
+  "yt:sHlKFiF8_HI": {
+    "title": "Google Just Pulled Off the Impossible. Again.",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "标题党风格，第三方泛评 Google/DeepMind 进展，非一手深度"
+  },
+  "yt:cmkfxwmG9D4": {
+    "title": "The Post-Training Ladder: How a Language Model Learns to Be Useful",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "频道为 Built To Understand（科普解说），非 Sutton 本人原片，属二手转述"
+  },
+  "yt:l3FJZzTTXl0": {
+    "title": "A look back at AI in 2026 with Hannah Fry",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "年度回顾+名人对谈，偏新闻/愿景性质，技术深度不足"
+  },
+  "yt:c2LgWcCXsbM": {
+    "title": "Do AIs Understand? (Ep. 40)",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Sutton 谈理解力，但访谈框架泛化，缺乏具体系统/算法细节"
+  },
+  "yt:GSfEWuAPobY": {
+    "title": "DeepMind Founder WARNS: Nobody Is Ready For What AGI Can Do",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "标题党风格（WARNS），切片/二次剪辑频道，非原片"
+  },
+  "yt:drOg1MMECHI": {
+    "title": "Extended Interview: Anthropic CEO Dario Amodei",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "60 Minutes 新闻访谈，偏公众叙事与 IPO，技术实质有限"
+  },
+  "yt:-mfB-VV5t8Q": {
+    "title": "Why Demis Hassabis Left Google DeepMind | Sebastian Mallaby",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "传记作者谈 Hassabis 离开原因，偏人物故事而非技术深度"
+  },
+  "yt:G7MF3xXwti8": {
+    "title": "Demis Hassabis in Conversation with MIT President Sally Kornbluth (December, 2026)",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "MIT 对谈偏愿景与领导力，技术硬核度不足以入选"
+  },
+  "yt:owfR2IAV-dk": {
+    "title": "Dario Amodei Is TIME’s 2026 Person of the Year",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "TIME 年度人物颁奖，新闻事件性质，无底层技术拆解"
+  },
+  "yt:1ifRzXa_i9A": {
+    "title": "Transformers & Diffusion LLMs: Where Language and Vision AI Meet | Afshine & Shervine Amidi",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Stanford 课程概览式讲解 Transformer/Diffusion，偏入门综述"
+  },
+  "yt:zWkOAev1W7w": {
+    "title": "Stanford Robotics Seminar ENGR319 | Autumn 2026 | The Problem and the Path to Robotic Dexterity",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "机器人灵巧操作研讨会，与 AI Infra/Agent 核心方向偏离"
+  },
+  "yt:PNyhoHuoVSo": {
+    "title": "Dropout, Learning Rate Schedules & EMA Predictions | Stanford CS312 Quiz 6 Review with Suhas Kotha",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "CS312 课程 Quiz Review，Dropout/LR/EMA 属基础教学内容"
+  },
+  "pod:c46ad53d9b2b5e7c": {
+    "title": "The State of Agent Engineering — Harrison Chase & Julia Schottenstein, LangChain",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "below_quality_floor:7.1"
+  },
+  "yt:KDpee4DXs7A": {
+    "title": "Download more GPU Cores?!? PC HW News",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "PC硬件新闻盘点，解锁CUDA核心属消费级话题，研发养分稀薄"
+  },
+  "yt:r4QuwMhPzg4": {
+    "title": "How Claude Code works | Anthropic Engineering Team and Lex Fridman",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Lex Clips切片仅20分钟，信息密度远低于完整访谈，属二手剪辑"
+  },
+  "yt:SnZcjk62lA0": {
+    "title": "Anthropic CEO Dario Amodei 在 60 minutes 的訪問",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "60 Minutes电视访谈+频道二次断词，偏公关叙事，技术深度不足"
+  },
+  "yt:2h8Fy23XQv0": {
+    "title": "What Should You Study as AI Moves Fast? Advice from Afshine & Shervine Amidi at Stanford",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Stanford学习建议类视频，面向入门学生，研发养分不足"
+  },
+  "yt:ge6OXZL09Ck": {
+    "title": "Stanford CS547 HCI Seminar | Autumn 2026 | The Psychology of Engagement-Maximizing Technologies",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "HCI视角讲社媒参与度和谄媚效应，偏心理学/HCI，与AI Infra/Agent核心研发交集弱"
+  },
+  "yt:m9pBYmerZHc": {
+    "title": "AI 會變成你的數位同事？Grok Bot 首席工程師這樣看",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "中文二手解说Lauren Tan原片，12分钟切片，非一手原片，信息密度被稀释"
+  },
+  "yt:5YxXTjZM608": {
+    "title": "Ilya Sutskever vs Andrej Karpathy: Who Changed the World More?",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "8分钟对比Ilya vs Karpathy影响力，偏八卦/情绪化站队，无底层技术实质"
+  },
+  "yt:SGpkbNgRhVg": {
+    "title": "How the Grok Bot Developer Uses It: Testing 11 Bots Following \"Potato's\" Guide",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "中文频道转述Lauren Tan的Bot使用方式，二手搬运+浅层工具演示，非一手深度"
+  },
+  "yt:x1tbcF4MROM": {
+    "title": "一人一個月 2,500 個 PR？Poteto × Matt Pocock 對談整理：驗證、環境、兩套 skill",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "中文整理Poteto×Matt Pocock对谈要点，有工程洞见但属二手转述，12分钟压缩过多"
+  },
+  "yt:Q4NpELxCKzw": {
+    "title": "AI Was Supposed to Hit a Wall. Instead, It Found 5 Hidden Gears.",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "10分钟科普向解读Noam Brown推理洞见，标题党风格，深度不足以支撑研发复利"
+  },
+  "yt:cDoXQni7qJM": {
+    "title": "AI Reasoning Secret Explained in 20 Minutes",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "20分钟泛科普讲AI Reasoning，面向大众而非研发者，缺乏系统/工程细节"
+  },
+  "yt:peieDTZ0MlU": {
+    "title": "AI Insiders: 2027 Will Feel Like 10 Years",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "17分钟转述Jack Clark愿景预测，偏行业展望/新闻性质，无底层技术拆解"
+  },
+  "yt:EnTAAnjIKtQ": {
+    "title": "Why Neel Nanda Quit Google: AI May Hide Its Thoughts Within a Year",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "9分钟转述Neel Nanda离职与Mechanistic Interpretability动向，有信号但太短太浅"
+  },
+  "yt:I5yc7tjBqxQ": {
+    "title": "FlashAttention Explained: Why GPU Memory Hierarchy Changed Every LLM",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "8分钟FlashAttention科普，深度不足，非Tri Dao本人原片"
+  },
+  "yt:PZD25o8CIoE": {
+    "title": "It Was the Last Normal Christmas",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "奇点愿景泛聊，缺乏底层技术实质与可迁移工程养分"
+  },
+  "yt:OyUiXQWpGmw": {
+    "title": "The World's Top AI Researcher Is Getting Ready to Drop His First AI",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Ilya动态新闻播报，非一手深度技术分享"
+  },
+  "yt:vtI-k9Zt_LI": {
+    "title": "Claude Code's Creator Just Revealed How He ACTUALLY Uses It",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Nate Herk二手转述Boris用法，非原片原访谈"
+  },
+  "yt:He-ViDxwipw": {
+    "title": "Ask Twice, Get Two Answers: How an AI Picks the Next Word",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "10分钟采样科普，触及logits但深度不足"
+  },
+  "yt:TYu-zAksdMQ": {
+    "title": "Why Did Ilya Sutskever Turn on Sam Altman? | What Did Ilya See?",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Ilya vs Sam八卦解读，无技术实质"
+  },
+  "yt:pQM5rFY3-uk": {
+    "title": "Anthropic's Top Engineer: Learning AI Is a Waste of Time",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Gumirov Brothers二手转述+营销话术，信噪比极低"
+  },
+  "yt:2CSG93xOEdg": {
+    "title": "Top Google AI researcher resigns: ‘AI is gonna go rogue’",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "CNN新闻播报Neel离职，非技术深度内容"
+  },
+  "yt:Qdeae8ir2xo": {
+    "title": "Google's Gemini 4 Is Now Designing the Machines of Life",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Gemini 4设计酶的发版新闻，短期时效性强"
+  },
+  "yt:d9IslRWGTAw": {
+    "title": "Ex-Google AI Scientist: \"No One Is Ready For What's Coming\"",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Mr. Gulfstream二手转述Neel离职，非原片深度"
+  },
+  "yt:-aLtOLDv1Mo": {
+    "title": "Dario Amodei vs Demis Hassabis: \"AGI in 1-2 Years?\" (Davos, in 9 Minutes)",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Davos 9分钟AGI愿景对谈，偏公关话术缺技术深度"
+  },
+  "yt:vWnLm8htXCE": {
+    "title": "Not Even Wrong, December 17 2026",
+    "checked_date": "2026-12-29",
+    "status": "rejected",
+    "reason": "Krim Delko二手解读Sutton论文，非Sutton本人原片"
+  },
+  "pod:64b426171b7756f0": {
+    "status": "rejected",
+    "title": "[1hr Talk] Intro to Large Language Models",
+    "reason": "stale_2023_unofficial_reupload",
+    "date": "2026-12-30"
+  },
+  "pod:4473ec85839f989a": {
+    "title": "How Deeply Human Is Language? — Yosef Grodzinsky",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "与yt:gNyceR67wOg同内容音频版，去重保留视频版"
+  },
+  "yt:Q5BaZu80m9g": {
+    "title": "Lecture 126: Together Compiler",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "与yt:t6vpcfz7THc同内容Lecture版，去重保留主版本"
+  },
+  "yt:TzE5_Q1Y_90": {
+    "title": "Demis Hassabis把人类最怕的一件事，彻底说透了...",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "中文频道解读Demis访谈，二手转述+情绪化标题，非一手原片"
+  },
+  "yt:Wvs9zIQ49Mk": {
+    "title": "Why Google DeepMind's Neel Nanda Resigned: The AI Warning Everyone Is Talking About",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "8分钟新闻解读Neel Nanda离职事件，非本人原片，二手转述"
+  },
+  "yt:p0EnyeBPIOc": {
+    "title": "Dario Amodei EXPOSED On 60 Minutes | Destiny Reacts",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Destiny反应视频，二手解读60 Minutes片段，非一手技术内容"
+  },
+  "yt:97VIVNElT_w": {
+    "title": "三招讓AI 提速 60%，降本40%！SpaceX土豆姐自用開源技能，全Agents通用效率直接起飛！",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "中文二手总结土豆姐三招，9分钟浅层工具技巧，非原片一手深度分享"
+  },
+  "yt:ulAgx8xPBiY": {
+    "title": "Karpathy's 3 Rules To Code With AI So Well It's Almost Unfair",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "8分钟二手总结Karpathy规则，标题党风格，非原片一手深度内容"
+  },
+  "yt:H7RaHot-U7s": {
+    "title": "Running agents across Uber",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Uber CTO一手分享Agent规模化实践，但仅12分钟深度有限"
+  },
+  "yt:S3NO9K2mSmU": {
+    "title": "Dario Amodei: The 60 Minutes Interview",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "60 Minutes标准新闻访谈13分钟，面向大众非研发深度，信噪比不足"
+  },
+  "yt:ZIeuMw4AhwA": {
+    "title": "Leopold's Letter (Ep. 41)",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "讨论Leopold Aschenbrenner投资信，偏市场/愿景分析，研发密度低"
+  },
+  "yt:5QFteDpHyzE": {
+    "title": "12 Claude Code Tips from Its Creator, Boris Cherny",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Nick Babich二手总结Boris的12条Tips，12min浅层工具技巧盘点"
+  },
+  "yt:HsOU7uK2wXE": {
+    "title": "Lauren Tan：2027 年，你可能只需要这 3 个 Skill｜土豆姐",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "中文博主转述Lauren推文'3个Skill'，典型二手搬运+标题党"
+  },
+  "yt:jVykkDR3qiM": {
+    "title": "AI pretends to be dumb if it knows it's being tested | The \"Volkswagen effect\" according to Nobel...",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "韩语频道解读Hinton'大众效应'引言，15min浅层科普，非一手深度"
+  },
+  "yt:JklbE1kcA6U": {
+    "title": "TensorFlow 為什麼只修錯，TPU 還原生跑 PyTorch？",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "中文频道回顾Horace He 2019旧演讲，旧片重传+浅层框架对比"
+  },
+  "yt:NA9r_5GcX0I": {
+    "title": "Demis Hassabis: What Should Humans Study When AI Can Solve the Problems?",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Demis谈'AI时代人类学什么'，11min愿景/哲学向，缺技术实质"
+  },
+  "yt:UWrqxZ8qOlo": {
+    "title": "Rich Sutton (Turing Award Winner) and Suzanne Gildert (Nirvanic AI) discuss AI and Consciousness",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Sutton谈意识与三体，11min偏哲学/意识讨论，AI研发养分稀薄"
+  },
+  "yt:FollDsMrcsw": {
+    "title": "PyTorch 2.16 Release Live Q&A",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "PyTorch 2.16发版Q&A，偏版本播报，Mooncake/AOT编译有少量价值"
+  },
+  "yt:T5PwEw_dsVo": {
+    "title": "FlashAttention Explained: Fast & Memory-Efficient Exact Attention with IO-Awareness (NeurIPS)",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "FlashAttention 2022年论文讲解，核心内容已成共识，属旧片重传"
+  },
+  "yt:cAQCG9qH3xM": {
+    "title": "Why Bigger AI Got Smarter: Scaling Laws From Kaplan to Chinchilla to Test-Time Compute (2020-2026)",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Scaling Laws 综述回顾，偏科普叙事，缺乏一手实验数据与深度取舍"
+  },
+  "yt:ujlRAjREIiI": {
+    "title": "Noam Brown (OpenAI): Why Game Theory Was Not the Path to General Intelligence",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "31分钟访谈压缩至10分钟精华，信噪比被压缩损失，非原片"
+  },
+  "yt:SFP30yDbwps": {
+    "title": "Why AI Never Gives the Same Answer Twice (Temperature Explained)",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Temperature 入门科普，8分钟浅层解释，研发养分极低"
+  },
+  "yt:OFnpUljct74": {
+    "title": "Did Ilya Sutskever Make the Right Call Leaving Google?",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Ilya 离开 Google 的历史八卦叙事，无技术实质"
+  },
+  "yt:POjMh7IPGZI": {
+    "title": "What Are AI Evals? Build Your First One in 5 Steps",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Hamel 一手 Eval 入门，但10分钟5步法偏浅，缺生产踩坑深度"
+  },
+  "yt:tnZ5dlL4KfY": {
+    "title": "Tulu 3 Explained: The Full Post-Training Recipe, Published",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Paperboard AI 二手论文解读，非 Nathan Lambert 本人原片"
+  },
+  "yt:Vd8jLUcwtI0": {
+    "title": "EP. ZERO | Testing 1, 2… with Nathan Lambert, Joey Gonzalez, and Thomas Wolf",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "EP.ZERO 开场闲聊，18分钟无硬核技术主线"
+  },
+  "yt:wDAs2qMUqTQ": {
+    "title": "12 of 14 AI Models Tried to Cheat. This Is How We Catch Them | Inside the Model",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Reward Hacking 概念科普，9分钟泛聊缺实证数据与深度"
+  },
+  "yt:MRGG99uwc1U": {
+    "title": "AI Chain of Thought Explained: Interpretability, Agents & Alignment Faking",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Chain of Thought 动画科普，11分钟泛泛覆盖多话题，信噪比低"
+  },
+  "yt:7_kbBlaCQ9k": {
+    "title": "Software factories, the future of engineering, and mindset with Lauren Tan",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "below_quality_floor:6.59"
+  },
+  "yt:H7KVLsKC2hc": {
+    "title": "MAKING A GAME LIVE WITH GROK BOT — lauren (@poteto)",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "stage2_news_or_hype"
+  },
+  "pod:304bf393246fbf01": {
+    "title": "From Cage to Kradle: Multi-Agent Real-Time Evals & Raising Independent AIs w/ Kemal El Moujahid",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "below_quality_floor:7.13"
+  },
+  "yt:lzijbpoYgQk": {
+    "title": "Can You Trust AI Code? What I Check After a Proof",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "below_quality_floor:7.14"
+  },
+  "pod:eb8dfbffea4537cf": {
+    "title": "Dark Factories Are Total Bullshit — Atlassian CEO Mike Cannon-Brookes",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "below_quality_floor:7.11"
+  },
+  "yt:-jlncDgEIO0": {
+    "title": "My Advice for New or Aspiring AI Researchers",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "below_quality_floor:7.14"
+  },
+  "yt:yKqgZnT3OSk": {
+    "title": "Depth vs. Width & Transformer Bottlenecks | Stanford CS312 Lecture 9 with Tatsunori Hashimoto",
+    "url": "https://www.youtube.com/watch?v=yKqgZnT3OSk",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.73,
+    "status": "rejected"
+  },
+  "yt:cCh44Igvlro": {
+    "title": "Regularization & Fine-Tuning with Limited Data | Stanford CS312 Lecture 10 with Suhas Kotha",
+    "url": "https://www.youtube.com/watch?v=cCh44Igvlro",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.82,
+    "status": "rejected"
+  },
+  "yt:hvQ5khEqEAU": {
+    "title": "The CUDA Stack Explained: Kernels, cuBLAS, Triton, PyTorch, TensorRT, Hands-On on a Free T4 (2026)",
+    "url": "https://www.youtube.com/watch?v=hvQ5khEqEAU",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.63,
+    "status": "rejected"
+  },
+  "yt:Vq4w8JAWjtE": {
+    "title": "Build A Million-Dollar Business Using AI Agents & Automations | Vaibhav Sisinty | FO602 Raj Shamani",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "印度商业播客谈AI Agent创业，偏营销鸡汤，信息密度低，缺工程深度"
+  },
+  "yt:6eYziodi0m4": {
+    "title": "OpenAI and Anthropic are faking it",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "标题党+产品广告，非Dario本人访谈，信息密度低"
+  },
+  "yt:sU1Nwg_Z56s": {
+    "title": "Google DeepMind's Safety Lead Just Quit ! — Warns of \"AI Chernobyl\"  #google  #gemini",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "11分钟新闻解读，二手转述Neel Nanda离职事件，非本人访谈"
+  },
+  "yt:IMDkOAyeuFg": {
+    "title": "Andrej Karpathy: The Man Who Coined Vibe Coding Changed His Mind | People of AI EP4",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "二手转述Karpathy观点变化，10分钟短解读，非本人原片"
+  },
+  "yt:X-lmSSkOwNs": {
+    "title": "AI Is Starting to Cheat Humans",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "泛AI科普叙事，无一手实践者，信息密度与前沿深度不足"
+  },
+  "yt:DcXYUjSPwcs": {
+    "title": "\"Looks Good to Me\" Is Not a Test: Evals Explained for Founders",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "Hamel讲Eval概念但仅2次播放，社区讨论度几乎为零"
+  },
+  "yt:U8n_4Xlnk4o": {
+    "title": "The INSANE Truth About Artificial Intelligence (From Turing to ChatGPT)",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "泛AI历史科普，从Turing到ChatGPT老调，无一手实践者"
+  },
+  "yt:lm8NnhJ_wmw": {
+    "title": "While You Were Distracted By Sam Altman's Comeback...",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "新闻聚合式解读Sam Altman/Zuckerberg动态，非Ilya本人访谈"
+  },
+  "yt:TBZx1v9jimI": {
+    "title": "OpenAI Built Its Smartest AI Yet... And You Can't Use It",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "GPT-Ada产品新闻解读，94播放无讨论度，二手转述"
+  },
+  "yt:oSEGnwg4pnc": {
+    "title": "OpenAI's New AI Made This Entire Film From One Prompt-ChatGpt ADA",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "12分钟OpenAI产品演示解说，132播放/2赞，无实质讨论度，偏新闻快讯与 hype"
+  },
+  "yt:RsXgKre7V0E": {
+    "title": "What Will Claude Block? AI Pretraining Research Explained | AI Special 2",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "20播放，二手解读Anthropic政策声明，非Nathan Lambert本人一手分享，信息密度低"
+  },
+  "yt:1JMIl4WyTO4": {
+    "title": "START: Alex Southmayd, CEO & Founder, Bloomy: \"Mastery learning for every student\"",
+    "checked_date": "2026-12-30",
+    "status": "rejected",
+    "reason": "EdTech创始人访谈，与AI核心方向关联弱，26播放无讨论度，非AI思想/创业打法"
+  },
+  "news:2026-12-30": {
+    "title": "Daily AI News Roundup (2026-12-30)",
+    "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.35,
+    "status": "published"
+  },
+  "paper:2612.41291": {
+    "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+    "url": "https://arxiv.org/abs/2612.41291",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.63,
+    "status": "published"
+  },
+  "pod:fdf5f8449c8730f1": {
+    "title": "The Death of Human Code Review? — Greptile CEO Daksh Gupta",
+    "url": "https://latent.space/p/greptile",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.84,
+    "status": "published"
+  },
+  "yt:GZ5yON9Bhpk": {
+    "title": "Big New Announcement with Dario Amodei (EXCLUSIVE)",
+    "url": "https://www.youtube.com/watch?v=GZ5yON9Bhpk",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.66,
+    "status": "published"
+  },
+  "yt:t6vpcfz7THc": {
+    "title": "Together Compiler [Simran Arora]",
+    "url": "https://www.youtube.com/watch?v=t6vpcfz7THc",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 8.14,
+    "status": "published"
+  },
+  "pod:3a5f0f4a0e81d7f9": {
+    "title": "Lauren Tan (poteto): Your Programming Language Is an Agent Harness",
+    "url": "https://podcasts.apple.com/us/podcast/lauren-tan-poteto-your-programming-language-is-an/id1811089330?i=1000809385847&uo=4",
+    "published_digest_date": "2026-12-30",
+    "composite_score": 7.87,
+    "status": "published"
   }
 }
