@@ -87,7 +87,7 @@ INDEX_HTML = """<!doctype html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261230m2">
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
@@ -128,40 +128,38 @@ INDEX_HTML = """<!doctype html>
         </div>
       </div>
 
+      <section class="podcast-card hidden" id="podcast-card" aria-label="本期播客音频">
+        <div class="podcast-top">
+          <img class="podcast-cover" id="podcast-cover" src="./assets/podcast-cover.jpg" alt="播客封面" loading="lazy">
+          <div class="podcast-head">
+            <span class="mono-tag" id="podcast-badge">PODCAST EPISODE</span>
+            <h2 class="podcast-title" id="podcast-title"></h2>
+            <p class="podcast-summary" id="podcast-summary"></p>
+          </div>
+        </div>
+        <audio class="podcast-audio" id="podcast-audio" controls preload="metadata"></audio>
+        <div class="podcast-tools">
+          <div class="podcast-speeds" id="podcast-speeds">
+            <button type="button" class="speed-chip active" data-rate="1">1.0x</button>
+            <button type="button" class="speed-chip" data-rate="1.15">1.15x</button>
+            <button type="button" class="speed-chip" data-rate="1.25">1.25x</button>
+            <button type="button" class="speed-chip" data-rate="1.5">1.5x</button>
+          </div>
+          <button type="button" class="btn btn-quiet btn-sm" id="copy-podcast-rss-btn" title="复制播客 RSS 链接粘贴到小宇宙 / Apple Podcasts 订阅">
+            复制小宇宙 RSS
+          </button>
+        </div>
+        <div class="podcast-chapters" id="podcast-chapters"></div>
+      </section>
+
       <section class="editorial-note" id="editorial-note" aria-label="今日编者按">
         <div class="note-label">今日编者按</div>
         <p class="note-body" id="editorial-overview">正在加载今日深度精选...</p>
-        <div class="roadmap-box hidden" id="learning-roadmap-box">
-          <span class="roadmap-label">今日阅读顺序建议</span>
+        <details class="roadmap-box hidden" id="learning-roadmap-box">
+          <summary class="roadmap-label">今日阅读顺序建议</summary>
           <p class="roadmap-body" id="learning-roadmap"></p>
-        </div>
+        </details>
         <div class="note-meta" id="pipeline-meta"></div>
-      </section>
-
-      <section class="podcast-card hidden" id="podcast-card" aria-label="本期播客音频">
-        <img class="podcast-cover" id="podcast-cover" src="./assets/podcast-cover.jpg" alt="播客封面" loading="lazy">
-        <div class="podcast-body">
-          <div class="podcast-head">
-            <div>
-              <span class="mono-tag" id="podcast-badge">PODCAST EPISODE</span>
-              <h2 class="podcast-title" id="podcast-title"></h2>
-            </div>
-            <div class="podcast-tools">
-              <div class="podcast-speeds" id="podcast-speeds">
-                <button type="button" class="speed-chip active" data-rate="1">1.0x</button>
-                <button type="button" class="speed-chip" data-rate="1.15">1.15x</button>
-                <button type="button" class="speed-chip" data-rate="1.25">1.25x</button>
-                <button type="button" class="speed-chip" data-rate="1.5">1.5x</button>
-              </div>
-              <button type="button" class="btn btn-quiet" id="copy-podcast-rss-btn" title="复制播客 RSS 链接粘贴到小宇宙 / Apple Podcasts 订阅">
-                复制小宇宙 RSS
-              </button>
-            </div>
-          </div>
-          <p class="podcast-summary" id="podcast-summary"></p>
-          <audio class="podcast-audio" id="podcast-audio" controls preload="metadata"></audio>
-          <div class="podcast-chapters" id="podcast-chapters"></div>
-        </div>
       </section>
     </div>
   </header>
@@ -186,7 +184,7 @@ INDEX_HTML = """<!doctype html>
         </div>
 
         <div class="search-wrap">
-          <input type="search" id="search-input" placeholder="检索主题、大拿、关键词（如 Lean 4 / GPU / poteto）..." aria-label="检索精选内容">
+          <input type="search" id="search-input" placeholder="检索主题、人物、关键词..." aria-label="检索精选内容">
         </div>
       </div>
     </nav>
@@ -263,8 +261,8 @@ INDEX_HTML = """<!doctype html>
     <div id="study-dialog-body" class="study-dialog-body"></div>
   </dialog>
 
-  <script src="./data/digests.js"></script>
-  <script src="./assets/app.js"></script>
+  <script src="./data/digests.js?v=20261230m2"></script>
+  <script src="./assets/app.js?v=20261230m2"></script>
 </body>
 </html>
 """
@@ -325,6 +323,7 @@ STYLES_CSS = """:root {
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -333,6 +332,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.68;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -370,17 +370,19 @@ body {
 .kicker-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 6px;
 }
 
 .mono-tag {
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--accent);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .sep {
@@ -412,12 +414,15 @@ body {
 .issue-picker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .picker-label {
@@ -430,7 +435,7 @@ body {
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 500;
   cursor: pointer;
   outline: none;
@@ -441,17 +446,27 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 13px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
+  line-height: 1;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 0.76rem;
 }
 
 .btn:hover {
@@ -524,27 +539,44 @@ body {
 }
 
 .roadmap-box {
-  margin-top: 14px;
-  padding: 12px 14px;
+  margin-top: 12px;
+  padding: 10px 13px;
   border-radius: 8px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
 }
 
 .roadmap-label {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 0.71rem;
-  letter-spacing: 0.06em;
+  font-size: 0.73rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--track-agent-ink);
   font-weight: 600;
-  margin-bottom: 4px;
+  user-select: none;
+}
+
+.roadmap-label::-webkit-details-marker {
+  display: none;
+}
+
+.roadmap-label::before {
+  content: "▸";
+  transition: transform 0.15s ease;
+}
+
+.roadmap-box[open] .roadmap-label::before {
+  transform: rotate(90deg);
 }
 
 .roadmap-body {
-  margin: 0;
-  font-size: 0.9rem;
+  margin: 8px 0 0;
+  font-size: 0.89rem;
   line-height: 1.65;
   color: var(--ink-secondary);
 }
@@ -574,11 +606,25 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--ink);
   user-select: none;
+}
+
+.study-content a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.study-content a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .study-drawer summary::-webkit-details-marker {
@@ -783,6 +829,19 @@ body {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
+}
+
+.ref-item a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.ref-item a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .ref-kind {
@@ -1002,17 +1061,18 @@ body {
 .card-meta-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin-bottom: 10px;
 }
 
 .meta-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .rank-num {
@@ -1144,6 +1204,7 @@ body {
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -1476,7 +1537,8 @@ body {
 
 .footer-links {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
 }
@@ -1484,6 +1546,7 @@ body {
 .footer-links a {
   color: var(--ink-secondary);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .footer-links a:hover {
@@ -1553,13 +1616,246 @@ body {
 
 @media (max-width: 720px) {
   .container {
-    padding: 0 16px;
+    padding: 0 12px;
+  }
+  .masthead {
+    padding: 18px 0 16px;
+  }
+  .masthead-top {
+    gap: 12px;
+  }
+  .site-title {
+    font-size: 1.65rem;
+  }
+  .site-subtitle {
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .masthead-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+  .masthead-actions::-webkit-scrollbar,
+  .filter-group::-webkit-scrollbar,
+  .podcast-chapters::-webkit-scrollbar {
+    display: none;
+  }
+  .editorial-note {
+    margin-top: 12px;
+    padding: 12px 14px;
+  }
+  .note-body {
+    font-size: 0.93rem;
+    line-height: 1.64;
+  }
+  .note-meta {
+    gap: 6px 10px;
+    font-size: 0.72rem;
+  }
+  .main-content {
+    padding-top: 16px;
+    padding-bottom: 48px;
+  }
+  .control-bar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .track-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    font-size: 0.81rem;
+  }
+  .control-right {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .search-wrap {
+    order: -1;
+  }
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: fit-content;
+  }
+  .seg-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
   .briefing-card {
-    padding: 18px 18px;
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+  .card-title-zh {
+    font-size: 1.15rem;
+    line-height: 1.38;
+  }
+  .card-title-orig {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+  .proof-bar {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+    gap: 4px 10px;
+  }
+  .thesis-line {
+    font-size: 0.92rem;
+    padding-left: 11px;
+  }
+  .why-not-news {
+    font-size: 0.85rem;
+    padding: 9px 11px;
+  }
+  .insight-list {
+    padding-left: 16px;
+    font-size: 0.89rem;
+  }
+  /* Flatten Russian-nesting-doll padding on mobile news & study boxes */
+  .news-cat-box {
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+  .news-cat-title {
+    margin: 4px 0 8px;
+  }
+  .news-item-row {
+    padding: 10px 11px;
+  }
+  .news-item-head {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .news-item-head a {
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .study-drawer {
+    padding: 12px 10px;
+  }
+  .study-context-box,
+  .module-card,
+  .pitfall-box,
+  .playbook-box {
+    padding: 11px 12px;
   }
   .deep-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .card-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .action-left {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .action-left .source-caption {
+    width: 100%;
+    font-size: 0.77rem;
+  }
+  .action-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .state-btn {
+    min-height: 36px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  /* Convert 4-column tradeoff table into clean stacked mobile cards */
+  .tradeoff-table-wrap {
+    overflow-x: visible;
+  }
+  .tradeoff-table,
+  .tradeoff-table tbody,
+  .tradeoff-table tr,
+  .tradeoff-table td {
+    display: block;
+    width: 100%;
+  }
+  .tradeoff-table {
+    background: transparent;
+  }
+  .tradeoff-table thead {
+    display: none;
+  }
+  .tradeoff-table tr {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .tradeoff-table td {
+    border: none;
+    padding: 5px 0;
+    font-size: 0.86rem;
+    line-height: 1.58;
+  }
+  .tradeoff-table td + td {
+    border-top: 1px dashed var(--border);
+    margin-top: 4px;
+    padding-top: 7px;
+  }
+  .tradeoff-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  /* Full-width bottom-sheet modal on mobile */
+  .study-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92vh;
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+  .study-dialog-head {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .study-dialog-head h2 {
+    font-size: 1.12rem;
+    line-height: 1.38;
+  }
+  .study-dialog-head .dialog-btns {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .study-dialog-body {
+    padding: 14px 14px 28px;
+    max-height: calc(92vh - 125px);
   }
 }
 
@@ -1571,53 +1867,56 @@ body {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-card);
-  display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 16px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.podcast-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
 
 .podcast-cover {
-  width: 92px;
-  height: 92px;
+  width: 76px;
+  height: 76px;
   border-radius: 10px;
   object-fit: cover;
+  flex-shrink: 0;
   border: 1px solid var(--border);
 }
 
-.podcast-body {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .podcast-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
 }
 
 .podcast-title {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-family: var(--font-serif);
-  font-size: 1.08rem;
+  font-size: 1.06rem;
+  line-height: 1.38;
   font-weight: 600;
   color: var(--ink);
 }
 
 .podcast-summary {
-  margin: 0;
-  font-size: 0.88rem;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
   color: var(--ink-secondary);
-  line-height: 1.55;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .podcast-tools {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -1631,10 +1930,11 @@ body {
   border: 1px solid var(--border-strong);
   background: var(--surface-subtle);
   color: var(--ink-secondary);
-  padding: 3px 8px;
+  height: 28px;
+  padding: 0 7px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   cursor: pointer;
 }
 
@@ -1646,7 +1946,7 @@ body {
 
 .podcast-audio {
   width: 100%;
-  height: 38px;
+  height: 40px;
 }
 
 .podcast-chapters {
@@ -1659,13 +1959,14 @@ body {
   border: 1px solid var(--border);
   background: var(--surface-subtle);
   color: var(--ink-secondary);
-  padding: 3px 9px;
+  padding: 5px 10px;
   border-radius: 6px;
   font-size: 0.77rem;
+  text-align: left;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .pod-ch-btn:hover {
@@ -1677,15 +1978,36 @@ body {
   font-family: var(--font-mono);
   color: var(--accent);
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
   .podcast-card {
-    grid-template-columns: 1fr;
+    margin-top: 12px;
+    padding: 13px 14px;
+    gap: 9px;
   }
   .podcast-cover {
-    width: 72px;
-    height: 72px;
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+  }
+  .podcast-title {
+    font-size: 0.96rem;
+  }
+  .podcast-summary {
+    display: none;
+  }
+  .podcast-chapters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .pod-ch-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 """
@@ -1804,6 +2126,11 @@ APP_JS = r"""(() => {
     if (digest.learning_roadmap) {
       rmBody.textContent = digest.learning_roadmap;
       rmBox.classList.remove("hidden");
+      if (window.innerWidth > 720) {
+        rmBox.setAttribute("open", "");
+      } else {
+        rmBox.removeAttribute("open");
+      }
     } else {
       rmBox.classList.add("hidden");
     }
@@ -2051,7 +2378,12 @@ APP_JS = r"""(() => {
     const tradeoffRows = (sd.tradeoff_matrix || [])
       .map(
         (c) =>
-          `<tr><td><strong>${escapeHtml(c.topic)}</strong></td><td>${escapeHtml(c.approach_a)}</td><td>${escapeHtml(c.approach_b)}</td><td>${escapeHtml(c.tradeoff_verdict)}</td></tr>`
+          `<tr>` +
+          `<td data-label="议题"><strong>${escapeHtml(c.topic)}</strong></td>` +
+          `<td data-label="方案 A">${escapeHtml(c.approach_a)}</td>` +
+          `<td data-label="方案 B">${escapeHtml(c.approach_b)}</td>` +
+          `<td data-label="工程结论">${escapeHtml(c.tradeoff_verdict)}</td>` +
+          `</tr>`
       )
       .join("");
 

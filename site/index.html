@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261230m2">
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
@@ -52,40 +52,38 @@
         </div>
       </div>
 
+      <section class="podcast-card hidden" id="podcast-card" aria-label="本期播客音频">
+        <div class="podcast-top">
+          <img class="podcast-cover" id="podcast-cover" src="./assets/podcast-cover.jpg" alt="播客封面" loading="lazy">
+          <div class="podcast-head">
+            <span class="mono-tag" id="podcast-badge">PODCAST EPISODE</span>
+            <h2 class="podcast-title" id="podcast-title"></h2>
+            <p class="podcast-summary" id="podcast-summary"></p>
+          </div>
+        </div>
+        <audio class="podcast-audio" id="podcast-audio" controls preload="metadata"></audio>
+        <div class="podcast-tools">
+          <div class="podcast-speeds" id="podcast-speeds">
+            <button type="button" class="speed-chip active" data-rate="1">1.0x</button>
+            <button type="button" class="speed-chip" data-rate="1.15">1.15x</button>
+            <button type="button" class="speed-chip" data-rate="1.25">1.25x</button>
+            <button type="button" class="speed-chip" data-rate="1.5">1.5x</button>
+          </div>
+          <button type="button" class="btn btn-quiet btn-sm" id="copy-podcast-rss-btn" title="复制播客 RSS 链接粘贴到小宇宙 / Apple Podcasts 订阅">
+            复制小宇宙 RSS
+          </button>
+        </div>
+        <div class="podcast-chapters" id="podcast-chapters"></div>
+      </section>
+
       <section class="editorial-note" id="editorial-note" aria-label="今日编者按">
         <div class="note-label">今日编者按</div>
         <p class="note-body" id="editorial-overview">正在加载今日深度精选...</p>
-        <div class="roadmap-box hidden" id="learning-roadmap-box">
-          <span class="roadmap-label">今日阅读顺序建议</span>
+        <details class="roadmap-box hidden" id="learning-roadmap-box">
+          <summary class="roadmap-label">今日阅读顺序建议</summary>
           <p class="roadmap-body" id="learning-roadmap"></p>
-        </div>
+        </details>
         <div class="note-meta" id="pipeline-meta"></div>
-      </section>
-
-      <section class="podcast-card hidden" id="podcast-card" aria-label="本期播客音频">
-        <img class="podcast-cover" id="podcast-cover" src="./assets/podcast-cover.jpg" alt="播客封面" loading="lazy">
-        <div class="podcast-body">
-          <div class="podcast-head">
-            <div>
-              <span class="mono-tag" id="podcast-badge">PODCAST EPISODE</span>
-              <h2 class="podcast-title" id="podcast-title"></h2>
-            </div>
-            <div class="podcast-tools">
-              <div class="podcast-speeds" id="podcast-speeds">
-                <button type="button" class="speed-chip active" data-rate="1">1.0x</button>
-                <button type="button" class="speed-chip" data-rate="1.15">1.15x</button>
-                <button type="button" class="speed-chip" data-rate="1.25">1.25x</button>
-                <button type="button" class="speed-chip" data-rate="1.5">1.5x</button>
-              </div>
-              <button type="button" class="btn btn-quiet" id="copy-podcast-rss-btn" title="复制播客 RSS 链接粘贴到小宇宙 / Apple Podcasts 订阅">
-                复制小宇宙 RSS
-              </button>
-            </div>
-          </div>
-          <p class="podcast-summary" id="podcast-summary"></p>
-          <audio class="podcast-audio" id="podcast-audio" controls preload="metadata"></audio>
-          <div class="podcast-chapters" id="podcast-chapters"></div>
-        </div>
       </section>
     </div>
   </header>
@@ -110,7 +108,7 @@
         </div>
 
         <div class="search-wrap">
-          <input type="search" id="search-input" placeholder="检索主题、大拿、关键词（如 Lean 4 / GPU / poteto）..." aria-label="检索精选内容">
+          <input type="search" id="search-input" placeholder="检索主题、人物、关键词..." aria-label="检索精选内容">
         </div>
       </div>
     </nav>
@@ -187,7 +185,7 @@
     <div id="study-dialog-body" class="study-dialog-body"></div>
   </dialog>
 
-  <script src="./data/digests.js"></script>
-  <script src="./assets/app.js"></script>
+  <script src="./data/digests.js?v=20261230m2"></script>
+  <script src="./assets/app.js?v=20261230m2"></script>
 </body>
 </html>

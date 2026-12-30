@@ -111,6 +111,11 @@
     if (digest.learning_roadmap) {
       rmBody.textContent = digest.learning_roadmap;
       rmBox.classList.remove("hidden");
+      if (window.innerWidth > 720) {
+        rmBox.setAttribute("open", "");
+      } else {
+        rmBox.removeAttribute("open");
+      }
     } else {
       rmBox.classList.add("hidden");
     }
@@ -358,7 +363,12 @@
     const tradeoffRows = (sd.tradeoff_matrix || [])
       .map(
         (c) =>
-          `<tr><td><strong>${escapeHtml(c.topic)}</strong></td><td>${escapeHtml(c.approach_a)}</td><td>${escapeHtml(c.approach_b)}</td><td>${escapeHtml(c.tradeoff_verdict)}</td></tr>`
+          `<tr>` +
+          `<td data-label="议题"><strong>${escapeHtml(c.topic)}</strong></td>` +
+          `<td data-label="方案 A">${escapeHtml(c.approach_a)}</td>` +
+          `<td data-label="方案 B">${escapeHtml(c.approach_b)}</td>` +
+          `<td data-label="工程结论">${escapeHtml(c.tradeoff_verdict)}</td>` +
+          `</tr>`
       )
       .join("");
 
