@@ -24,17 +24,17 @@ people_radar:
       boost: 1.20
       notes: "Agent Eval、Trace 分析与错误归因实战专家"
 
-    - name: "Tri Dao"
-      aliases: ["Tri Dao FlashAttention", "Tri Dao GPU"]
+    - name: "Simon Willison"
+      aliases: ["Simon Willison agent", "Simon Willison coding LLM"]
       track: agent_coding
       boost: 1.20
-      notes: "FlashAttention / Mamba / GPU 底层算子与硬件协同设计核心研究者"
+      notes: "一线独立开发者与工具作者，极接地气的 AI 编程实战、安全踩坑与工作流分享"
 
-    - name: "Horace He"
-      aliases: ["Horace He PyTorch", "Horace He GPU compiler"]
+    - name: "Michael Truell (Cursor)"
+      aliases: ["Michael Truell Cursor", "Cursor AI coding interview"]
       track: agent_coding
       boost: 1.20
-      notes: "PyTorch 编译器、Triton 与 GPU 系统性能深度剖析"
+      notes: "Cursor CEO，分享 AI 编程产品演进、工程实践与开发者工作流变化"
 
     # --- Thought Leaders, Founders & New Directions (`thought_founder`) ---
     - name: "Andrej Karpathy"
@@ -95,9 +95,9 @@ topic_radar:
     - query: "Lean 4 formal verification AI code agent"
       track: agent_coding
       notes: "形式化验证与高可靠 AI 编程前沿交叉方向"
-    - query: "vLLM SGLang FlashInfer inference compiler talk"
+    - query: "AI coding agent workflow engineering lessons production"
       track: agent_coding
-      notes: "推理引擎与底层编译器工程优化"
+      notes: "一线团队落地 AI 编程、Agent 工作流与真实踩坑复盘"
     - query: "AI founder CEO podcast startup direction 2026"
       track: thought_founder
       notes: "一线 AI 创业公司 CEO/创始人谈产品、壁垒与新方向"
@@ -129,24 +129,13 @@ community_discovery:
       - "ai"
       - "llm"
       - "agent"
-      - "gpu"
-      - "cuda"
-      - "triton"
-      - "kernel"
+      - "coding"
+      - "cursor"
+      - "claude code"
       - "inference"
-      - "vllm"
-      - "sglang"
-      - "pytorch"
-      - "transformer"
-      - "reinforcement"
-      - "rl"
       - "eval"
       - "interpretability"
       - "alignment"
-      - "lean 4"
-      - "formal verification"
-      - "compiler"
-      - "neural"
       - "anthropic"
       - "deepmind"
       - "openai"

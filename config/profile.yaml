@@ -10,10 +10,10 @@ site:
 
 podcast:
   title: "AI早高峰"
-  subtitle: "每天 15 分钟，专业接地气、硬核又有趣生动的一手 AI 播客"
+  subtitle: "每天 10 分钟，像喝早咖啡一样轻松听懂全球 AI 圈的新鲜故事"
   description: >-
-    面向一线开发者、产品人与创业者，也欢迎所有想看懂 AI 真实进展的聪明听众。每天 15–20 分钟，
-    剥掉二手通稿与营销焦虑，专业接地气、硬核又有趣生动地聊透全球最值得关注的 AI 一手访谈、实用论文与工程真相。
+    每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。
+    不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。
   author: "AI早高峰"
   owner_name: "AI早高峰"
   owner_email: "asdf17128@gmail.com"
@@ -22,9 +22,9 @@ podcast:
   explicit: false
   cover_rel_path: "assets/podcast-cover-v2.jpg"
   tts_model: "mlx-community/VoxCPM2-8bit"
-  ref_audio_path: "voice_ref/host_ref_44k.wav"
-  ref_text: "你可以顺手听听这套音效的感觉，等你那段十五秒原声放到目录报告给我，我就直接把你的克隆原声和这个转场的效果直接放在里面，合成出这个 round two 试听样板推送上线。"
-  target_minutes: 16
+  ref_audio_path: "voice_ref/host_ref_clean13s.wav"
+  ref_text: "你可以顺手听听这套音效的感觉，等你那段十五秒原声放到目录报告给我，我就直接把你的克隆原声和这个转场的效果直接放在里面。"
+  target_minutes: 11
   batch_segments_per_worker: 3
   mlx_cache_limit_mb: 256
 
@@ -42,7 +42,7 @@ quality_definition:
       name: "前沿与方向判断"
       weight: 0.22
       question: "是否触及真正改变技术边界或行业方向的新方法、硬问题或创业新机会？"
-      anchor_high: "直击形式化验证、Agent Harness、推理编译优化、机制可解释性、AGI 路线或全新商业/产品打法。"
+      anchor_high: "直击 Agent Harness、AI 编程工程流、产品壁垒演变、实用可解释性、AGI 路线或全新商业/产品打法。"
       anchor_low: "老生常谈的入门科普或重复业内早已形成共识的老调。"
     first_principles:
       name: "一手性与原创思考"
@@ -73,7 +73,7 @@ quality_definition:
       - "本周 HF Daily Papers / HN 讨论最热、附开源代码和扎实消融的硬核 AI 论文"
       - "Lauren Tan (@poteto) 或 Boris Cherny 聊 Coding Agent Harness、类型系统约束、形式化验证与真实工程流"
       - "Dario Amodei / Karpathy / Sergey Levine / Goodfire / Greptile 等一线大佬和创始人聊 AI 新方向、创业打法与判断"
-      - "GPU MODE / Hamel Husain 等一线工程师讲推理系统、编译器优化或大规模 Agent Eval 实战"
+      - "Hamel Husain / Simon Willison / Cursor 等一线工程师讲 Coding Agent 工作流、产品踩坑复盘或大规模 Agent Eval 实战"
     pass_7_5:
       - "近期有真实讨论度、有完整逐字稿的一线工程或创业访谈，细节扎实但突破性中等"
     reject_below_5:
@@ -158,24 +158,28 @@ anti_news:
   editorial_rules:
     - "音视频栏目严禁入选几年前录制的旧讲座或野生搬运重传（如 2022–2024 年谈 Llama 2/GPT-3.5 的老片），必须近期发布且有真实讨论度。"
     - "音视频栏目严禁入选二手搬运/切片/情绪解说频道，永远优先原人、原片、原访谈。"
-    - "不要纯算法理论推导、纯数学定理证明或高校理论课程（如梯度推导、表达力证明、收敛界理论等对大多数工程师门槛过高且难直接落地的纯算法内容）。"
+    - "不要纯算法理论推导、纯数学定理证明或高校理论课程（如梯度推导、表达力证明、收敛界理论等对大多数人门槛过高且难直接落地的纯算法内容）。"
+    - "不要过于底层小众的 GPU 内核/CUDA/Triton/PTX 算子微调或硬件微架构编译优化讲座（例如 Megakernel、CUDA Graph 调度、指令级流水线优化等，绝大多数听众和普通开发者用不到也听不进去）。"
     - "thought_founder 栏目优先业界大佬、一线创始人与顶级研究员谈 AI 思想、创业打法与新方向；agent_coding 栏目优先一线工程师谈 Coding Agent、Agent Harness、Eval 与工程流优化实战。"
     - "优先选择有真实社区讨论度（YouTube 播放互动、HN/X 讨论）及论文/开源仓库引证的内容。"
 
 user_feedback:
   boost_keywords:
-    - "formal verification"
-    - "Lean 4"
     - "software factory"
     - "agent harness"
     - "coding agent"
     - "claude code"
-    - "compiler"
+    - "cursor"
     - "error analysis"
     - "evals"
-    - "mechanistic interpretability"
     - "founder"
     - "startup"
   blocked_channels:
     - "Andrej Karpathy: Deep Dives Into AI"
-  blocked_keywords: []
+    - "GPU MODE"
+  blocked_keywords:
+    - "CUDA kernel"
+    - "Triton kernel"
+    - "PTX"
+    - "Megakernel"
+    - "GPU kernel"

@@ -147,6 +147,7 @@ class UnifiedLLMClient:
         payload: dict[str, Any] = {
             "model": model,
             "temperature": temperature,
+            "max_tokens": 4096,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -236,8 +237,27 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     start = text.find("{")
     end = text.rfind("}")
     if start != -1 and end > start:
-        parsed = json.loads(text[start : end + 1], strict=False)
-        if isinstance(parsed, dict):
-            return parsed
+        candidate = text[start : end + 1]
+        try:
+            parsed = json.loads(candidate, strict=False)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            # Repair common local-LLM trailing commas before ] or }
+            repaired = re.sub(r",\s*([}\]])", r"\1", candidate)
+            parsed = json.loads(repaired, strict=False)
+            if isinstance(parsed, dict):
+                return parsed
+
+    # Repair local-LLM responses that forgot closing `}` / `]}` at EOF
+    if start != -1:
+        tail_candidate = re.sub(r",\s*$", "", text[start:].strip())
+        for suffix in ("}", "]}", '"]}', '"}]}'):
+            try:
+                parsed = json.loads(tail_candidate + suffix, strict=False)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                continue
 
     raise ValueError(f"Could not extract valid JSON object from LLM output: {text[:240]}")

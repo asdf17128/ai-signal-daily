@@ -39,8 +39,8 @@ def _make_item(
     title: str,
     *,
     fmt: MediaFormat = MediaFormat.VIDEO,
-    source_id: str = "yt_gpu_mode",
-    source_name: str = "GPU MODE",
+    source_id: str = "yt_ai_engineer",
+    source_name: str = "AI Engineer",
     duration: int | None = 3200,
     matched_person: str = "",
     is_short: bool = False,
@@ -55,7 +55,7 @@ def _make_item(
         source_name=source_name,
         author=source_name,
         published_at=published_at or (datetime.now(UTC) - timedelta(hours=6)),
-        description="Deep technical walkthrough of kernels and agent harnesses.",
+        description="Deep practical walkthrough of coding agents and product workflows.",
         duration_seconds=duration,
         matched_person=matched_person,
         external_signals={"is_short": True} if is_short else {},
@@ -66,11 +66,12 @@ def test_stage0_kills_news_hype_gossip_and_shorts() -> None:
     cfg = load_config(ROOT)
     items = [
         _make_item("yt:good_poteto", "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI", duration=2700, matched_person="Lauren Tan (poteto / 土豆姐)"),
-        _make_item("yt:good_gpu", "Lecture 125: Formalizing PTX in Lean", duration=5400),
+        _make_item("yt:good_agent", "Building Production Coding Agents and Eval Loops", duration=3600),
+        _make_item("yt:bad_gpu_kernel", "Lecture 125: Formalizing PTX CUDA Kernel in Lean", source_id="yt_gpu_mode", source_name="GPU MODE", duration=5400),
         _make_item("yt:bad_news", "Daily AI News: OpenAI Just Dropped a New Model That Changed Everything!", duration=900),
         _make_item("yt:bad_gossip", "AI圈第一CP：Tibo和土豆姐真谈上了？时间线梳理", duration=1200),
         _make_item("yt:bad_secondhand", "土豆姐怎么带Grok Bot？我扒完她的帖总结了5条", duration=1000),
-        _make_item("yt:bad_short", "Quick kernel trick", duration=55, is_short=True),
+        _make_item("yt:bad_short", "Quick agent trick", duration=55, is_short=True),
         _make_item("yt:bad_teaser", "Product Launch Teaser", duration=180),
     ]
 
@@ -78,8 +79,8 @@ def test_stage0_kills_news_hype_gossip_and_shorts() -> None:
     passed_ids = {i.item_id for i in passed}
     rejected_ids = {i.item_id for i, _ in rejected}
 
-    assert passed_ids == {"yt:good_poteto", "yt:good_gpu"}
-    assert {"yt:bad_news", "yt:bad_gossip", "yt:bad_secondhand", "yt:bad_short", "yt:bad_teaser"} <= rejected_ids
+    assert passed_ids == {"yt:good_poteto", "yt:good_agent"}
+    assert {"yt:bad_gpu_kernel", "yt:bad_news", "yt:bad_gossip", "yt:bad_secondhand", "yt:bad_short", "yt:bad_teaser"} <= rejected_ids
 
 
 def test_cross_platform_dedup_merges_youtube_and_podcast() -> None:
@@ -116,8 +117,8 @@ def test_extract_json_object_handles_fences_and_prose() -> None:
 def test_stage0_skips_items_already_in_backlog() -> None:
     cfg = load_config(ROOT)
     items = [
-        _make_item("yt:already_backlog", "Lecture 125: Formalizing PTX in Lean", duration=5400),
-        _make_item("yt:fresh_talk", "Lecture 126: Triton Warp Specialization", duration=4200),
+        _make_item("yt:already_backlog", "How Teams Ship With Coding Agents", duration=5400),
+        _make_item("yt:fresh_talk", "Error Analysis for Production AI Agents", duration=4200),
     ]
     passed, rejected = stage0_filter_and_rank(
         items,
@@ -346,3 +347,49 @@ def test_stale_content_gate_and_citation_signal_extractors() -> None:
     ]
     x_search = build_x_search_url(_make_item("yt:Q5BaZu80m9g", "Lecture 126: Together Compiler | GPU MODE"))
     assert "x.com/search?" in x_search and "Q5BaZu80m9g" in x_search
+
+
+def test_podcast_script_filters_and_scrubber() -> None:
+    from ai_signal.podcast.scriptwriter import is_too_niche_for_podcast, scrub_spoken_text
+
+    cleaned = scrub_spoken_text("震惊！硬墙和原核生物太猛了，$1100搞定——https://example.com/a")
+    assert "！" not in cleaned and "!" not in cleaned
+    assert "硬墙" not in cleaned and "原核生物" not in cleaned
+    assert "1100 美元" in cleaned
+    assert "https://" not in cleaned
+
+    now = datetime.now(UTC)
+    rubric = RubricScores(
+        rd_nourishment=8.0,
+        frontier_depth=8.0,
+        first_principles=8.0,
+        longevity=8.0,
+        signal_density=8.0,
+    )
+    gpu_entry = CuratedEntry(
+        item_id="gpu:1",
+        track="agent_coding",
+        track_label="Agent & Coding 工程",
+        media_format=MediaFormat.VIDEO,
+        language="en",
+        original_title="Together Compiler CUDA Graph Megakernel",
+        zh_title="Together 编译器：GPU 内核优化",
+        one_line_thesis="CUDA kernel optimization",
+        why_not_news="Deep kernel talk",
+        rubric=rubric,
+        composite_score=8.1,
+        url="https://example.com/gpu",
+        source_name="GPU MODE",
+        published_at=now,
+    )
+    agent_entry = gpu_entry.model_copy(
+        update={
+            "item_id": "agent:1",
+            "original_title": "Greptile Founder on AI Code Review",
+            "zh_title": "Greptile 老板聊 AI 创业护城河",
+            "one_line_thesis": "AI product moats decay every 3 months",
+            "source_name": "Latent Space",
+        }
+    )
+    assert is_too_niche_for_podcast(gpu_entry) is True
+    assert is_too_niche_for_podcast(agent_entry) is False

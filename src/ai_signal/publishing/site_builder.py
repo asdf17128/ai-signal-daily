@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -65,9 +66,13 @@ def build_static_site(digests: list[DailyDigest], config: RuntimeConfig) -> Path
         if src_cover.resolve() != dst_cover.resolve():
             shutil.copy2(src_cover, dst_cover)
 
-    html_out = INDEX_HTML.replace("__SITE_TITLE__", config.profile.site.title).replace(
-        "__SITE_DESC__",
-        config.profile.site.description or config.profile.site.subtitle,
+    data_ver = hashlib.sha1(json_str.encode()).hexdigest()[:10]
+    asset_ver = hashlib.sha1((STYLES_CSS + APP_JS).encode()).hexdigest()[:10]
+    html_out = (
+        INDEX_HTML.replace("__SITE_TITLE__", config.profile.site.title)
+        .replace("__SITE_DESC__", config.profile.site.description or config.profile.site.subtitle)
+        .replace("__DATA_VER__", data_ver)
+        .replace("__ASSET_VER__", asset_ver)
     )
     index_path = site_dir / "index.html"
     index_path.write_text(html_out, encoding="utf-8")
@@ -87,7 +92,7 @@ INDEX_HTML = """<!doctype html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261230m2">
+  <link rel="stylesheet" href="./assets/styles.css?v=__ASSET_VER__">
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
@@ -261,8 +266,8 @@ INDEX_HTML = """<!doctype html>
     <div id="study-dialog-body" class="study-dialog-body"></div>
   </dialog>
 
-  <script src="./data/digests.js?v=20261230m2"></script>
-  <script src="./assets/app.js?v=20261230m2"></script>
+  <script src="./data/digests.js?v=__DATA_VER__"></script>
+  <script src="./assets/app.js?v=__ASSET_VER__"></script>
 </body>
 </html>
 """

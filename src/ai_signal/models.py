@@ -259,7 +259,8 @@ class PodcastSegment(BaseModel):
     segment_id: str
     chapter_title: str = ""
     cue_before: str = "none"  # intro | tick | bridge | outro_under | none
-    pause_after: float = 0.35
+    pause_after: float = 0.20
+    bed: bool = False  # True = light 104 BPM morning coffee pulse bed underneath (intro & news flash)
     text: str
 
 

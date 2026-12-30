@@ -32,7 +32,8 @@ youtube_channels:
     language: en
     priority: 1.15
     min_duration_seconds: 900
-    notes: "GPU 内核、推理编译器（Together Compiler / Helion）与 Agent 驱动系统优化讲座"
+    enabled: false
+    notes: "偏 GPU 底层内核与 CUDA 算子优化，门槛过深，默认关闭"
 
   - id: yt_anthropic
     name: "Anthropic"
@@ -62,7 +63,8 @@ youtube_channels:
     language: en
     priority: 1.05
     min_duration_seconds: 900
-    notes: "底层实现与推理系统手写讲解"
+    enabled: false
+    notes: "偏底层算子与推理实现手写推导，默认关闭"
 
   - id: yt_stanford_mlsys
     name: "Stanford MLSys Seminars"
@@ -71,7 +73,8 @@ youtube_channels:
     language: en
     priority: 1.05
     min_duration_seconds: 1200
-    notes: "斯坦福 ML Systems 研讨会：推理系统、硬件协同与底层优化"
+    enabled: false
+    notes: "偏底层硬件协同与推理内核优化，默认关闭"
 
   - id: yt_pytorch
     name: "PyTorch"
@@ -81,7 +84,8 @@ youtube_channels:
     priority: 0.90
     strict_filter: true
     min_duration_seconds: 900
-    notes: "仅保留编译器、分布式训练与推理优化深度演讲"
+    enabled: false
+    notes: "偏编译器与底层 GPU 内核优化，默认关闭"
 
   # --- Thought Leaders, Founders & New Directions (thought_founder) ---
   - id: yt_mlst
@@ -241,7 +245,8 @@ podcasts:
     language: en
     priority: 1.05
     min_duration_seconds: 1200
-    notes: "斯坦福 MLSys 研讨会音频 Feed"
+    enabled: false
+    notes: "偏底层系统内核与硬件优化，默认关闭"
 
   - id: pod_sv101
     name: "硅谷101"
