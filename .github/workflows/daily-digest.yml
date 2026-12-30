@@ -1,9 +1,8 @@
 name: Daily AI Signal Curation & Pages Deploy
 
 on:
-  schedule:
-    # Runs daily at 23:00 UTC (07:00 Beijing Time / 15:00 PST)
-    - cron: "0 23 * * *"
+  # Local macOS launchd (scripts/daily-publish.sh) handles daily curation + podcast + VPS deploy at 05:00 CST.
+  # Keep manual workflow_dispatch only so cloud cron doesn't conflict with local main pushes.
   workflow_dispatch:
     inputs:
       no_llm:
