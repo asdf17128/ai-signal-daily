@@ -755,5 +755,113 @@
     "published_digest_date": "2026-12-30",
     "composite_score": 7.87,
     "status": "published"
+  },
+  "yt:gNyceR67wOg": {
+    "title": "Chomsky's Mentee on Language and AI — Yosef Grodzinsky",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "神经语言学视角谈 AI 语言理解，偏学术人文，对 AI 从业者实战价值有限"
+  },
+  "pod:2b69eaea0c9b2e7e": {
+    "title": "AI:AM: Was 2026 the Last Normal Year? METR on Anthropic, an Agent Wedding, the New Math, a Token Tax",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "年末回顾+多话题拼盘，信息密度低，偏新闻聚合与闲聊性质"
+  },
+  "yt:BHknl8_Svx0": {
+    "title": "Cursor Has No OpenTelemetry: Fixing AI Agent Visibility | Justin D'Souza, Asymptote Labs",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "Agent 可观测性话题实用但播放仅 692，讨论度极低，内容深度有限"
+  },
+  "yt:RQ_WfSYJVYI": {
+    "title": "How AI got this smart",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "Noam Brown 谈 AI 为何变聪明，偏科普向，播放仅 1.9K，讨论度不足"
+  },
+  "yt:dfOrEpiDG0Q": {
+    "title": "The $2 Trillion Paradox of Anthropic",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "银行/金融视角解读 Anthropic 估值，非 AI 一线创始人/研究员本人输出，偏泛商业评论"
+  },
+  "yt:RHZ-fM3i8vA": {
+    "title": "$60B SpaceX Exit at 26 — $3B ARR | Michael Truell (Cursor) Ep. 63",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "仅 9 分钟、19 次播放，标题堆砌数字，疑似二手切片/新闻摘要，信息密度极低"
+  },
+  "pod:070c007f3192e89f": {
+    "title": "How Vibe Coding Guides Secret Management—Practical Lessons on Auth, Least Privilege, and Secure Development Workflows",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "Vibe Coding 播客谈密钥管理，话题偏窄偏浅，无社区讨论度，非头部工程实践者"
+  },
+  "yt:9oJF5LG9jxE": {
+    "title": "Now World Leaders Ask Him: WHAT’S NEXT? | Demis Hassabis",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "Biography Empire 频道人物传记式短视频，二手叙事，非一手深度访谈"
+  },
+  "yt:_qtpZ2TrdNA": {
+    "title": "【海外記事解説】「vibe coding」論争の2年｜Karpathy と Simon Willison に学ぶ、AI コーディングの限界と付き合い方",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "日语二手解说频道转述 Karpathy/Willison 观点，非原人原片，属搬运解读"
+  },
+  "yt:zifNnpefjQs": {
+    "title": "AI Coding Agents & Workflows: How Pros Build Software with AI (2026) | Garage Development",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "6 次播放、泛科普式 AI Coding 入门概览，无讨论度、无一手实践深度"
+  },
+  "pod:c96f2bf2d5b470ce": {
+    "title": "A Conversation with Jensen Huang: Rebuilding Trust Through Action",
+    "checked_date": "2026-12-31",
+    "status": "rejected",
+    "reason": "below_quality_floor:6.94"
+  },
+  "news:2026-12-31": {
+    "title": "Daily AI News Roundup (2026-12-31)",
+    "url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+    "published_digest_date": "2026-12-31",
+    "composite_score": 8.35,
+    "status": "published"
+  },
+  "pod:a5bacd678d786dc6": {
+    "title": "Do AI Models Know When They’re Cheating? — Daniel Balsam, Goodfire CTO",
+    "url": "https://latent.space/p/goodfire-2",
+    "published_digest_date": "2026-12-31",
+    "composite_score": 7.78,
+    "status": "published"
+  },
+  "yt:RW2ExRs1U3o": {
+    "title": "A Conversation with Jensen Huang: Rebuilding Trust Through Action",
+    "url": "https://www.youtube.com/watch?v=RW2ExRs1U3o",
+    "published_digest_date": "2026-12-31",
+    "composite_score": 7.39,
+    "status": "published"
+  },
+  "yt:ke0Hx4tf7xQ": {
+    "title": "How to Analyze Agent Traces at Scale For Evals",
+    "url": "https://www.youtube.com/watch?v=ke0Hx4tf7xQ",
+    "published_digest_date": "2026-12-31",
+    "composite_score": 7.94,
+    "status": "published"
+  },
+  "yt:oUxt3qG3QvE": {
+    "title": "Poteto's secret to quality AI Code",
+    "url": "https://www.youtube.com/watch?v=oUxt3qG3QvE",
+    "published_digest_date": "2026-12-31",
+    "composite_score": 7.92,
+    "status": "published"
+  },
+  "yt:5KaToWt9m4c": {
+    "title": "Fine-Tuning Without Changing the Weights (2026)",
+    "url": "https://www.youtube.com/watch?v=5KaToWt9m4c",
+    "published_digest_date": "2026-12-31",
+    "composite_score": 7.62,
+    "status": "published"
   }
 }

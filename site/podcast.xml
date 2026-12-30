@@ -9,7 +9,7 @@
     <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
     <language>zh-cn</language>
     <copyright>Copyright &#xA9; 2026 AI早高峰</copyright>
-    <lastBuildDate>Wed, 30 Dec 2026 16:47:08 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 22:04:19 +0000</lastBuildDate>
     <description>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</description>
     <itunes:subtitle>每天 10 分钟，像喝早咖啡一样轻松听懂全球 AI 圈的新鲜故事</itunes:subtitle>
     <itunes:summary>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</itunes:summary>
@@ -27,6 +27,39 @@
       <link>https://blog.vinividivici.top/</link>
     </image>
     <itunes:category text="Technology" />
+    <item>
+      <title>AI干活猛但失忆更快，你攒的护城河三个月就贬值一轮</title>
+      <link>https://blog.vinividivici.top/</link>
+      <guid isPermaLink="false">ai-signal-daily-ep-003-2026-12-31</guid>
+      <pubDate>Wed, 30 Dec 2026 22:04:19 +0000</pubDate>
+      <description><![CDATA[今天聊两个让人又笑又清醒的故事：一个AI实习生狂写三千份活却啥也不记得，一位创业老兵说攒了十年的经验三个月就贬值一轮。最后还有几条AI圈新鲜瓜，帮你通勤路上快速解个闷。]]></description>
+      <content:encoded><![CDATA[<p>今天聊两个让人又笑又清醒的故事：一个AI实习生狂写三千份活却啥也不记得，一位创业老兵说攒了十年的经验三个月就贬值一轮。最后还有几条AI圈新鲜瓜，帮你通勤路上快速解个闷。</p>
+<p><strong>本期时间轴（点击空降）</strong></p><ul>
+<li>00:00 早安开场与今日看点</li>
+<li>00:27 AI写了三千份代码却把记忆全删了</li>
+<li>02:24 油门踩进油箱，手刹留给你</li>
+<li>04:17 今日 AI 圈轻快速览</li>
+<li>05:57 尾声与延伸阅读</li>
+</ul>
+<p><strong>本期延伸阅读与一手信源</strong></p><ul>
+<li>[本日 AI 要闻] <a href="https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi">2026-12-31 AI 圈今日要闻：Gemini 代码被窃 FBI 介入，Claude 信任危机集中爆发</a>（聚合 21 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://latent.space/p/goodfire-2">Goodfire CTO 聊可解释性：模型越大内部表征越干净，对齐研究的新抓手</a>（YouTube 9.1k 播放 · 52 赞）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://www.youtube.com/watch?v=RW2ExRs1U3o">黄仁勋谈 NVIDIA 信任重建、极端协同设计与分布式管理架构</a>（YouTube 42.5万 播放 · 5.1k 赞 · HN 2 分 / 0 评）</li>
+<li>[Agent &amp; Coding 工程] <a href="https://www.youtube.com/watch?v=ke0Hx4tf7xQ">Hamel Husain 讲 Agent Trace 分析：用 SQL+AI 函数做大规模轨迹查询</a>（YouTube 2.5k 播放 · 47 赞 · 3 源共振）</li>
+<li>[Agent &amp; Coding 工程] <a href="https://www.youtube.com/watch?v=oUxt3qG3QvE">Lauren Tan 聊月产 3000 PR 的 Agent 工程实践：类型系统、Lint 与形式化验证</a>（YouTube 26.3万 播放 · 3.3k 赞）</li>
+<li>[Agent &amp; Coding 工程] <a href="https://www.youtube.com/watch?v=5KaToWt9m4c">冻结权重后还能做什么：六种微调方法的实测对比</a>（YouTube 435 播放 · 8 赞）</li>
+</ul>
+<p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
+      <enclosure url="https://blog.vinividivici.top/audio/episodes/2026-12-31-5a8cb5dc.mp3" length="6109063" type="audio/mpeg" />
+      <itunes:title>AI干活猛但失忆更快，你攒的护城河三个月就贬值一轮</itunes:title>
+      <itunes:author>AI早高峰</itunes:author>
+      <itunes:summary>今天聊两个让人又笑又清醒的故事：一个AI实习生狂写三千份活却啥也不记得，一位创业老兵说攒了十年的经验三个月就贬值一轮。最后还有几条AI圈新鲜瓜，帮你通勤路上快速解个闷。</itunes:summary>
+      <itunes:duration>06:22</itunes:duration>
+      <itunes:episode>3</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://blog.vinividivici.top/assets/podcast-cover-v2.jpg" />
+    </item>
     <item>
       <title>AI 考了满分却满屏漏洞？护城河三个月过期与大厂隐私翻车</title>
       <link>https://blog.vinividivici.top/</link>

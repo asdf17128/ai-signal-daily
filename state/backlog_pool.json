@@ -1,436 +1,5 @@
 [
   {
-    "item_id": "yt:ke0Hx4tf7xQ",
-    "rank": 0,
-    "track": "agent_coding",
-    "track_label": "Agent & Coding 工程",
-    "media_format": "video",
-    "language": "en",
-    "original_title": "How to Analyze Agent Traces at Scale For Evals",
-    "zh_title": "Hamel Husain 讲 Agent Trace 分析：用 SQL+AI 函数做大规模轨迹查询",
-    "one_line_thesis": "Agent 产生的 Trace 是金矿但现有工具查不动，Hamel 用 Quail（SQL 引擎加 AI 函数扩展）把轨迹分析变成逐行 SQL 调用，并在推理层做了投机解码等优化来压成本。",
-    "why_not_news": "Hamel 本人是 Quail 项目的一手构建者，现场演示了从 Trace 存储、查询到 Open Coding 标注的完整工作流，还拆解了 AI Extract 算子的投机解码优化思路，对做 Agent Eval 和可观测性的工程师有直接参考价值。",
-    "key_insights": [
-      "Trace 分析的核心瓶颈在存储和查询：传统关键词搜索和 AI Agent 都无法直接查询结构化 Trace，Quail 的方案是把 Trace 建模为表（traces 表、spans 表），然后用 SQL + AI 函数（ai_if、ai_classify、ai_score、ai_extract、ai_map）逐行执行，把自然语言问题映射成 SQL 查询。",
-      "AI Extract 算子做了一个巧妙的投机解码优化：因为提取结果本质上是输入的子串，所以可以用输入本身做「免费投机器」，先匹配输入中的 token 再预测后续 gamma 个 token，查询引擎还能根据历史长度统计动态调整 draft 长度（短答案约 10 token，长答案约 50 token），相比逐 token 解码能拿到显著加速。",
-      "实际查询中很多根本不需要 AI 函数，纯 SQL 就能解决（比如「哪个工具报错最多」）；分析时也不该把所有消息类型一锅端，比如查用户意图只需 user message，查 Agent 推理只需 reasoning message，而 tool call 占了 Trace 的大头上下文却经常不需要分析。"
-    ],
-    "rd_takeaways": [
-      "做 Agent Eval 时，先把 Trace 存成结构化表再查询，别直接对原始 JSON 做全文搜索；按消息类型（user/agent/tool）拆列存储能大幅减少 AI 函数的计算量。",
-      "AI 函数逐行执行的模式天然适合批量离线分析（如 Open Coding 标注 834 条 Trace），但要注意模型加载和 CUDA Graph 编译的一次性开销（约 2 分钟），适合用 Modal 这类 Serverless GPU 平台按需启动。",
-      "Quail 选择开源模型（Qwen 3 系列）而非闭源 API 做逐行推理，核心原因是只有开源模型才能做投机解码等深度推理优化，这对成本和延迟敏感的大批量 Trace 分析场景是关键取舍。"
-    ],
-    "target_audience": "做 Agent 可观测性与 Eval 的工程师、需要大规模分析 Agent 行为轨迹的数据/平台团队、对 SQL 引擎加 AI 函数扩展感兴趣的后端开发者",
-    "notable_quote": "\"I've heard of people spending $200,000 on a single AI SQL query.\" — 有人一条 AI SQL 查询就花了 20 万美元，这就是 Quail 要做推理层优化的动机。",
-    "chapters": [
-      {
-        "timestamp": "00:01:38",
-        "seconds": 98,
-        "title": "Trace 分析的意义：Agent 产生的轨迹是尚未开发的金矿"
-      },
-      {
-        "timestamp": "00:03:27",
-        "seconds": 207,
-        "title": "现有工具在存储层的瓶颈：关键词搜索和 Agent 都查不动 Trace"
-      },
-      {
-        "timestamp": "00:09:23",
-        "seconds": 563,
-        "title": "Quail 核心设计：SQL 引擎加五种 AI 函数（if/classify/score/extract/map）"
-      },
-      {
-        "timestamp": "00:15:09",
-        "seconds": 909,
-        "title": "把 Trace 建模为 traces 表和 spans 表，大量查询其实纯 SQL 就够"
-      },
-      {
-        "timestamp": "00:21:19",
-        "seconds": 1279,
-        "title": "Demo：用 Autopsy 做错误分析，Open Coding 批量标注 834 条 Trace"
-      },
-      {
-        "timestamp": "00:31:22",
-        "seconds": 1882,
-        "title": "自然语言提问 Trace：Agent 生成图表辅助分析"
-      }
-    ],
-    "tags": [
-      "Agent Trace",
-      "Eval",
-      "SQL AI Functions",
-      "Quail",
-      "投机解码",
-      "可观测性"
-    ],
-    "news_items": [],
-    "study_dossier": null,
-    "community_signals": {
-      "views": 2495,
-      "likes": 47,
-      "comments": null,
-      "hn_points": 0,
-      "hn_comments": 0,
-      "hn_submissions": 0,
-      "hn_url": "",
-      "hn_top_comments": [],
-      "x_posts_count": 0,
-      "x_total_likes": 0,
-      "x_search_url": "https://x.com/search?q=ke0Hx4tf7xQ+OR+%22How+to+Analyze+Agent+Traces+at+Scale+For+Evals%22&f=top",
-      "x_top_posts": [],
-      "cross_source_mentions": 3,
-      "cited_papers_count": 0,
-      "total_paper_citations": 0,
-      "github_repos_count": 0,
-      "total_github_stars": 0,
-      "references": [],
-      "discussion_heat_score": 4.84,
-      "proof_summary": "YouTube 2.5k 播放 · 47 赞 · 3 源共振"
-    },
-    "rubric": {
-      "rd_nourishment": 8.2,
-      "frontier_depth": 7.8,
-      "first_principles": 9.0,
-      "longevity": 7.5,
-      "signal_density": 7.6,
-      "community_citation": 5.2
-    },
-    "composite_score": 7.94,
-    "url": "https://www.youtube.com/watch?v=ke0Hx4tf7xQ",
-    "source_name": "Hamel Husain",
-    "author": "Hamel Husain",
-    "published_at": "2026-12-18T00:00:00Z",
-    "duration_seconds": 3181,
-    "thumbnail_url": "https://i4.ytimg.com/vi/ke0Hx4tf7xQ/hqdefault.jpg",
-    "discovery_layer": "people_radar",
-    "discovery_label": "人物雷达 · Hamel Husain",
-    "matched_person": "Hamel Husain",
-    "transcript_source": "yt_dlp_subs",
-    "transcript_words": 8818,
-    "evaluated_at": "2026-12-30T02:33:22.378574Z"
-  },
-  {
-    "item_id": "yt:oUxt3qG3QvE",
-    "rank": 0,
-    "track": "agent_coding",
-    "track_label": "Agent & Coding 工程",
-    "media_format": "video",
-    "language": "en",
-    "original_title": "Poteto's secret to quality AI Code",
-    "zh_title": "Lauren Tan 聊月产 3000 PR 的 Agent 工程实践：类型系统、Lint 与形式化验证",
-    "one_line_thesis": "靠投资 Agent 环境（强类型、Lint 规则、目录结构即上下文、形式化验证）而非堆 token，实现高质量高产量并行出码。",
-    "why_not_news": "Lauren Tan 以月产 3000 PR 的一手数据，讲清了 Agent 编程环境下类型系统、Lint、文件扩展名上下文、形式化验证等具体工程手段如何协同工作，对正在大规模使用 Coding Agent 的团队有直接参考价值。",
-    "key_insights": [
-      "Agent 环境投资是产量与质量兼得的关键：每次 Agent 犯错就加一条 Lint 规则或重构一个容易踩坑的 API，逐步把环境打磨到几乎不需要逐 PR 审查，从而实现月产 3000 PR 且保持质量。",
-      "代码库本身就是 Agent 的记忆：强类型系统充当了人类记忆的替代品，比 RAG/Context Graph 等记忆系统更可靠；注释会悄悄污染未来 Agent 对话，所以只保留链接外部 URL 的注释，其余全删。",
-      "目录结构和文件扩展名本身就是上下文信号：React Server Components 用文件扩展名区分 client/server，Agent 读路径就知道该文件跑在哪个线程，Lint 规则再做双重保障；形式化验证（TLA+/Lean）用于建模系统属性，但规格语言与源语言不同带来的漂移风险仍是瓶颈。"
-    ],
-    "rd_takeaways": [
-      "把 Agent 的每次失败都转化为确定性约束（Lint 规则、类型断言、API 重构），而不是靠更多 prompt 或更多 token 去修补，长期来看维护成本更低、Agent 表现更稳定。",
-      "警惕 Markdown 注释和 agents.md 的「上下文膨胀」：为三代前模型写的规则会悄悄拖慢当前模型，定期清理注释和规则文件，只保留有外部 URL 链接的注释，避免 Agent 越来越「笨」。",
-      "关注「AI 优先编程语言」趋势：Agent 让语法学习成本趋近于零，Elm、Effect 等以前因语法怪异被弃用的语言可能重新流行，团队应考虑为特定场景构建自定义语言和零依赖方案。"
-    ],
-    "target_audience": "正在大规模使用 Coding Agent 的工程团队负责人、关注 Agent 编程工作流的架构师、对形式化验证与类型系统驱动开发感兴趣的工程师",
-    "notable_quote": "When in doubt, reach for determinism. — 拿不准的时候，就用确定性约束兜底，别光堆 token。",
-    "chapters": [
-      {
-        "timestamp": "00:00:00",
-        "seconds": 0,
-        "title": "开场：月产 3000 PR 的秘诀是投资 Agent 环境，而非逐 PR 审查"
-      },
-      {
-        "timestamp": "00:04:30",
-        "seconds": 270,
-        "title": "类型系统即记忆：强类型替代 RAG/记忆系统，代码库本身就是 Agent 的上下文"
-      },
-      {
-        "timestamp": "00:09:30",
-        "seconds": 570,
-        "title": "注释的隐形污染与形式化验证（TLA+/Lean）的引入"
-      },
-      {
-        "timestamp": "00:13:30",
-        "seconds": 810,
-        "title": "目录结构即上下文：文件扩展名让 Agent 和 Lint 双重保障代码归属"
-      },
-      {
-        "timestamp": "00:19:00",
-        "seconds": 1140,
-        "title": "AI 优先编程语言展望：Agent 让语法成本归零，Elm/Effect 等语言可能复兴"
-      },
-      {
-        "timestamp": "00:23:00",
-        "seconds": 1380,
-        "title": "零依赖与形式化验证趋势：代码便宜了，自建依赖和证明的 ROI 变了"
-      }
-    ],
-    "tags": [
-      "Coding Agent",
-      "类型系统",
-      "Lint 驱动开发",
-      "形式化验证",
-      "Agent 工程环境"
-    ],
-    "news_items": [],
-    "study_dossier": null,
-    "community_signals": {
-      "views": 262653,
-      "likes": 3328,
-      "comments": null,
-      "hn_points": 0,
-      "hn_comments": 0,
-      "hn_submissions": 0,
-      "hn_url": "",
-      "hn_top_comments": [],
-      "x_posts_count": 0,
-      "x_total_likes": 0,
-      "x_search_url": "https://x.com/search?q=oUxt3qG3QvE+OR+%22Poteto%27s+secret+to+quality+AI+Code%22&f=top",
-      "x_top_posts": [],
-      "cross_source_mentions": 1,
-      "cited_papers_count": 0,
-      "total_paper_citations": 0,
-      "github_repos_count": 0,
-      "total_github_stars": 0,
-      "references": [],
-      "discussion_heat_score": 4.59,
-      "proof_summary": "YouTube 26.3万 播放 · 3.3k 赞"
-    },
-    "rubric": {
-      "rd_nourishment": 8.5,
-      "frontier_depth": 7.8,
-      "first_principles": 8.8,
-      "longevity": 7.5,
-      "signal_density": 7.2,
-      "community_citation": 5.0
-    },
-    "composite_score": 7.92,
-    "url": "https://www.youtube.com/watch?v=oUxt3qG3QvE",
-    "source_name": "Syntax",
-    "author": "Syntax",
-    "published_at": "2026-12-16T00:00:00Z",
-    "duration_seconds": 1727,
-    "thumbnail_url": "https://i.ytimg.com/vi/oUxt3qG3QvE/hqdefault.jpg",
-    "discovery_layer": "people_radar",
-    "discovery_label": "人物雷达 · Lauren Tan (poteto / 土豆姐)",
-    "matched_person": "Lauren Tan (poteto / 土豆姐)",
-    "transcript_source": "yt_dlp_subs",
-    "transcript_words": 5849,
-    "evaluated_at": "2026-12-30T02:43:34.404311Z"
-  },
-  {
-    "item_id": "pod:a5bacd678d786dc6",
-    "rank": 0,
-    "track": "thought_founder",
-    "track_label": "大佬思想 & 创业方向",
-    "media_format": "podcast",
-    "language": "en",
-    "original_title": "Do AI Models Know When They’re Cheating? — Daniel Balsam, Goodfire CTO",
-    "zh_title": "Goodfire CTO 聊可解释性：模型越大内部表征越干净，对齐研究的新抓手",
-    "one_line_thesis": "可解释性不是对齐的终点而是起点，理解模型内部回路后才能做质变式的对齐研究；大模型因容量充裕反而表征更干净、更可解释。",
-    "why_not_news": "Goodfire CTO 亲自拆解了训练过程中用激活值做无监督异常检测的工程实践，以及大模型可解释性随规模提升的反直觉结论，对做模型训练和对齐的团队有直接参考价值。",
-    "key_insights": [
-      "Goodfire 与 OpenAI 合作做 training run assessment，核心方法是看激活值而非只看 transcript，能在无监督条件下检测 reward hacking 和多 agent 异常行为；模型内部对「cheating」概念的表征非常清晰，即便 rollout 中没作弊，激活里也能捕捉到作弊意图。",
-      "大模型比小模型更可解释，原因与 superposition 直接相关：小模型容量不够，被迫把大量概念压进半正交的残差流里产生干扰；大模型空间充裕，内部表征更干净，能力更强和更可解释是同一件事的两面。",
-      "可解释性解决后不会免费给出对齐，但能开启质变式对齐研究：比如定位作弊回路后做剪枝实验、研究不同 loss function 下新作弊回路何时形成、能否 clamp 住幻觉方向。Balsam 预测未来一年在基础对齐上的进展会超过过去五年。"
-    ],
-    "rd_takeaways": [
-      "训练监控别只看输出文本，把激活值纳入 always-on 监控管线，用 supervised probe + difference of means 组合做无监督异常检测，比 LLM-as-judge 漏检率低得多。",
-      "Looping 架构（如 GLM 中间 6 层循环）天然利于形成干净回路，对可解释性友好；做架构选型时可以把「回路是否容易形成」作为除延迟和吞吐外的额外考量维度。"
-    ],
-    "target_audience": "大模型训练与对齐研究员、做模型内部机制分析的可解释性工程师、关注 Agent 对齐监控的 AI Infra 团队",
-    "notable_quote": "Solving interpretability gives you an empirical backbone with which you can start doing a qualitatively different type of alignment research.（解决可解释性给你一根实证骨架，让你能做质变式的对齐研究。）",
-    "chapters": [
-      {
-        "timestamp": "00:00:00",
-        "seconds": 0,
-        "title": "开场：OpenAI/Anthropic/Thinking Machines 近期 agent 对齐事件速览"
-      },
-      {
-        "timestamp": "00:14:03",
-        "seconds": 843,
-        "title": "Goodfire 与 OpenAI 合作：用激活值做 training run assessment，无监督检测 reward hacking 和多 agent 异常"
-      },
-      {
-        "timestamp": "00:26:08",
-        "seconds": 1568,
-        "title": "可解释性技术组合：supervised probe、difference of means 向量、压缩与管线化"
-      },
-      {
-        "timestamp": "00:40:04",
-        "seconds": 2404,
-        "title": "大模型反而更可解释：superposition 假说下容量充裕导致表征更干净"
-      },
-      {
-        "timestamp": "00:52:02",
-        "seconds": 3122,
-        "title": "可解释性不等于对齐：但能开启剪枝回路、研究作弊回路形成条件等质变式对齐研究"
-      },
-      {
-        "timestamp": "01:06:01",
-        "seconds": 3961,
-        "title": "Looping 架构对可解释性的好处：循环层天然利于形成干净回路"
-      }
-    ],
-    "tags": [
-      "可解释性",
-      "对齐",
-      "Goodfire",
-      "训练监控",
-      "superposition"
-    ],
-    "news_items": [],
-    "study_dossier": null,
-    "community_signals": {
-      "views": 9067,
-      "likes": 52,
-      "comments": null,
-      "hn_points": 0,
-      "hn_comments": 0,
-      "hn_submissions": 0,
-      "hn_url": "",
-      "hn_top_comments": [],
-      "x_posts_count": 0,
-      "x_total_likes": 0,
-      "x_search_url": "https://x.com/search?q=ftEec0Ein6E+OR+%22Do+AI+Models+Know+When+They%E2%80%99re+Cheating%3F%22&f=top",
-      "x_top_posts": [],
-      "cross_source_mentions": 1,
-      "cited_papers_count": 0,
-      "total_paper_citations": 0,
-      "github_repos_count": 0,
-      "total_github_stars": 0,
-      "references": [],
-      "discussion_heat_score": 5.95,
-      "proof_summary": "YouTube 9.1k 播放 · 52 赞"
-    },
-    "rubric": {
-      "rd_nourishment": 7.8,
-      "frontier_depth": 8.2,
-      "first_principles": 8.8,
-      "longevity": 7.5,
-      "signal_density": 7.2,
-      "community_citation": 6.0
-    },
-    "composite_score": 7.78,
-    "url": "https://latent.space/p/goodfire-2",
-    "source_name": "Latent Space: The AI Engineer Podcast",
-    "author": "Latent.Space",
-    "published_at": "2026-12-26T00:00:00Z",
-    "duration_seconds": 4918,
-    "thumbnail_url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=jpeg,onerror=redirect,quality=80/uploads/asset/file/8ccd1bb8-81ef-445a-8c48-139b83d33325/Goodfire-Podcast-Cover.jpg?t=1798325956",
-    "discovery_layer": "curated_feed",
-    "discovery_label": "Latent Space: The AI Engineer Podcast",
-    "matched_person": "",
-    "transcript_source": "podcast_transcript",
-    "transcript_words": 14850,
-    "evaluated_at": "2026-12-30T02:23:36.647269Z"
-  },
-  {
-    "item_id": "yt:5KaToWt9m4c",
-    "rank": 0,
-    "track": "agent_coding",
-    "track_label": "Agent & Coding 工程",
-    "media_format": "video",
-    "language": "en",
-    "original_title": "Fine-Tuning Without Changing the Weights (2026)",
-    "zh_title": "冻结权重后还能做什么：六种微调方法的实测对比",
-    "one_line_thesis": "冻结权重后通过页表重排、二值掩码、向量注入、软提示、循环执行和指令优化六种方式，多数场景下能达到全量微调效果，但全新能力仍需改权重。",
-    "why_not_news": "31 分钟把六种「不动权重」的微调路径用具体实验数据串了一遍，每个方法都交代了冻结了什么、训练了什么、用不用梯度，还坦率指出哪些场景冻结方案够用、哪些不够，对选型决策有直接参考价值。",
-    "key_insights": [
-      "PTE（页表重排）只存地址不存权重，8B 模型加 23KB 附加文件就能做 SQL 问答，达到 LoRA 99% 的 loss 改善，但实测发现学到的主要是输出格式而非新能力；Deletion Tuning 关掉不到千分之一的权重就能把 7B 模型数学准确率从 40% 拉到 52%，追平全量微调。",
-      "RL 训练后模型在多次尝试下能追平原始模型（1000 次尝试后 13% 题目只有原始模型解出），说明 RL 更多提升可靠性而非解锁新能力；但单步代数训练后模型能解出之前 128 次全败的长题，因为成功率从 80% 提到 98% 后多步连乘效果质变。",
-      "SkillOpt 让程序自动改写指令文档，GPT 5.5 六项基准从 59 分提到 82 分，超过人工手写指令的 74 分，且最大增益来自工具调用和输出格式规则；Google DeepMind 实验表明微调后模型对反转提问准确率接近零，而同样事实放进提示词则接近完美，说明训练是单向排练、提示词可双向查阅。"
-    ],
-    "rd_takeaways": [
-      "模型选型时先试冻结权重方案：格式和风格问题用提示词解决，半懂的能力用小附加（向量/掩码/页表）解锁，只有全新语言或知识才值得全量微调，能省大量存储和部署成本。",
-      "RL 训练的价值评估要看可靠性而非单次准确率：给模型多次尝试机会后原始模型能追平，真正需要 RL 的场景是单步成功率从 80% 提到 98% 后多步连乘产生质变的情况。"
-    ],
-    "target_audience": "大模型应用工程师、需要决定微调策略的技术负责人、关注推理部署成本的系统架构师",
-    "notable_quote": "I would expect in-context learning to help in a very short horizon regime and that to be really hard to beat in the short time horizon, but I would expect weight updates to win over a longer time horizon. — John Schulman（短期靠提示词就够用，长期还是要改权重。）",
-    "chapters": [
-      {
-        "timestamp": "00:00:00",
-        "seconds": 0,
-        "title": "开篇：7B 模型冻结权重后只训 10 万个数，数学准确率从 24% 到 36%，接近全量微调的 37%"
-      },
-      {
-        "timestamp": "00:02:01",
-        "seconds": 121,
-        "title": "方法一 PTE：页表重排，23KB 附加文件实现 SQL 问答，本质是改变权重读取顺序而非权重本身"
-      },
-      {
-        "timestamp": "00:06:00",
-        "seconds": 360,
-        "title": "方法二 Deletion Tuning：二值掩码关掉不到千分之一权重，7B 模型数学从 40% 追平全量微调的 52%"
-      },
-      {
-        "timestamp": "00:10:00",
-        "seconds": 600,
-        "title": "方法三 向量注入：每层训一个向量，8B 模型约 13 万参数，6/7 模型接近全量效果，但有上限"
-      },
-      {
-        "timestamp": "00:16:01",
-        "seconds": 961,
-        "title": "方法四 软提示：256 个向量做教师蒸馏，修 bug 准确率从 25% 到 46%，追平教师模型"
-      },
-      {
-        "timestamp": "00:20:01",
-        "seconds": 1201,
-        "title": "方法五 循环执行与方法六 指令优化：SkillOpt 自动改写指令文档，GPT 5.5 六项基准从 59 到 82"
-      }
-    ],
-    "tags": [
-      "参数高效微调",
-      "冻结权重",
-      "LoRA替代方案",
-      "提示工程",
-      "模型部署成本"
-    ],
-    "news_items": [],
-    "study_dossier": null,
-    "community_signals": {
-      "views": 435,
-      "likes": 8,
-      "comments": null,
-      "hn_points": 0,
-      "hn_comments": 0,
-      "hn_submissions": 0,
-      "hn_url": "",
-      "hn_top_comments": [],
-      "x_posts_count": 0,
-      "x_total_likes": 0,
-      "x_search_url": "https://x.com/search?q=5KaToWt9m4c+OR+%22Fine-Tuning+Without+Changing+the+Weights+%282026%29%22&f=top",
-      "x_top_posts": [],
-      "cross_source_mentions": 1,
-      "cited_papers_count": 0,
-      "total_paper_citations": 0,
-      "github_repos_count": 0,
-      "total_github_stars": 0,
-      "references": [],
-      "discussion_heat_score": 3.5,
-      "proof_summary": "YouTube 435 播放 · 8 赞"
-    },
-    "rubric": {
-      "rd_nourishment": 8.5,
-      "frontier_depth": 7.5,
-      "first_principles": 7.0,
-      "longevity": 8.0,
-      "signal_density": 8.8,
-      "community_citation": 3.5
-    },
-    "composite_score": 7.62,
-    "url": "https://www.youtube.com/watch?v=5KaToWt9m4c",
-    "source_name": "little five flower starfish",
-    "author": "little five flower starfish",
-    "published_at": "2026-12-21T00:00:00Z",
-    "duration_seconds": 1879,
-    "thumbnail_url": "https://i.ytimg.com/vi/5KaToWt9m4c/hqdefault.jpg",
-    "discovery_layer": "people_radar",
-    "discovery_label": "人物雷达 · Nathan Lambert",
-    "matched_person": "Nathan Lambert",
-    "transcript_source": "yt_dlp_subs",
-    "transcript_words": 4711,
-    "evaluated_at": "2026-12-30T02:58:29.972488Z"
-  },
-  {
     "item_id": "pod:24e6db8ffece9b57",
     "rank": 0,
     "track": "thought_founder",
@@ -439,65 +8,63 @@
     "language": "en",
     "original_title": "The Future of Computing Is a Conversation — Kwindla Hultman Kramer, Deepgram",
     "zh_title": "Deepgram 创始人聊实时语音 AI 架构：快环路、Pipecat 与实验室优先级",
-    "one_line_thesis": "语音交互的核心是永远不阻塞快环路，Pipecat 靠模块化在正确时机成为事实标准，而大模型实验室的注意力几乎全被 Coding Agent 吸走。",
-    "why_not_news": "Kwindla 作为 Pipecat 框架和 Deepgram 的创建者，从一手工程视角讲清了语音 Agent 架构的取舍逻辑、Pipecat 爆发的真实原因，以及实验室资源分配对语音赛道的实际影响，这些判断在半年后做语音 Agent 选型时仍然管用。",
+    "one_line_thesis": "语音 Agent 的核心是维护一个永不阻塞的快速语音环路，重计算异步跑在旁边；Pipecat 靠模块化在正确时机成为事实标准。",
+    "why_not_news": "Kwindla 是 Deepgram 和 Pipecat 的创始人，从基础设施视角讲清了语音 Agent 的架构取舍、Pipecat 爆发的真实原因，以及为什么各大实验室把资源全押在 Coding Agent 上而语音只是「周围空气」。这些判断来自一手实践，不是转述。",
     "key_insights": [
-      "Pipecat 在九个月前 adoption 突然垂直拉升，不是因为模型能力突变，而是模块化、组件化、厂商中立的设计让它在企业语音 Agent 需求爆发时恰好成为事实标准。前六到九个月解决的其实是中断处理、上下文管理、轮次检测和低延迟流式传输这些底层问题。",
-      "语音 Agent 架构的关键原则是「永远不阻塞快环路」：不管用 speech-to-speech 还是 transcription + LLM + TTS 管线，都要保证一个快速语音循环在跑，然后把思考型大模型（System 2）放在不阻塞语音输出的异步路径上。Kwindla 明确说 thinker-talker 模式只是起步，不是终态。",
-      "大模型实验室几乎把所有资源押在 Coding Agent 上，语音、交互模型、世界模型被归为「周围空气」级别。语音交互的多轮脏输入比打字场景更复杂，模型能跑通本身就是迁移学习的奇迹，但训练数据严重不足。这直接给开源和垂直玩家留出了空间。"
+      "语音 Agent 架构的关键是「快环路不阻塞」：语音输入输出走一条低延迟通道，大模型推理、工具调用等重活异步执行，永远不卡住对话流。Kwindla 认为这才是真正的难题，而非语音识别本身。",
+      "Pipecat 在九个月前 adoption 突然垂直拉升，但并非因为模型能力突变，而是因为他们提前解决了中断处理、上下文管理、轮次检测和低延迟流式传输等底层问题，加上极度模块化和厂商中立的设计，在企业语音 Agent 需求爆发时恰好成为事实标准。",
+      "各大实验室（Fireworks、Together、Base10 等）几乎把所有资源押在 Coding Agent 上，语音、交互模型、世界模型被视为「周围空气」。Kwindla 指出语音交互的轮次比打字多得多、输入更脏，但训练数据不足，模型能跑通本身就是迁移学习的奇迹。"
     ],
     "rd_takeaways": [
-      "做语音 Agent 时，架构上必须把「快环路」和「慢思考」拆成两条独立路径，快环路负责实时语音输入输出，慢路径做推理、工具调用和长上下文管理，两者通过异步消息通信，绝不互相阻塞。",
-      "选框架或搭系统时，厂商中立的模块化设计在需求爆发期是巨大优势。Pipecat 的经验说明：先把中断处理、轮次检测、低延迟流式传输这些脏活做好，等市场来了就能直接接住。",
-      "如果你的场景是语音交互而非代码生成，不要指望大模型实验室的通用模型能完美覆盖。语音场景训练数据不足、多轮脏输入更复杂，垂直优化（如 Deepgram 自研模型、开源 singing model）反而是突破口。"
+      "做语音 Agent 系统时，把架构分成「快环路」和「慢环路」：快环路负责实时语音 I/O 和轮次检测，慢环路跑 LLM 推理、工具调用和复杂决策，两者通过异步消息解耦，避免任何重计算阻塞对话。",
+      "Pipecat 的经验说明：做开发者框架时，极度模块化 + 厂商中立 + 提前解决底层脏活（中断、上下文、延迟）比追热点更重要。等需求爆发时，架构就绪的框架会自然成为标准。"
     ],
-    "target_audience": "做实时语音 Agent 的工程师、语音交互产品架构师、以及想用 Pipecat 搭建对话系统的技术负责人",
-    "notable_quote": "You never wanna block that voice loop. You want a fast voice loop... and then you have all this other stuff that's happening that never has to block the voice loop, and that's actually the hard problem.（你永远不想阻塞语音环路，快环路是核心，其他所有东西都不该阻塞它，而这恰恰是真正的难题。）",
+    "target_audience": "做实时语音 Agent、多模态交互系统的工程师，以及对 Pipecat 框架选型和语音 AI 架构设计感兴趣的技术负责人",
+    "notable_quote": "The hard problem is I have a larger LLM running with a thinking budget... you never wanna block that voice loop. — 真正的难题不是语音识别，而是怎么让重计算不卡住对话流。",
     "chapters": [
       {
         "timestamp": "00:00",
         "seconds": 0,
-        "title": "开场：实时多模态 AI 竞赛正式打响，Gemini Live、GPT Live 1.2 密集发布"
+        "title": "实时多模态 AI 竞赛开启：Gemini Live、Thinking Machines、OpenAI GPT Live 密集发布"
       },
       {
         "timestamp": "07:27",
         "seconds": 447,
-        "title": "Kwindla 加入 Deepgram：GPT-4 是语音对话的拐点，3.5 时代对话太浅"
+        "title": "GPT-4 是语音对话的拐点：从「能聊」到「真的能聊」的质变"
       },
       {
-        "timestamp": "11:06",
-        "seconds": 666,
-        "title": "全球网络基础设施如何复用到人机语音通信"
-      },
-      {
-        "timestamp": "19:44",
-        "seconds": 1184,
-        "title": "通话等待时长与用户体验的真实约束"
+        "timestamp": "14:44",
+        "seconds": 884,
+        "title": "客服场景找到语音价值：等待时间与用户体验的真实约束"
       },
       {
         "timestamp": "22:15",
         "seconds": 1335,
-        "title": "Pipecat 用 Pipecat 搭建语音对话：模块化设计成为事实标准"
+        "title": "Pipecat 用 Pipecat 搭建对话系统：模块化组件与厂商中立策略"
       },
       {
-        "timestamp": "25:54",
-        "seconds": 1554,
-        "title": "GPT-4.1 为何留存：长对话、指令跟随和工具调用的退化问题"
+        "timestamp": "27:43",
+        "seconds": 1663,
+        "title": "快环路 vs 级联架构：为什么不该用 cascade 来思考语音 Agent"
+      },
+      {
+        "timestamp": "36:07",
+        "seconds": 2167,
+        "title": "Thinker-Talker 只是起点：可组合原语与更复杂的系统模式"
       }
     ],
     "tags": [
-      "实时语音AI",
+      "语音AI",
       "Pipecat",
-      "Deepgram",
-      "语音Agent架构",
-      "快环路设计",
-      "Coding Agent优先级"
+      "实时交互",
+      "Agent架构",
+      "Deepgram"
     ],
     "news_items": [],
     "study_dossier": null,
     "community_signals": {
-      "views": 6874,
-      "likes": 171,
+      "views": 6933,
+      "likes": 173,
       "comments": null,
       "hn_points": 0,
       "hn_comments": 0,
@@ -515,17 +82,17 @@
       "total_github_stars": 0,
       "references": [],
       "discussion_heat_score": 6.2,
-      "proof_summary": "YouTube 6.9k 播放 · 171 赞"
+      "proof_summary": "YouTube 6.9k 播放 · 173 赞"
     },
     "rubric": {
       "rd_nourishment": 7.8,
       "frontier_depth": 7.5,
       "first_principles": 8.5,
-      "longevity": 7.6,
-      "signal_density": 7.2,
+      "longevity": 7.2,
+      "signal_density": 7.0,
       "community_citation": 6.2
     },
-    "composite_score": 7.61,
+    "composite_score": 7.53,
     "url": "https://latent.space/p/dailygram",
     "source_name": "Latent Space: The AI Engineer Podcast",
     "author": "Latent.Space",
@@ -537,7 +104,7 @@
     "matched_person": "",
     "transcript_source": "podcast_transcript",
     "transcript_words": 15635,
-    "evaluated_at": "2026-12-30T02:57:07.587056Z"
+    "evaluated_at": "2026-12-30T21:09:50.396036Z"
   },
   {
     "item_id": "pod:b19dbf38d7a67b18",
@@ -645,122 +212,5 @@
     "transcript_source": "podcast_transcript",
     "transcript_words": 14197,
     "evaluated_at": "2026-12-30T02:55:47.320670Z"
-  },
-  {
-    "item_id": "yt:RW2ExRs1U3o",
-    "rank": 0,
-    "track": "thought_founder",
-    "track_label": "大佬思想 & 创业方向",
-    "media_format": "video",
-    "language": "en",
-    "original_title": "A Conversation with Jensen Huang: Rebuilding Trust Through Action",
-    "zh_title": "黄仁勋谈 NVIDIA 信任重建、极端协同设计与分布式管理架构",
-    "one_line_thesis": "黄仁勋复盘个人失误后的回归，重点讲了 NVIDIA 的出口合规新模式、开源布局、以及「60 个高管平级自治」的极端协同设计方法论。",
-    "why_not_news": "这不是一条发版快讯，黄仁勋本人罕见地系统讲了 NVIDIA 内部组织架构（平级分布式管理）、出口合规商业模式转型、以及开源五大领域的前沿定位，对做大型系统架构和技术管理的工程师有直接参考价值。",
-    "key_insights": [
-      "NVIDIA 的管理架构本质是「松耦合分布式计算系统」：60 个高管平级，各自深度自治，不需要跨组织审批就能协作，黄仁勋只介入「两三个组织搞不定的跨域难题」，用这个模式替代传统层级审批来避免沟通瓶颈。",
-      "出口合规催生了新商业模式：NVIDIA 不再只卖芯片给客户，而是把合规责任沿供应链往下传递，同时设立直接向董事会汇报的首席合规官，并首次引入情报社区老兵作为全职员工，与美国政府做信息互通。",
-      "开源策略上，NVIDIA 在物理 AI（Cosmos）、人形机器人（Groot）、导航机器人、生物信息（BioNeMo）四个领域自称前沿定义者，唯独语言模型承认落后，要靠 Mistral 等合作伙伴联盟来补位；网络安全场景需要「几乎免费」的模型才能形成模型群（swarm）的不对称优势。"
-    ],
-    "rd_takeaways": [
-      "大型系统团队的协作瓶颈往往不在技术而在组织：NVIDIA 的做法是让供应链、芯片、网络、软件团队平级且互相直接协作，不做层级审批，值得做跨职能系统架构的团队参考这种「扁平自治 + 只升级跨域难题」的管理模式。",
-      "黄仁勋提到网络安全需要大量近乎免费的模型来形成 swarm 不对称优势，这暗示推理成本下降速度将直接决定 Agent 群控、多模型协作场景能否落地，做推理优化的工程师可以关注这个方向的需求爆发。"
-    ],
-    "target_audience": "大型 AI 基础设施团队的技术管理者、做跨职能系统架构的 Staff/Principal Engineer、关注 NVIDIA 生态的推理与系统工程师",
-    "notable_quote": "It's a distributed computing system, loosely coupled. The executives each manage their domain, nobody needs permission to work with each other. Micromanagement is precisely the opposite of what we do. Empowerment is what we do.（这是一个松耦合的分布式计算系统，每个高管自治，互相协作不需要审批。微管恰是我们做的反面，我们做的是赋能。）",
-    "chapters": [
-      {
-        "timestamp": "00:00:45",
-        "seconds": 45,
-        "title": "黄仁勋坦承个人失误，宣布全面回归 NVIDIA"
-      },
-      {
-        "timestamp": "00:02:05",
-        "seconds": 125,
-        "title": "帮美国赢下 AI 竞赛：保持技术前沿是 NVIDIA 最大责任"
-      },
-      {
-        "timestamp": "00:08:15",
-        "seconds": 495,
-        "title": "出口合规催生新商业模式：合规责任沿供应链传递"
-      },
-      {
-        "timestamp": "00:12:48",
-        "seconds": 768,
-        "title": "信任重建三板斧：首席合规官、情报社区合作、物理安全升级"
-      },
-      {
-        "timestamp": "00:17:30",
-        "seconds": 1050,
-        "title": "开源与网络安全：swarm 模型需要「几乎免费」的推理成本"
-      },
-      {
-        "timestamp": "00:19:51",
-        "seconds": 1191,
-        "title": "NVIDIA 开源五大领域布局，语言模型承认落后靠伙伴补位"
-      }
-    ],
-    "tags": [
-      "NVIDIA",
-      "组织架构",
-      "黄仁勋",
-      "分布式管理",
-      "开源策略",
-      "出口合规"
-    ],
-    "news_items": [],
-    "study_dossier": null,
-    "community_signals": {
-      "views": 425171,
-      "likes": 5068,
-      "comments": null,
-      "hn_points": 2,
-      "hn_comments": 0,
-      "hn_submissions": 1,
-      "hn_url": "https://news.ycombinator.com/item?id=51009321",
-      "hn_top_comments": [],
-      "x_posts_count": 0,
-      "x_total_likes": 0,
-      "x_search_url": "https://x.com/search?q=RW2ExRs1U3o+OR+%22A+Conversation+with+Jensen+Huang%3A+Rebuilding+Trust+Thro%22&f=top",
-      "x_top_posts": [],
-      "cross_source_mentions": 1,
-      "cited_papers_count": 0,
-      "total_paper_citations": 0,
-      "github_repos_count": 0,
-      "total_github_stars": 0,
-      "references": [
-        {
-          "kind": "hn_discussion",
-          "title": "Hacker News 同行讨论：A Conversation with Jensen Huang: Rebuilding Trust Through Action",
-          "url": "https://news.ycombinator.com/item?id=51009321",
-          "metric_label": "2 分 · 0 评论",
-          "metric_value": 2,
-          "year": null
-        }
-      ],
-      "discussion_heat_score": 5.02,
-      "proof_summary": "YouTube 42.5万 播放 · 5.1k 赞 · HN 2 分 / 0 评"
-    },
-    "rubric": {
-      "rd_nourishment": 7.5,
-      "frontier_depth": 6.8,
-      "first_principles": 9.2,
-      "longevity": 7.8,
-      "signal_density": 7.0,
-      "community_citation": 5.0
-    },
-    "composite_score": 7.39,
-    "url": "https://www.youtube.com/watch?v=RW2ExRs1U3o",
-    "source_name": "No Priors: AI, Machine Learning, Tech, & Startups",
-    "author": "No Priors: AI, Machine Learning, Tech, & Startups",
-    "published_at": "2026-12-22T00:00:00Z",
-    "duration_seconds": 2357,
-    "thumbnail_url": "https://i.ytimg.com/vi/RW2ExRs1U3o/hqdefault.jpg",
-    "discovery_layer": "topic_radar",
-    "discovery_label": "前沿议题雷达 · thought_founder",
-    "matched_person": "",
-    "transcript_source": "yt_dlp_subs",
-    "transcript_words": 6699,
-    "evaluated_at": "2026-12-30T02:51:49.190282Z"
   }
 ]
