@@ -1,133 +1,248 @@
-# AI Signal Daily · 每日 AI 研发养分精选
+# AI Signal Daily × 《AI早高峰》
 
-> **去新闻化、重底层原理与一线工程实战的每日 Top 10 AI 视频与播客策展系统**
-> 线上阅读站：[`blog.vinividivici.top`](https://blog.vinividivici.top) · Atom 订阅：`/feed.xml` · RSS 2.0：`/rss.xml`
+> **全自动开源 AI 每日精选阅读站 + 本地原声克隆晨间播客系统**  
+> 每日自动筛选全球一手 AI 要闻、热议论文与深度访谈，产出**图文精读讲义**与**《声动早咖啡》式轻律动早间播客**，全程可运行在本地 Apple Silicon Mac（零云端 TTS 费用）。
 
----
-
-## 为什么做这个项目？
-
-AI 行业每天充斥着大量噪音：「今天又发了新模型」「跑分第一」「震惊！XX 要凉了」「Top 10 AI 工具盘点」。这些信息半衰期只有 24 小时，消耗注意力却几乎不能沉淀为研发能力。
-
-**AI Signal Daily** 专门面向一线 AI 研发者（AI Infra / Agent 工程 / 前沿研究），每天自动从全球最高信噪比的视频频道、深度播客与关键人物雷达中提取**完整字幕/逐字稿**，用严格校准的五维编审标尺过滤掉短期快讯与二手解说，最终呈现 **Top 10 真正值得投入 40–120 分钟吸收的研发养分**。
+- **线上阅读与播客站**：[`https://blog.vinividivici.top`](https://blog.vinividivici.top/)
+- **小宇宙主页**：[`《AI早高峰》`](https://www.xiaoyuzhoufm.com/podcast/6b34ea5110606bdbf222df90)
+- **播客公开 RSS（小宇宙 / Apple Podcasts / 泛用型客户端）**：[`/podcast.xml`](https://blog.vinividivici.top/podcast.xml)
+- **图文订阅**：Atom [`/feed.xml`](https://blog.vinividivici.top/feed.xml) · RSS 2.0 [`/rss.xml`](https://blog.vinividivici.top/rss.xml)
 
 ---
 
-## 什么叫「高质量」？（编审宪法）
+## 核心特色：双形态内容设计
 
-我们在 [`config/profile.yaml`](config/profile.yaml) 中将「高质量」定义为可量化、可审校的公式：
+文字适合慢读深挖，播客适合通勤醒脑——项目将**网页精读版**与**音频播客版**做了彻底分流：
 
-> **高质量 = 一手亲历者视角 × 底层机制与取舍深度 × 可迁移的研发养分 × 长半衰期（半年后仍成立）**
+### 1. 网页文字版：AI Signal Daily（每日 6 篇 · 四支柱自包含精读）
+| 栏目 | 每日篇数 | 覆盖内容 |
+| --- | :---: | --- |
+| **本日 AI 要闻** (`daily_news`) | 1 篇 | 近 24–48 小时官方实验室、一线博主与 HN 高赞动态聚合，附一手原文与讨论热度 |
+| **热议论文精读** (`hot_paper`) | 1 篇 | 近 7 天 HF Daily Papers / HN arXiv 最受讨论的实用型论文，淘汰纯数学定理推导 |
+| **大佬思想 & 创业方向** (`thought_founder`) | 2 篇 | Dwarkesh、No Priors、Sequoia、Lex Fridman、硅谷101 等一手大佬与创始人长访谈 |
+| **Agent & Coding 工程** (`agent_coding`) | 2 篇 | AI Engineer、Anthropic、Hamel Husain、Latent Space 等 Coding Agent、Eval 与工作流实战 |
 
-### 五维加权打分标尺（总分 ≥ 7.2 才可入选，低于底线宁缺毋滥）
+每篇长内容均基于**完整字幕/逐字稿**生成去 AI 味的中文**深度研学讲义（Study Dossier）**——包含背景问题、核心模块、方案权衡对比表、真实踩坑复盘、自测思考题与社区引证数据，移动端与深色模式开箱即用。
 
-| 维度 | 权重 | 核心拷问 | 高分标杆 | 低分/淘汰特征 |
-| --- | :---: | --- | --- | --- |
-| **研发养分** (`rd_nourishment`) | 28% | 是否讲清具体系统瓶颈、架构取舍、失败教训或可复用工程模式？ | 给出真实生产约束与数据（如 11,000 PR/月与 0.5% 回滚率的 Harness 护栏、GPU Copy Engine 零 SM 占用） | 概念堆砌、喊愿景口号、照念 README |
-| **前沿深度** (`frontier_depth`) | 24% | 是否触及真正推进边界的研究成果、硬骨头或范式转向？ | 用 Lean 4 验证 AI 代码与 PTX 内核、Megakernel 编译器、RLVR 奖励黑客、实用可解释性 | 老生常谈的入门教程、泛泛科普 |
-| **一手性与第一性原理** (`first_principles`) | 20% | 是否来自亲历者/核心作者本人的原创心智模型？ | 一线负责人、论文一作原片与原访谈（优先源头，淘汰二创解说） | 博主翻读通稿、搬运推文总结、情绪化站队 |
-| **知识半衰期** (`longevity`) | 16% | 6 个月到 2 年后回看，核心洞察是否依然成立？ | 即使底层模型换代两轮，系统权衡与方法论依然成立 | 下周出新模型就过期的发版快讯/跑分/融资 |
-| **信噪比密度** (`signal_density`) | 12% | 剔除寒暄、广告、公关辞令后的干货占比有多高？ | 每 10 分钟都有值得记笔记的细节与反共识洞见 | 2 小时播客里 70% 是客套、吹捧与八卦 |
+### 2. 晨间播客版：《AI早高峰》（对标《声动早咖啡》5 段式结构）
+绝不把 6 篇硬核图文硬塞进耳朵。每天自动挑选最有戏剧冲突和现实共鸣的素材，编排成 **7–11 分钟**、单人原声也不犯困的晨间节目：
 
-### 一票否决红线（Hard Reject）
-- 纯发版快讯、跑分播报、融资/股价点评、AI 圈八卦 CP 瓜；
-- 二手搬运解读（如「我扒完 XX 的帖总结了 5 条」），永远优先追踪本人一手视频/播客；
-- 浅层工具清单（Top 10 AI Tools）、副业变现课、短于 8 分钟的 Shorts / 宣传片。
+1. **早安开场与悬念预告**（`104 BPM` 早咖啡轻律动铺底）：第二人称场景钩子入局，不提前剧透结局；
+2. **核心故事一**（纯净干声）：把 AI 工程/产品实战里的荒诞真事拧成有起承转合的完整故事；
+3. **核心故事二**（轻快鼓点转场换脑 → 纯净干声）：切入硅谷创始人、大佬博弈与商业反差；
+4. **今日 AI 圈轻快速览**（**`104 BPM` 轻律动重新垫底回归 + 木琴叮咚切条**）：3 条带犀利吐槽的热点短讯放在后半段反手提神；
+5. **尾声陪伴收尾**（阳光片尾曲渐起收束）：留一句带笑余味，延伸原文与讲义直达 Shownotes。
+
+> **播客内容红线**：自动跳过小众 GPU 内核 / CUDA / Triton / 底层编译器与纯算法定理推导；严禁念厂商 PR 广告战报、严禁生硬翻译腔与感叹号喊麦腔。
 
 ---
 
-## 系统架构（三层发现 × 两阶段字幕精筛）
+## 编审宪法：什么叫「高质量」？
 
+在 [`config/profile.yaml`](config/profile.yaml) 中定义了可审校的 **6 维加权评分模型**（综合分 `≥ 7.2` 才可入选，宁缺毋滥）：
+
+| 维度 | 权重 | 核心判断标准 |
+| --- | :---: | --- |
+| **研发与实战价值** (`rd_nourishment`) | 25% | 是否讲清真实生产约束、工程取舍、产品/创业判断与踩坑复盘 |
+| **前沿与方向判断** (`frontier_depth`) | 22% | 是否触及 Agent Harness、AI 编程流、产品壁垒演变或行业新范式 |
+| **一手性与原创思考** (`first_principles`) | 18% | 必须来自作者、一线工程师、创始人或负责人本人，淘汰二手搬运切片 |
+| **内容耐读度** (`longevity`) | 14% | 除本日要闻外，核心方法与判断在半年后是否仍有参考价值 |
+| **信息密度** (`signal_density`) | 11% | 剔除客套寒暄后的有效干货占比 |
+| **引证与讨论度** (`community_citation`) | 10% | 是否有真实社区检验（HF / HN / YouTube 互动 / X 讨论 / 论文与 GitHub 引证） |
+
+**硬淘汰红线**：超过 30 天或往年录制改标重传的老片、纯算法数学定理证明、过于底层小众的 GPU 内核/算子微调讲座、二手情绪搬运与短于 8 分钟的 Shorts/预告片。
+
+---
+
+## 系统架构
+
+```text
+Layer 1: 一手信息源 (config/sources.yaml)
+  ├─ YouTube Atom RSS / Data API + Podcast RSS / Apple Podcast ID
+  ├─ 官方实验室与一线实践者博客（OpenAI / Anthropic / DeepMind / HF / Simon Willison 等）
+  └─ Hugging Face Daily Papers + Hacker News Algolia
+Layer 2: 关键人物与议题动态雷达 (config/watchlist.yaml)
+  └─ 跨频道追踪一线实践者与创始人（Lauren Tan/@poteto、Boris Cherny、Hamel Husain、Simon Willison、Dario、Karpathy 等）
+          │
+          ▼
+Stage 0 启发式门禁（30天时效红线 / 跨平台去重 / 屏蔽词与 GPU 内核过滤）
+          │
+          ▼
+Stage 1 快速初筛 ─▶ 完整字幕抓取（YouTube 字幕 / Podcast 逐字稿 / 可选本地 MLX ASR 兜底）
+          │
+          ▼
+Stage 2 六维深度评测 + 社区引证打分 + 去 AI 味中文精读讲义（支持本地 llama.cpp 或云端 LLM）
+          │
+          ▼
+  ┌───────────────────────────┴───────────────────────────┐
+  ▼                                                       ▼
+静态杂志风阅读站 (site/)                          《AI早高峰》本地播客管线
+  ├─ 移动端优先响应布局 + 顶部播客播放器             ├─ 声动早咖啡 5 段式故事编剧 (scriptwriter.py)
+  ├─ 动态内容哈希防 CDN 缓存                        ├─ 低内存隔离批处理 VoxCPM2-8bit 克隆合成 (synthesizer.py)
+  ├─ Atom / RSS 2.0 + Markdown 归档 (archive/)      ├─ 104 BPM 无版权早咖啡音效套件 (sound_design.py)
+  └─ 可一键部署自有 VPS 或 GitHub Pages             └─ 抗滋啦/抗喷麦广播母带 + 小宇宙/Apple 兼容 podcast.xml
 ```
-Layer 1: 精选高信噪比频道与播客 (config/sources.yaml)
-  ├─ YouTube Atom RSS（零配额，支持 @handle 自动解析并缓存 channel_id）
-  └─ Podcast RSS（支持 Apple Podcast ID 自动解析 + Podcasting 2.0 字幕提取）
-Layer 2: 关键人物与前沿议题动态雷达 (config/watchlist.yaml)
-  ├─ 追踪大拿跨频道客座访谈（如 Lauren Tan/@poteto、Boris Cherny、Tri Dao、Neel Nanda、Hamel Husain 等）
-  └─ 零 API Key 自动检索（Apple Podcasts Search API + yt-dlp / 可选 YouTube Data API）
-Layer 3: 社区高赞音视频挖掘
-  └─ Hacker News Algolia API（捕获未知小频道爆出的硬核讲座）
-          │
-          ▼
-Stage 0: 零成本启发式门禁（跨平台去重、时长下限、反新闻正则、用户屏蔽词）
-          │
-          ▼
-Stage 1: LLM 快速初筛（剔除新闻、宣传片、非 AI 泛聊）
-          │
-          ▼
-字幕/逐字稿抓取 + 时间轴分层采样（覆盖开篇、5 段核心中段与结尾，不截断长视频后半段）
-          │
-          ▼
-Stage 2: LLM 五维深度评测 & 中文研发导读提炼
-          │
-          ▼
-滚动高分未读候选池（21 天保鲜）+ 三赛道多样性 Top 10 遴选（绝不凑数注水）
-          │
-          ▼
-静态杂志风阅读站 (site/) + Atom/RSS 订阅 (feed.xml / rss.xml) + Markdown 归档 (archive/)
-```
 
 ---
 
-## 快速上线指南（GitHub Actions + `blog.vinividivici.top`）
+## 本地播客声学与低内存防卡死设计
 
-### 第 1 步：配置 LLM API Key（任选一家，成本极低）
+专为 **Apple Silicon Mac** 长期无人值守稳定运行打磨：
 
-进入 GitHub 仓库 → **Settings → Secrets and variables → Actions**：
-
-- 在 **Secrets** 中新增：
-  - `LLM_API_KEY`：你的模型 API Key（推荐 **Gemini 2.5 Flash**、**DeepSeek**、**OpenAI**、**OpenRouter** 或 **Claude**）
-  - （可选）`YOUTUBE_API_KEY`：如希望人物雷达使用官方 YouTube Data API v3，可填；不填也会自动回退到 `yt-dlp` + Apple Podcasts + HN 零 Key 发现。
-- 在 **Variables** 中按需配置（不配则默认 Gemini 2.5 Flash）：
-  - `LLM_PROVIDER`：`gemini`（默认） / `openai_compatible` / `anthropic`
-  - `LLM_MODEL`：例如 `gemini-2.5-flash`、`gpt-4.1-mini`、`deepseek-chat`、`claude-sonnet-4-20250514`
-  - `LLM_BASE_URL`：使用 `openai_compatible` 时填写（如 DeepSeek `https://api.deepseek.com/v1`、OpenRouter `https://openrouter.ai/api/v1`）
-  - `SITE_BASE_URL`：默认已是 `https://blog.vinividivici.top`
-
-### 第 2 步：开启 GitHub Pages 并绑定 `blog.vinividivici.top`
-
-1. 在你的域名 DNS 服务商（如 Cloudflare / 阿里云 / Namecheap）为 `vinividivici.top` 添加一条 **CNAME** 记录：
-   - **Host / 名称**：`blog`
-   - **Target / 目标**：`asdf17128.github.io`
-2. 进入 GitHub 仓库 → **Settings → Pages**：
-   - **Source** 选择 **GitHub Actions**
-   - **Custom domain** 填写 `blog.vinividivici.top` 并保存，等待 DNS 校验通过后勾选 **Enforce HTTPS**。
-   - 每次构建会自动生成 `site/CNAME`，不会在后续部署中被覆盖。
-
-> **提示**：如果 `blog.vinividivici.top` 目前已指向你的另一个博客仓库，只需要将 `config/profile.yaml` 中的 `custom_domain` 和 `base_url` 改为子域名（如 `signal.vinividivici.top`），即可独立并行部署。
-
-### 第 3 步：触发首次运行
-
-- 进入仓库 **Actions → Daily AI Signal Curation & Pages Deploy → Run workflow** 即可手动跑一次；
-- 之后每天北京时间早 **07:00**（`23:00 UTC`）自动抓取、精筛、提交归档并部署最新页面与 RSS。
+- **本地零样本原声克隆**：采用 `mlx-community/VoxCPM2-8bit`（约 3.0 GB，20 步扩散，`cfg_value=2.05`）配合 13–15 秒清洗后的个人原声参考音频，版权 100% 归属自己。
+- **防爆内存隔离机制**：
+  - 严格串行，文字阶段与 TTS 阶段之间强制冷却 10 秒，绝不与本地 LLM 抢占统一显存；
+  - 每次启动独立短命子进程（`nice -n 15`，`mx.set_cache_limit(256MB)`），每批仅合成 **≤ 3 段**后直接退出进程，确保 macOS Metal 显存 100% 回收；
+  - 每段按文本+模型+参考音做 SHA-1 指纹缓存，意外中断可秒级断点续传，同时绝不误用旧稿缓存。
+- **对标《声动早咖啡》的广播母带链**（FFmpeg）：
+  - 双级 `105Hz` 陡切高通（消除唇齿「噗噗」喷麦与沉闷低频）→ `afftdn` 频谱降噪 → `atempo=1.12` 轻快早报语速（置于去齿音前杜绝重采样高频毛刺）→ 精准 EQ（清晰度 `~ -12.6 dB`、齿音压制 `~ -23.1 dB`，彻底告别「滋啦」杂音）→ 轻呼吸向下扩展器 → `-16 LUFS` 播客响度。
+- **100% 纯代码合成无版权音效**（[`src/ai_signal/podcast/sound_design.py`](src/ai_signal/podcast/sound_design.py)）：
+  - 内置 `104 BPM` Gmaj9 晨间律动套件（片头、人声频段挖坑铺底、木琴快讯切条、章节转场、阳光片尾），铺底音乐自动对 `135Hz` 高通与 `380–2800Hz` 中频挖坑，为人声留出清晰声场。
+- **防 CDN 缓存音频名**：每次合成自动输出 `site/audio/episodes/YYYY-MM-DD-<hash8>.mp3`，确保 Cloudflare CDN、浏览器与播客客户端第一时间拉到新版音频。
 
 ---
 
-## 本地运行与定制
+## 快速开始
+
+### 1. 安装依赖
+
+需要 **Python 3.11+** 与 **`ffmpeg`**（macOS 可通过 `brew install ffmpeg` 安装）：
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
+
+# 基础运行 + 开发测试
 pip install -e ".[dev]"
 
-# 1. 校验配置
-ai-signal validate-config
-
-# 2. 用内置样例生成首期页面（无需 API Key）
-ai-signal seed-demo
-
-# 3. 本地预览网站
-python3 -m http.server -d site 8080
-
-# 4. 配置 .env 后执行完整每日流水线
-cp .env.example .env
-ai-signal run
-
-# 5. 运行测试
-pytest -q
+# 如需本地 Apple Silicon MLX 播客合成（VoxCPM2）与本地音频转写（ASR）
+pip install -e ".[dev,asr]"
 ```
 
-### 持续进化你的品味
-- **调整关注领域、评分权重与高质量锚点**：编辑 [`config/profile.yaml`](config/profile.yaml)
-- **增删 YouTube 频道或播客 RSS**：编辑 [`config/sources.yaml`](config/sources.yaml)（YouTube 直接填 `@handle` 即可，播客支持直填 RSS 或 Apple Podcast ID）
-- **追踪更多像土豆姐 `@poteto` 这样的跨频道大拿**：编辑 [`config/watchlist.yaml`](config/watchlist.yaml)
-- **网页端闭环反馈**：在阅读站给条目点「收藏」或「太水」后，点击右上角 **「导出品味反馈」** 生成 YAML 片段，贴回 `config/profile.yaml` 的 `user_feedback` 即可。
+### 2. 配置环境变量
+
+```bash
+cp .env.example .env
+```
+
+支持 **本地 LLM（推荐，零费用）**、**Gemini**、**OpenAI / DeepSeek / OpenRouter** 或 **Anthropic**。本地 `llama-server` 示例：
+
+```ini
+LLM_PROVIDER=openai_compatible
+LLM_BASE_URL=http://127.0.0.1:18089/v1
+LLM_MODEL=qwen4-35b-uncensored
+LLM_USE_JSON_MODE=false
+LLM_ENABLE_THINKING=false
+SITE_BASE_URL=https://blog.vinividivici.top
+```
+
+### 3. 准备你的 13–15 秒播客原声（仅本地播客需要）
+
+在安静房间用自然聊天语气录制一段 13–15 秒中文语音（如 `voice_ref/host_raw.m4a`，`voice_ref/` 已在 `.gitignore` 中忽略，不会被提交到仓库），用一行 `ffmpeg` 清洗底噪与喷麦：
+
+```bash
+mkdir -p voice_ref
+ffmpeg -y -i voice_ref/host_raw.m4a \
+  -af "highpass=f=95,highpass=f=95,afftdn=nr=11:nf=-38,lowpass=f=7500,equalizer=f=6400:t=q:w=1.2:g=-4.0,loudnorm=I=-19:TP=-2.5:LRA=10" \
+  -ar 44100 -ac 1 voice_ref/host_ref_clean13s.wav
+```
+
+随后在 [`config/profile.yaml`](config/profile.yaml) 的 `podcast.ref_audio_path` 与 `podcast.ref_text` 填入对应音频路径和逐字参考文本，以及你自己的邮箱（`owner_email`，小宇宙 / Apple Podcasts 认领 RSS 验权用）。
+
+### 4. 常用 CLI 命令
+
+```bash
+# 校验配置、信源与 LLM 连接
+ai-signal validate-config
+
+# 用内置样例快速生成演示站（无需 LLM）
+ai-signal seed-demo
+
+# 执行完整每日 6 篇抓取、字幕精读与建站（加 --deploy 可直推线上站点）
+ai-signal run --date 2026-12-31 --deploy
+
+# 仅生成播客剧本到缓存（先审稿再合成，省时省算力）
+ai-signal podcast --date 2026-12-31 --script-only
+
+# 复用已审核的剧本，本地分批合成 MP3、更新 podcast.xml 并部署
+ai-signal podcast --date 2026-12-31 --reuse-script --deploy
+
+# 对已有期刊做二次去 AI 味润色并重建网站
+ai-signal polish --date 2026-12-31 --deploy
+
+# 从 state/ 重新生成静态站、RSS/Atom、podcast.xml 与 Markdown 归档
+ai-signal build-site --deploy
+
+# 本地预览网站
+python3 -m http.server --bind 127.0.0.1 -d site 8765
+
+# 代码检查与单元测试
+ruff check src tests && pytest -q
+```
+
+---
+
+## 全自动每日发布（macOS `launchd`）与分发
+
+### 本地定时自动化（默认每天 05:00）
+
+[`scripts/daily-publish.sh`](scripts/daily-publish.sh) 内置了单链串行编排、POSIX 原子互斥锁（防止重复跑爆显存）、`caffeinate` 防休眠、LLM 探活、阶段幂等断点续跑与 30 天日志轮转：
+
+```bash
+# 1. 先做干跑自检（验证配置、本地 LLM、ffmpeg 与互斥锁）
+bash scripts/daily-publish.sh --dry-run
+
+# 2. 安装并加载每日 05:00 macOS launchd 任务（可传自定义时分，如 06 30）
+bash scripts/install-launchd.sh 5 0
+
+# 查看最新运行日志
+tail -f state/cache_tmp/logs/latest.log
+
+# 卸载定时任务
+bash scripts/install-launchd.sh --uninstall
+```
+
+### 静态站点与播客音频托管
+
+- **自有 VPS（推荐，支持大体积 MP3 与 HTTP 206 断点播放）**：通过 [`scripts/deploy-blog.sh`](scripts/deploy-blog.sh) 使用 `rsync` 推送 `site/`，可通过环境变量 `BLOG_REMOTE`、`BLOG_REMOTE_DIR`、`BLOG_SSH_PORT` 自定义目标服务器。
+- **小宇宙 / Apple Podcasts 托管**：
+  1. 确保公开可访问 `https://<你的域名>/podcast.xml`、3000×3000 RGB JPG 封面图以及支持 `HTTP 206 Byte-Range` 的 MP3 文件；
+  2. 在小宇宙播客管理后台或 Apple Podcasts Connect 提交你的 `podcast.xml`，按 `profile.yaml` 中配置的 `owner_email` 收取验证码完成认领即可自动同步日更。
+
+---
+
+## 目录结构
+
+```text
+ai-signal-daily/
+├── config/
+│   ├── profile.yaml           # 编审宪法、6维打分权重、播客元数据与用户偏好屏蔽词
+│   ├── sources.yaml           # Layer 1 一手 YouTube / Podcast / 官方博客信源
+│   └── watchlist.yaml         # Layer 2/3 人物雷达、议题雷达与 HN 社区发现配置
+├── src/ai_signal/
+│   ├── cli.py                 # ai-signal 命令行入口
+│   ├── config.py / models.py  # Pydantic 配置与数据结构定义
+│   ├── ingestion/             # YouTube / Podcast / 论文 / 新闻 / 字幕 / MLX ASR / 社区热度抓取
+│   ├── curation/              # 启发式过滤、去重、本地/云端 LLM 客户端、精读讲义流水线
+│   ├── podcast/
+│   │   ├── scriptwriter.py    # 声动早咖啡 5 段式故事叙事编剧 + 去广告/去黑话清洗
+│   │   ├── sound_design.py    # 104 BPM 无版权早咖啡律动音效合成器
+│   │   └── synthesizer.py     # 低内存隔离子进程 VoxCPM2 合成、抗滋啦母带与混音
+│   └── publishing/            # 静态阅读站、Atom/RSS、podcast.xml、Markdown 归档生成
+├── scripts/
+│   ├── daily-publish.sh       # 每日自动发布主脚本（图文 -> 冷却 -> 播客 -> Git 同步）
+│   ├── install-launchd.sh     # macOS 05:00 定时任务安装/卸载脚本
+│   └── deploy-blog.sh         # rsync 静态站与音频发布脚本
+├── assets/                    # 3000×3000 播客封面与 104 BPM 晨间无版权音效
+├── state/                     # 每日 JSON 期刊、已读去重账本与候选池（cache_tmp 不入库）
+├── archive/                   # 每日 Markdown 归档
+├── site/                      # 构建输出的静态阅读站与 RSS（site/audio/ 不入库）
+└── tests/                     # 过滤、去重、讲义解析与播客清洗单元测试
+```
+
+---
+
+## 持续定制你的品味
+
+- **调整关注方向与屏蔽词**：编辑 [`config/profile.yaml`](config/profile.yaml)（或在网页端点击条目「收藏 / 太水」后，点右上角「导出品味反馈」一键生成 YAML 贴回 `user_feedback`）。
+- **增删频道与播客**：编辑 [`config/sources.yaml`](config/sources.yaml)（YouTube 支持直填 `@handle`，播客支持直填 RSS 或 Apple Podcast ID）。
+- **追踪更多一线实践者**：编辑 [`config/watchlist.yaml`](config/watchlist.yaml) 的 `people_radar`。

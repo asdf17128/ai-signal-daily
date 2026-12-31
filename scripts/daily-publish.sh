@@ -147,14 +147,13 @@ fi
 log "Cooling down 10s before Phase 2..."
 sleep 10
 
-# 4. Phase 2 — Zero-fluff 15-min podcast generation (low-RAM 3-seg isolated VoxCPM2 batches) + blog publish
+# 4. Phase 2 — Storytelling podcast generation (low-RAM 3-seg isolated VoxCPM2 batches) + blog publish
 if [[ "${SKIP_PODCAST}" -eq 0 ]]; then
-  EP_MP3="${REPO_ROOT}/site/audio/episodes/${TARGET_DATE}.mp3"
-  HAS_PODCAST="$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('1' if d.get('podcast') else '0')" "${DIGEST_JSON}" 2>/dev/null || echo '0')"
-  if [[ -f "${EP_MP3}" && "${HAS_PODCAST}" == "1" ]]; then
-    log "Phase 2 skipped: ${EP_MP3} already produced and linked in digest."
+  AUDIO_REL="$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print((d.get('podcast') or {}).get('audio_rel_path',''))" "${DIGEST_JSON}" 2>/dev/null || echo '')"
+  if [[ -n "${AUDIO_REL}" && -f "${REPO_ROOT}/site/${AUDIO_REL}" ]]; then
+    log "Phase 2 skipped: site/${AUDIO_REL} already produced and linked in digest."
   else
-    log "Phase 2: Producing zero-fluff podcast (ai-signal podcast --date ${TARGET_DATE} ${DEPLOY_FLAG})..."
+    log "Phase 2: Producing podcast (ai-signal podcast --date ${TARGET_DATE} ${DEPLOY_FLAG})..."
     ai-signal podcast --date "${TARGET_DATE}" ${DEPLOY_FLAG} >> "${LOG_FILE}" 2>&1
     log "✓ Phase 2 complete: podcast mastered, podcast.xml updated, and deployed."
   fi
