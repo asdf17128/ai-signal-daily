@@ -9,7 +9,7 @@
     <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
     <language>zh-cn</language>
     <copyright>Copyright &#xA9; 2026 AI早高峰</copyright>
-    <lastBuildDate>Thu, 31 Dec 2026 04:49:29 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 21:40:18 +0000</lastBuildDate>
     <description>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</description>
     <itunes:subtitle>每天 10 分钟，像喝早咖啡一样轻松听懂全球 AI 圈的新鲜故事</itunes:subtitle>
     <itunes:summary>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</itunes:summary>
@@ -27,6 +27,37 @@
       <link>https://blog.vinividivici.top/</link>
     </image>
     <itunes:category text="Technology" />
+    <item>
+      <title>OpenAI三个月烧掉对手全部亏损，医疗AI为什么反而在账单上找到了战场？</title>
+      <link>https://blog.vinividivici.top/</link>
+      <guid isPermaLink="false">ai-signal-daily-ep-004-2027-01-01</guid>
+      <pubDate>Thu, 31 Dec 2026 21:40:18 +0000</pubDate>
+      <description><![CDATA[美国医疗体系里，保险公司故意少付几块钱等诊所自己追讨，一家叫Commure的公司正用AI打赢这场仗。上半场我们聊OpenAI烧钱换上市的争议、ChatGPT隐私开关的形同虚设、Neocloud的资金困境，以及AI数据中心的电力需求如何逼电网重新规划。]]></description>
+      <content:encoded><![CDATA[<p>美国医疗体系里，保险公司故意少付几块钱等诊所自己追讨，一家叫Commure的公司正用AI打赢这场仗。上半场我们聊OpenAI烧钱换上市的争议、ChatGPT隐私开关的形同虚设、Neocloud的资金困境，以及AI数据中心的电力需求如何逼电网重新规划。</p>
+<p><strong>本期时间轴（点击空降）</strong></p><ul>
+<li>00:00 早安开场与本期看点</li>
+<li>00:59 上半场速览 · OpenAI烧钱换上市引热议</li>
+<li>01:44 快讯 · ChatGPT隐私开关形同虚设</li>
+<li>02:31 快讯 · Neocloud模式面临资金断档</li>
+<li>03:14 快讯 · AI数据中心电力需求逼电网重规划</li>
+<li>04:01 深度轻解读 · 医疗AI的真正战场，不在诊断在账单</li>
+<li>09:09 尾声互动与延伸阅读</li>
+</ul>
+<p><strong>本期延伸阅读与一手信源</strong></p><ul>
+<li>[本日 AI 要闻] <a href="https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi">Google 代码泄露引 FBI 调查，OpenAI 巨亏仍冲 IPO，AI 数据中心电力博弈成焦点</a>（聚合 21 条一手源动态 · 精选 10 条 · 覆盖 7 个全球一手源）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://lspace.beehiiv.com/podcast/s/latent_space_the_ai_engineer_podcast/how_ai_agents_are_transforming_healthcare_dhruv_parthasarathy_commure">Commure CTO 聊医疗 AI 落地：账单自动化、Agent 实战与 EHR 平台争夺</a>（YouTube 4.2k 播放 · 37 赞）</li>
+</ul>
+<p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
+      <enclosure url="https://blog.vinividivici.top/audio/episodes/2027-01-01-fe1229ce.mp3" length="9251722" type="audio/mpeg" />
+      <itunes:title>OpenAI三个月烧掉对手全部亏损，医疗AI为什么反而在账单上找到了战场？</itunes:title>
+      <itunes:author>AI早高峰</itunes:author>
+      <itunes:summary>美国医疗体系里，保险公司故意少付几块钱等诊所自己追讨，一家叫Commure的公司正用AI打赢这场仗。上半场我们聊OpenAI烧钱换上市的争议、ChatGPT隐私开关的形同虚设、Neocloud的资金困境，以及AI数据中心的电力需求如何逼电网重新规划。</itunes:summary>
+      <itunes:duration>09:38</itunes:duration>
+      <itunes:episode>4</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://blog.vinividivici.top/assets/podcast-cover-v2.jpg" />
+    </item>
     <item>
       <title>六十个高管平级自治，黄仁勋怎么让英伟达决策反而更快？</title>
       <link>https://blog.vinividivici.top/</link>

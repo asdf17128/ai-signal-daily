@@ -863,5 +863,97 @@
     "published_digest_date": "2026-12-31",
     "composite_score": 7.62,
     "status": "published"
+  },
+  "yt:86bbfbOkC_Y": {
+    "title": "AI Engineer Rewind 2026 — 24 Hours of the Best AI Engineering Talks of the Year",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "24小时直播回顾活动，非独立深度内容，适合做导航索引而非精读"
+  },
+  "yt:t6yM8oGPfMU": {
+    "title": "the $32 billion startup that makes nothing",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "agi chud 频道 12 分钟短视频，二手转述 Ilya/SSI 信息，非一手访谈，信息密度不足"
+  },
+  "yt:D9BqNbsTTcs": {
+    "title": "He Sold Cursor for $60 Billion, Then ERASED FOREVER — Michael Truell",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "The Fallen Billion 频道 9 分钟短视频，偏叙事/八卦风格，非深度工程或创业复盘"
+  },
+  "yt:KwzgwJCZP9Q": {
+    "title": "Fusion, Founders and the Art of Not Overpromising with Greg Twinney",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "聚变能源创始人访谈，非AI核心方向，讨论度低"
+  },
+  "yt:lCsjfs0UQdU": {
+    "title": "What Noam Chomsky Took From Wittgenstein",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "切片频道+哲学/语言学话题，非AI核心，二手搬运"
+  },
+  "yt:WRiXhwLdtn0": {
+    "title": "【完全解説】2027年は自分専用のAIエージェントOSを作る時代｜poteto・Orca・T3 Codeの設計を1枚の図に",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "日语二手解读poteto设计，仅16播放，非原人原片"
+  },
+  "yt:i69vOaulJDc": {
+    "title": "Claude Opus vs Astra vs Neon - Anthropic team on competitors | Lex Fridman",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "Lex Clips切片频道，二手搬运，非原访谈完整内容"
+  },
+  "yt:Dgqp5klr774": {
+    "title": ".NET Developer to Forward Deployed Engineer (FDE) | 2027 AI Career Roadmap",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": ".NET转AI职业路线图，偏入门科普，缺乏深度工程实战"
+  },
+  "yt:o6iVwdXj_oU": {
+    "title": "Canada's AI Godfathers The Toronto Lab That Changed the World",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "深度学习历史回顾纪录片，仅40播放，非一手实践者新观点"
+  },
+  "yt:Zom11MqF1vk": {
+    "title": "The 2027 AI Incentive Gap. Why Verifiable AI Needs Grants",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "仅2播放1赞，几乎零讨论度，孤立内容无社区验证"
+  },
+  "yt:Sc1tCzPwf1k": {
+    "title": "Production AI Agents Explained – Full Course",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "Production Agent课程覆盖harness/workflow，但156播放讨论度极低"
+  },
+  "yt:wFr-mWBHbP8": {
+    "title": "Why Elon Musk Is Losing the AI Race",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "新闻评论式标题党，分析Musk为何落后，非一手工程实践"
+  },
+  "yt:PlKMlcMGSNE": {
+    "title": "2026 AI Research Data: 3,663 GRPO Papers, Qwen 23% & GSM8K #1",
+    "checked_date": "2027-01-01",
+    "status": "rejected",
+    "reason": "年度论文数据速览，仅3播放，纯新闻聚合型内容"
+  },
+  "news:2027-01-01": {
+    "title": "Daily AI News Roundup (2027-01-01)",
+    "url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+    "published_digest_date": "2027-01-01",
+    "composite_score": 8.35,
+    "status": "published"
+  },
+  "pod:0e451e609a37674b": {
+    "title": "How AI Agents are Transforming Healthcare | Dhruv Parthasarathy, Commure",
+    "url": "https://lspace.beehiiv.com/podcast/s/latent_space_the_ai_engineer_podcast/how_ai_agents_are_transforming_healthcare_dhruv_parthasarathy_commure",
+    "published_digest_date": "2027-01-01",
+    "composite_score": 7.43,
+    "status": "published"
   }
 }
