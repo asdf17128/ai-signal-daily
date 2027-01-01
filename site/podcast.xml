@@ -8,8 +8,8 @@
     <link>https://blog.vinividivici.top/</link>
     <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
     <language>zh-cn</language>
-    <copyright>Copyright &#xA9; 2026 AI早高峰</copyright>
-    <lastBuildDate>Thu, 31 Dec 2026 21:40:18 +0000</lastBuildDate>
+    <copyright>Copyright &#xA9; 2027 AI早高峰</copyright>
+    <lastBuildDate>Fri, 01 Jan 2027 21:53:34 +0000</lastBuildDate>
     <description>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</description>
     <itunes:subtitle>每天 10 分钟，像喝早咖啡一样轻松听懂全球 AI 圈的新鲜故事</itunes:subtitle>
     <itunes:summary>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</itunes:summary>
@@ -27,6 +27,38 @@
       <link>https://blog.vinividivici.top/</link>
     </image>
     <itunes:category text="Technology" />
+    <item>
+      <title>Grok 5引爆社区讨论、Anthropic承认数据外泄，视觉与语言模型为何在底层指向同一结构？</title>
+      <link>https://blog.vinividivici.top/</link>
+      <guid isPermaLink="false">ai-signal-daily-ep-005-2027-01-02</guid>
+      <pubDate>Fri, 01 Jan 2027 21:53:34 +0000</pubDate>
+      <description><![CDATA[视觉模型和语言模型训练数据完全不同，为什么在表征空间里却存在唯一的刚性变换把它们对齐？今天轻解读围绕MIT Phillip Isola的这个反直觉发现展开。上半场还会聊到xAI发布Grok 5、Anthropic数据治理疏漏、Deepgram的语音Agent架构，以及美国多州AI新规。]]></description>
+      <content:encoded><![CDATA[<p>视觉模型和语言模型训练数据完全不同，为什么在表征空间里却存在唯一的刚性变换把它们对齐？今天轻解读围绕MIT Phillip Isola的这个反直觉发现展开。上半场还会聊到xAI发布Grok 5、Anthropic数据治理疏漏、Deepgram的语音Agent架构，以及美国多州AI新规。</p>
+<p><strong>本期时间轴（点击空降）</strong></p><ul>
+<li>00:00 早安开场与本期看点</li>
+<li>01:06 上半场速览 · xAI发布Grok 5引爆社区</li>
+<li>02:02 快讯 · Anthropic数据外泄引不满</li>
+<li>03:08 快讯 · Deepgram聊语音Agent架构</li>
+<li>04:10 快讯 · 美国多州AI新规明年生效</li>
+<li>05:16 深度轻解读 · 模型收敛之后，创造力从哪来</li>
+<li>09:53 尾声互动与延伸阅读</li>
+</ul>
+<p><strong>本期延伸阅读与一手信源</strong></p><ul>
+<li>[本日 AI 要闻] <a href="https://spacexsi.com/news/grok-5">Grok 5 与 2.66T 开源模型发布，Anthropic 数据外泄引隐私争议</a>（聚合 19 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://www.youtube.com/watch?v=4WIcjTNSbVw">MIT Phillip Isola 聊视觉与语言模型的收敛、柏拉图表征假说与开放性</a>（YouTube 1.4万 播放 · 375 赞 · 关联 4 篇论文 (899 引用) · 2 源共振）</li>
+<li>[大佬思想 &amp; 创业方向] <a href="https://latent.space/p/dailygram">Deepgram 创始人聊实时语音 AI 架构：快循环、Pipecat 与实验室优先级</a>（YouTube 7.0k 播放 · 183 赞）</li>
+</ul>
+<p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
+      <enclosure url="https://blog.vinividivici.top/audio/episodes/2027-01-02-484864d0.mp3" length="9989857" type="audio/mpeg" />
+      <itunes:title>Grok 5引爆社区讨论、Anthropic承认数据外泄，视觉与语言模型为何在底层指向同一结构？</itunes:title>
+      <itunes:author>AI早高峰</itunes:author>
+      <itunes:summary>视觉模型和语言模型训练数据完全不同，为什么在表征空间里却存在唯一的刚性变换把它们对齐？今天轻解读围绕MIT Phillip Isola的这个反直觉发现展开。上半场还会聊到xAI发布Grok 5、Anthropic数据治理疏漏、Deepgram的语音Agent架构，以及美国多州AI新规。</itunes:summary>
+      <itunes:duration>10:24</itunes:duration>
+      <itunes:episode>5</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://blog.vinividivici.top/assets/podcast-cover-v2.jpg" />
+    </item>
     <item>
       <title>OpenAI三个月烧掉对手全部亏损，医疗AI为什么反而在账单上找到了战场？</title>
       <link>https://blog.vinividivici.top/</link>

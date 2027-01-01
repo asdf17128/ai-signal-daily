@@ -955,5 +955,92 @@
     "published_digest_date": "2027-01-01",
     "composite_score": 7.43,
     "status": "published"
+  },
+  "pod:8ea9d74ca9bb128d": {
+    "title": "Creating Luck and Latent Space ft Gergely Orosz and 2026 Greatest Hits (Year in Review)",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "年末回顾特辑，以个人感悟与行业回顾为主，AI 工程干货密度偏低"
+  },
+  "pod:e59c91de9ab89137": {
+    "title": "#508 – AI Breaking Cryptography, Encryption, Security, Hacking, Spying & Privacy",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "Bruce Schneier 谈加密/安全/隐私，偏传统安全领域，AI 前沿与创业方向关联弱"
+  },
+  "yt:gT-8Pbhpj9s": {
+    "title": "xQc Tests Out the Grok 5 Model (CLOSED BETA) ft. Lauren Tan & Summit",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "xQc 游戏主播试 Grok 5，近 7 小时直播切片，信息密度极低，非工程深度内容"
+  },
+  "yt:nT8-eHxO_JM": {
+    "title": "Google DeepMind Chief WARNS: We're NOT Ready For The Next Phase of AI",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "二手转述 Demis Hassabis 警告，标题党风格，非一手访谈或原创深度分析"
+  },
+  "yt:VX3HBNP0sac": {
+    "title": "The Google AI Conspiracy",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "Hoog 频道叙事型解说 DeepMind 内部权力斗争，二手转述非一手视角"
+  },
+  "yt:hgvBUdE-8jI": {
+    "title": "The Cruel Conclusion of AI Research: A Complete Explanation of \"The Bitter Lesson\"",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "日语频道解读 Sutton Bitter Lesson，二手转述解说，非原人一手分享"
+  },
+  "yt:922YR-Pccc8": {
+    "title": "有人提速 552 倍，有人当场改崩！扒透 SpaceX 土豆姐“许愿式编程”：4 句咒语 + 3 道保命刹车",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "蓝哥 AI 二手扒透土豆姐许愿式编程，典型转述解说频道，非原人原片"
+  },
+  "yt:_0N4QqX8T1I": {
+    "title": "MAKING A GAME LIVE WITH GROK BOT — lauren (@poteto) — Parte 1/3",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "Lauren Tan一手直播，但西语搬运频道仅53播放，社区讨论度极低，且2小时信息密度存疑"
+  },
+  "yt:L3YCcdpzEIc": {
+    "title": "The bitter lesson for agent memory",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "34播放几乎零讨论，是个人频道对Sutton Bitter Lesson的二手解读 essay，非本人原片"
+  },
+  "yt:kUzfTcpeftk": {
+    "title": "ALPHAXIV 2026 · TOP 100 PAPERS | REASONING & POST-TRAINING — What Changed? A 12-Paper Guide",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "15播放零讨论，8分钟综述12篇论文信息密度存疑，偏学术摘要式二手转述"
+  },
+  "yt:yaEklcS39UQ": {
+    "title": "START: Zachary Yu, CEO & Founder, Belvedir: \"Make models like it’s nothing.\"",
+    "checked_date": "2027-01-02",
+    "status": "rejected",
+    "reason": "70播放、13分钟、小众法语播客，创始人知名度与社区讨论度均不足"
+  },
+  "news:2027-01-02": {
+    "title": "Daily AI News Roundup (2027-01-02)",
+    "url": "https://spacexsi.com/news/grok-5",
+    "published_digest_date": "2027-01-02",
+    "composite_score": 8.35,
+    "status": "published"
+  },
+  "yt:4WIcjTNSbVw": {
+    "title": "Why Vision and Language Models Converge on One Reality — Phillip Isola",
+    "url": "https://www.youtube.com/watch?v=4WIcjTNSbVw",
+    "published_digest_date": "2027-01-02",
+    "composite_score": 8.43,
+    "status": "published"
+  },
+  "pod:24e6db8ffece9b57": {
+    "title": "The Future of Computing Is a Conversation — Kwindla Hultman Kramer, Deepgram",
+    "url": "https://latent.space/p/dailygram",
+    "published_digest_date": "2027-01-02",
+    "composite_score": 7.61,
+    "status": "published"
   }
 }
