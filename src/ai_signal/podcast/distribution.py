@@ -29,6 +29,8 @@ def generate_and_write_promo_pack(
     dur_label = f"{episode.duration_seconds // 60}分{episode.duration_seconds % 60:02d}秒"
     chapters_text = "\n".join(f"- {c.timestamp} {c.title}" for c in episode.chapters)
     script_excerpt = "\n".join(f"[{s.segment_id}] {s.text}" for s in episode.segments)[:3200]
+    persona_meta = (episode.editorial_audit or {}).get("persona_critic") or {}
+    takeaway = str(persona_meta.get("one_sentence_takeaway") or "").strip()
 
     jike_post = ""
     xhs_title = ""
@@ -39,9 +41,11 @@ def generate_and_write_promo_pack(
     if llm is not None:
         user_prompt = (
             f"播客名：《AI早高峰》第 #{digest.issue_number:03d} 期（{digest.date}，时长 {dur_label}）\n"
+            f"目标受众：26–38 岁科技与互联网泛职场通勤族（产品、运营、设计、投资、业务负责人）\n"
             f"单集标题：{episode.episode_title}\n"
             f"单集简介：{episode.summary}\n"
-            f"听众互动提问：{episode.listener_question}\n"
+            + (f"通勤听众一句话社交货币：{takeaway}\n" if takeaway else "")
+            + f"听众互动提问：{episode.listener_question}\n"
             f"时间轴：\n{chapters_text}\n\n"
             f"本期口播摘录：\n{script_excerpt}\n\n"
             "请生成三套渠道分发文案，返回严格 JSON：\n"
@@ -100,6 +104,7 @@ def generate_and_write_promo_pack(
         f"- **时长**：{dur_label}",
         f"- **小宇宙主页**：{xyz_url}",
         f"- **网页精读站**：{base_url}",
+        f"- **一句话社交货币**：{takeaway or '（见正文）'}",
         f"- **Shownotes 互动提问**：{episode.listener_question or '（见正文）'}",
         "",
         "---",

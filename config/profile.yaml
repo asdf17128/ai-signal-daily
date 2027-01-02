@@ -27,6 +27,39 @@ podcast:
   target_minutes: 11
   batch_segments_per_worker: 3
   mlx_cache_limit_mb: 256
+  audience:
+    persona_id: "persona_a_tech_commuter"
+    persona_name: "科技与互联网泛职场通勤族"
+    who: "26–38 岁产品经理、运营、设计师、投资人、业务负责人与非 AI 算法方向的互联网从业者"
+    listening_scenario: "工作日早高峰地铁、洗漱或开车时的 10 分钟伴随收听（注意力约 60%，不能回看，极易因抽象黑话或平铺直叙走神）"
+    core_needs:
+      - "这事跟我手头用的产品、工作流、饭碗或所在行业有什么直接关系？"
+      - "早上到公司和老板或同事闲聊时，我能顺口抛出一句什么高含金量的观察（社交货币）？"
+      - "海外发生的变化，落到国内产品生态（豆包、DeepSeek、Kimi、微信、字节、国内职场）意味着什么？"
+    max_unfamiliar_terms_per_episode: 1
+    enable_persona_critic: true
+    persona_critic_min_score: 8.2
+    boost_signals:
+      - "苹果|Apple|Siri|iPhone|手机|耳机|录音笔|Plaud|硬件|消费|职场|办公|会议|隐私|数据泄露|监管|法规|版权|收费|涨价|裁员|效率|商业|营收|收购|失败|坟场|倒闭|停服|语音|豆包|微信|字节|电商|医疗|教育|广告|社交|播客|短视频|超级应用|跳票"
+      - "OpenAI|Anthropic|Claude|Google|Gemini|英伟达|NVIDIA|xAI|Grok|Meta|微软|亚马逊|特斯拉|DeepSeek"
+    demote_signals:
+      - "WebAssembly|Linux\\s*内核|unkernel|编译器|CUDA|Triton|PTX|Megakernel|GPU\\s*内核|算子|微架构"
+      - "Agentic\\s*Resource\\s*Discovery|Banyan|嵌入空间|柏拉图|表征假说|梯度|权重冻结|形式化验证|Git\\s*diff|遥测|开源框架|协议标准"
+    jargon_plain_map:
+      "MFU": "显卡实际干活效率"
+      "ASIC": "自研专用算力芯片"
+      "WebAssembly": "浏览器底层运行技术"
+      "Agent Harness": "AI 自动干活的调度外壳"
+      "Coding Agent": "AI 编程助手"
+      "首token延迟": "开口第一句的等待延迟"
+      "首 token 延迟": "开口第一句的等待延迟"
+      "思考token": "后台思考字数"
+      "思考 token": "后台思考字数"
+      "端到端语音到语音模型": "直接听懂说话再直接开口的新型语音模型"
+      "后训练": "二次专项微调"
+      "开源权重": "公开模型核心文件"
+      "遥测": "后台静默回传数据"
+      "基座模型": "底层大模型"
 
 quality_definition:
   core_principle: >-

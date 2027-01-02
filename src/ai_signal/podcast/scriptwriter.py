@@ -5,9 +5,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from ai_signal.config import RuntimeConfig
+from ai_signal.config import PodcastAudienceConfig, RuntimeConfig
 from ai_signal.curation.llm_client import UnifiedLLMClient
-from ai_signal.models import CuratedEntry, DailyDigest, PodcastSegment
+from ai_signal.models import CuratedEntry, DailyDigest, NewsBriefItem, PodcastSegment
 from ai_signal.podcast.researcher import enrich_news_items_deep, enrich_protagonist_context
 
 logger = logging.getLogger(__name__)
@@ -31,6 +31,22 @@ COMMERCIAL_PROTAGONIST_RE = re.compile(
     r"deepgram|pipecat|greptile|cloudflare|spotify|elevenlabs|shopify|stripe|lauren\s+tan|poteto|karpathy)"
 )
 
+# Persona A (tech/internet commuter) news-scoring patterns for decoupling the podcast pool from the R&D blog
+PERSONA_A_CONFLICT_RE = re.compile(
+    r"(?i)(泄露|被曝|坟场|跳票|失败|裁员|起诉|封禁|垄断|争议|打脸|停服|收购|倒闭|违约|罚款|万亿|百亿|开源|乌龙|漏洞|禁令)"
+)
+PERSONA_A_BRANDS_RE = re.compile(
+    r"(?i)(苹果|apple|siri|iphone|openai|chatgpt|anthropic|claude|google|gemini|英伟达|nvidia|xai|grok|"
+    r"meta|微软|microsoft|亚马逊|amazon|特斯拉|tesla|plaud|deepseek|字节|豆包|微信|kimi|小红书|美团|阿里|腾讯)"
+)
+PERSONA_A_MAINSTREAM_MEDIA_RE = re.compile(
+    r"(?i)(the\s+verge|techcrunch|reuters|bloomberg|wsj|financial\s+times|wired|the\s+information|bbc|cnbc)"
+)
+COMMUTER_JARGON_RE = re.compile(
+    r"\b(MFU|ASIC|WebAssembly|Wasm|CUDA|Triton|PTX|KV\s*Cache|SFT|RLHF|LoRA|RAG|TTFT|VAD|MoE|Git\s*diff)\b",
+    re.IGNORECASE,
+)
+
 ACADEMIC_TITLE_REDFLAG_RE = re.compile(
     r"(?i)(表征|假说|同构|收敛|底层.*结构|嵌入空间|梯度|微调方法|权重冻结|范式推导)"
 )
@@ -41,9 +57,9 @@ AI_SUMMARY_SPEAK_RE = re.compile(
 
 PODCAST_WRITER_SYSTEM_PROMPT = """你是中文头部晨间商业科技播客《AI早高峰》的主编兼撰稿人，全面对标《声动早咖啡》的编排结构、信息密度与表达质感。
 
-你的听众画像：通勤或吃早饭时的职场人、产品人、创业者与技术从业者。他们讨厌油腻段子和公关通稿，也听不进去晦涩的学术理论，最喜欢听「克制平实、有理有据、每 10 秒都有新信息增量、能看清商业账本与产品变局」的高质量轻解读。
+你的 1 号核心听众画像（画像 A）：26–38 岁科技与互联网泛职场人（产品经理、运营、设计师、投资人、业务负责人、非 AI 算法方向从业者），正在工作日早高峰地铁、洗漱或开车时伴随收听（注意力约 60%，不能回看文字）。他们讨厌油腻段子、公关通稿和程序员底层黑话，最想在 10 分钟里听清两件事：① 这些变化和我手头的产品、职场工作流或国内行业有什么关系；② 早上进公司和老板同事聊天，我能顺口说出哪 1–2 句清醒又有料的观察（社交货币）。
 
-必须严格遵守以下 7 条铁律：
+必须严格遵守以下 8 条铁律：
 
 1. **绝对忠于本次提供的当日素材与多源补充资料，零编造、零串稿**：
    - 文中出现的每一家公司、每一个人名、每一个数字、每一个事件和信源，必须 100% 源自本次 User Prompt 给出的素材。严禁凭记忆补充或混入其他公司、其他日期的案例！
@@ -51,27 +67,45 @@ PODCAST_WRITER_SYSTEM_PROMPT = """你是中文头部晨间商业科技播客《A
 2. **用「具体原文数字 + 业内评论区真话 + 14 天跨期连续性」撑满密度，彻底戒掉 AI 总结体与油腻套话**：
    - 严禁写空洞的 AI 总结体和 PPT 汇报腔（「之所以引发如此高的关注，背景在于……」「这件事指向同一个现实」「打在不同的行业痛点上」「释放出某种行业信号」）；
    - 严禁靠生硬比喻、网络热梗和廉价吐槽水字数（「想象一下」「滑跪」「肌肉记忆」「擦屁股」「你品品」「翻抽屉」「画大饼」「比翻书还快」「老王」「房东练瑜伽」「妥妥的」「简直炸裂」）；
-   - 每条快讯和每一层轻解读，必须优先填入素材里的**原文具体细节（人数、天数、金额、时间跨度、原话）**、**HN 一线工程师的犀利反方质疑**，以及（若素材中命中了本节目过去 14 天跨期记忆）自然串联一句「熟悉节目的听众可能还有印象，前几天我们刚聊过……」，让听众有老牌日更播客的追更感！
+   - 每条快讯和每一层轻解读，必须优先填入素材里的**原文具体细节（人数、天数、金额、时间跨度、原话）**、**真实反方质疑**，以及（若素材中命中了本节目过去 14 天跨期记忆）自然串联一句「熟悉节目的听众可能还有印象，前几天我们刚聊过……」，让听众有老牌日更播客的追更感！
 
-3. **清晰听觉路标，让听众毫不费力跟完 10–11 分钟**：
+3. **通勤耳朵减负：单期陌生术语不超过 1 个 + 每 90 秒一次听觉抓手**：
+   - 全篇最多允许出现 **1 个**普通互联网职场人不熟悉的专业英文词，且首次出现必须紧跟一句大白话锚定含义；其余工程师黑话一律翻译成人话（例如不说「57% MFU」，说「把昂贵显卡的实际干活效率榨到了百分之五十七」；不说「自研 ASIC」，说「自研专用算力芯片」）；
+   - 每条快讯第 2 段和轻解读每次切入新层次时，自然放一个把走神耳朵拉回来的微转折或生活锚点（如「听起来挺合理对吧，但反直觉的地方恰恰在这里」「这件事落到普通职场人手里，感受其实非常直接」），并点出对国内产品生态或职场体验的参照。
+
+4. **清晰听觉路标，让听众毫不费力跟完 10–11 分钟**：
    - 每条快讯开头必须用一句 **6–12 字的极简标题句**定锚，再紧接信源与核心事实；
    - 下半场「轻解读」必须有清晰递进路标（「第一点 / 原因之一」「第二点 / 原因之二」「第三点 / 更深一层」「不过，也有一个明显的挑战/例外」），绝不东一榔头西一棒槌。
 
-4. **彻底零广告味，必须包含客观反面/局限视角**：
+5. **彻底零广告味，必须包含客观反面/局限视角**：
    - 严禁替任何公司念 PR 战报或空洞吹捧（「令人瞩目的里程碑」「又一个靠谱选择」「彻底改变行业」）。
    - 讲任何公司或产品进展时，自然点出它的代价、限制、外界质疑或竞争对手的反面情况，保持独立媒体人的克制与公信力。
 
-5. **大众商业视角优先，严禁底层黑话与学术论文腔**：
-   - 严禁出现生硬翻译词与晦涩术语（「硬墙」「多态负载」「热渲染循环堆分配」「RISC-V」「PDL」「CUDA Graph」「Megakernel」「Treesitter」「原核生物」「1PL-IRT」「柏拉图表征假说」），涉及专业机制一律用大白话讲清它干嘛用、带来什么商业或体验结果。
+6. **大众商业与产品视角优先，严禁底层黑话与学术论文腔**：
+   - 严禁出现生硬翻译词与晦涩术语（「硬墙」「多态负载」「热渲染循环堆分配」「RISC-V」「PDL」「CUDA Graph」「Megakernel」「Treesitter」「原核生物」「1PL-IRT」「柏拉图表征假说」「WebAssembly」「Git diff」），涉及专业机制一律用大白话讲清它干嘛用、带来什么商业或体验结果。
 
-6. **专为耳朵写稿（零感叹号、零网址、自然口语数字）**：
+7. **专为耳朵写稿（零感叹号、零网址、自然口语数字）**：
    - 全文严禁使用任何 `！` 或 `!`（统一用 `，` `。` `？`），防止语音合成变喊麦配音腔；
    - 不念任何 URL、arXiv 编号、Markdown 符号或破折号 `——`；英文产品与人名保持自然拼写，数字和金额写成顺口中文口语（如「百分之六十八」「三千个」）。
 
-7. **每段严格控制在 155–205 个汉字**：
+8. **每段严格控制在 155–205 个汉字**：
    - 保持每段 4–6 个错落自然的口语句子（平均句长约 30–40 字），既保证高信息密度，又让语音模型吐字清晰稳定、不飘速。
 
 你必须输出合法 JSON，不要输出任何额外解释文字。JSON 字符串内部禁止使用英文双引号 `"`（需要强调时用「」或不加引号），务必完整闭合 JSON。"""
+
+PERSONA_CRITIC_SYSTEM_PROMPT = """你现在不是撰稿人，而是播客《AI早高峰》的 1 号目标听众（画像 A）：
+你是一位 30 岁的互联网产品经理，不是算法工程师。现在是工作日早上 8:15，你刚睡醒不久，戴着 AirPods 挤在地铁里，注意力只有 60%，不能回看文字，也懒得查百度。
+
+你的任务是以真实通勤听众的挑剔直觉，盲听审查下面这期播客脚本，帮编辑部揪出「让人想划走、让人听走神、或者听不懂黑话」的具体段落。
+
+评判标准：
+1. **前 45 秒留存（first_45s_drop_risk）**：开场是否立刻抛出让我感兴趣的生活/产品反差？如果像新闻联播念提要或太虚，直接指出问题；如果很抓人，留空字符串 `""`。
+2. **走神段落（zone_out_segments）**：列出最多 4 个让我走神、觉得信息堆砌太密、或者心里冒出「这跟我有啥关系」的 `segment_id`。
+3. **听不懂的黑话（unexplained_jargon）**：列出非算法背景产品经理靠耳朵一听就懵、且稿里没用大白话解释清楚的术语或缩写（如果都讲透了，返回空数组 `[]`）。
+4. **社交货币（one_sentence_takeaway）**：听完这 10 分钟，我早上 9:30 到公司能顺口讲给同事听的 1 句核心判断是什么？（25–55 字，如果主线散导致说不出来，留空字符串）
+5. **通勤体验总分（commuter_score）**：1.0–10.0 分，严苛打分（能直接发小宇宙且全程不走神才给 8.5+；有明显黑话或枯燥段落必须低于 8.0）。
+
+你必须输出严格合法 JSON，字符串内严禁出现英文双引号 `"`，不要输出任何额外解释文字。"""
 
 BANNED_CLICHES = [
     "接下来我们来看",
@@ -123,6 +157,21 @@ WEIRD_CALQUE_REPLACEMENTS = {
     "EOL": "停服下线",
     "enterprise voice agent": "企业语音助手",
     "bitter lesson": "靠端到端规模硬吃下来的",
+    "WebAssembly": "浏览器底层运行技术",
+}
+
+DEFAULT_JARGON_PLAIN_MAP = {
+    "MFU": "显卡实际干活效率",
+    "ASIC": "自研专用算力芯片",
+    "Agent Harness": "AI 自动干活的调度外壳",
+    "Coding Agent": "AI 编程助手",
+    "首token延迟": "开口第一句的等待延迟",
+    "首 token 延迟": "开口第一句的等待延迟",
+    "思考token": "后台思考字数",
+    "思考 token": "后台思考字数",
+    "端到端语音到语音模型": "直接听懂说话再直接开口的新型语音模型",
+    "后训练": "二次专项微调",
+    "Git diff": "代码修改差异记录",
 }
 
 
@@ -137,8 +186,25 @@ class PodcastScriptBundle:
     editorial_audit: dict[str, Any] = field(default_factory=dict)
 
 
-def scrub_spoken_text(text: str) -> str:
-    """Deterministic spoken-word sanitizer: kill '!', URLs, markdown artifacts, weird calques, and clichés."""
+def _apply_jargon_plain_map(text: str, jargon_map: dict[str, str] | None = None) -> str:
+    """Translate raw engineer acronyms/jargon into plain commuter Chinese (handles Chinese-adjacent ASCII cleanly)."""
+    merged = dict(DEFAULT_JARGON_PLAIN_MAP)
+    if jargon_map:
+        merged.update(jargon_map)
+    s = text
+    # Sort longer keys first so multi-word phrases (e.g. '首token延迟') replace before shorter substrings
+    for term, plain in sorted(merged.items(), key=lambda kv: len(kv[0]), reverse=True):
+        if not term or not plain:
+            continue
+        if re.fullmatch(r"[A-Za-z0-9_\-\s]+", term):
+            s = re.sub(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", plain, s, flags=re.IGNORECASE)
+        else:
+            s = s.replace(term, plain)
+    return s
+
+
+def scrub_spoken_text(text: str, *, jargon_map: dict[str, str] | None = None) -> str:
+    """Deterministic spoken-word sanitizer: kill '!', URLs, markdown artifacts, weird calques, TTS domain glitches, and jargon."""
     s = str(text or "").strip()
     s = re.sub(r"https?://\S+", "Shownotes 里的链接", s)
     s = re.sub(r"[`*_#>]", "", s)
@@ -148,14 +214,99 @@ def scrub_spoken_text(text: str) -> str:
     s = re.sub(r"\s*—\s*", "，", s)
     s = re.sub(r"\s*\n+\s*", " ", s)
     s = re.sub(r"\$(\d[\d,\.]*)", r"\1 美元", s)
+    # Prevent VoxCPM2 from misreading '.ai' / '.io' brand domains even when adjacent to Chinese (e.g. 平台Character.ai)
+    s = re.sub(r"(?<![A-Za-z0-9\-])([A-Za-z][A-Za-z0-9\-]{1,24})\.ai(?![A-Za-z0-9])", r"\1点AI", s, flags=re.IGNORECASE)
+    s = re.sub(r"(?<![A-Za-z0-9\-])([A-Za-z][A-Za-z0-9\-]{1,24})\.io(?![A-Za-z0-9])", r"\1点IO", s, flags=re.IGNORECASE)
     for bad, good in WEIRD_CALQUE_REPLACEMENTS.items():
         s = s.replace(bad, good)
+    s = _apply_jargon_plain_map(s, jargon_map=jargon_map)
     for phrase in BANNED_CLICHES:
         s = s.replace(phrase, "")
     s = re.sub(r"([，。、]){2,}", r"\1", s)
     s = re.sub(r"^[，、。\s]+", "", s)
     s = re.sub(r"\s{2,}", " ", s)
     return s.strip()
+
+
+def score_news_item_for_audience(
+    item: NewsBriefItem,
+    audience: PodcastAudienceConfig | None = None,
+) -> tuple[float, list[str]]:
+    """Score a news item through Persona A's 4-dimension commuter lens so the podcast decouples from R&D blog ranking."""
+    aud = audience or PodcastAudienceConfig()
+    blob = f"{item.category} {item.headline} {item.summary} {item.source_name} {item.heat_label}"
+    score = 0.0
+    reasons: list[str] = []
+
+    # 1. Audience boost & demote signals from profile.yaml (workplace, consumer products, privacy, regulation vs dev plumbing)
+    boost_patterns = aud.boost_signals or [
+        "苹果|Apple|Siri|iPhone|手机|录音笔|Plaud|硬件|消费|职场|办公|隐私|数据泄露|监管|法规|收费|商业|收购|失败|坟场|停服|语音|豆包|微信|跳票|超级应用"
+    ]
+    demote_patterns = aud.demote_signals or [
+        r"WebAssembly|Linux\s*内核|unkernel|编译器|CUDA|Triton|PTX|Megakernel|Agentic\s*Resource\s*Discovery|Banyan|嵌入空间|柏拉图|表征假说|Git\s*diff|遥测|开源框架"
+    ]
+
+    boost_hits: set[str] = set()
+    for pat in boost_patterns:
+        for m in re.finditer(pat, blob, flags=re.IGNORECASE):
+            boost_hits.add(m.group(0).lower())
+    if boost_hits:
+        b_pts = min(3.8, len(boost_hits) * 0.95)
+        score += b_pts
+        reasons.append(f"+audience({len(boost_hits)})")
+
+    demote_hits: set[str] = set()
+    for pat in demote_patterns:
+        for m in re.finditer(pat, blob, flags=re.IGNORECASE):
+            demote_hits.add(m.group(0).lower())
+    if demote_hits:
+        d_pts = min(6.0, len(demote_hits) * 2.5)
+        score -= d_pts
+        reasons.append(f"-dev_niche({len(demote_hits)})")
+
+    # 2. Conflict, surprise & narrative tension (what keeps a half-awake commuter listening)
+    conflict_hits = {m.group(0).lower() for m in PERSONA_A_CONFLICT_RE.finditer(blob)}
+    if conflict_hits:
+        score += min(2.2, len(conflict_hits) * 0.75)
+        reasons.append(f"+conflict({len(conflict_hits)})")
+
+    # 3. Social currency: recognizable consumer/tech brands + concrete numbers
+    brand_hits = {m.group(0).lower() for m in PERSONA_A_BRANDS_RE.finditer(blob)}
+    if brand_hits:
+        score += min(1.6, len(brand_hits) * 0.8)
+        reasons.append(f"+brands({len(brand_hits)})")
+    if re.search(r"(?:\d+(?:\.\d+)?|万亿|百亿|两年|三年|千万)", f"{item.headline} {item.summary}"):
+        score += 0.5
+
+    # 4. Mainstream consumer-tech source & high community heat
+    if PERSONA_A_MAINSTREAM_MEDIA_RE.search(f"{item.source_name} {item.heat_label}"):
+        score += 0.8
+        reasons.append("+mainstream_media")
+    hn_match = re.search(r"HN\s*(\d+)\s*分", f"{item.headline} {item.heat_label}")
+    if hn_match and int(hn_match.group(1)) >= 500:
+        score += 0.8
+        reasons.append("+hn_hot")
+
+    return round(score, 2), reasons
+
+
+def rank_news_items_for_audience(
+    news_items: list[NewsBriefItem],
+    audience: PodcastAudienceConfig | None = None,
+) -> list[NewsBriefItem]:
+    """Re-rank daily news items specifically for the podcast's target persona BEFORE deep enrichment & writing."""
+    if not news_items:
+        return []
+    scored = []
+    for idx, item in enumerate(news_items):
+        sc, reasons = score_news_item_for_audience(item, audience)
+        scored.append((sc, -idx, item, reasons))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    logger.info(
+        "Persona A news re-ranking (top 6 for podcast): %s",
+        " | ".join(f"#{i + 1}({sc:+.1f}) {it.headline[:24]}" for i, (sc, _, it, _) in enumerate(scored[:6])),
+    )
+    return [it for _, _, it, _ in scored]
 
 
 def is_too_niche_for_podcast(entry: CuratedEntry) -> bool:
@@ -172,8 +323,13 @@ def is_too_niche_for_podcast(entry: CuratedEntry) -> bool:
     return bool(PODCAST_SKIP_PATTERNS.search(haystack))
 
 
-def audit_podcast_script(episode_title: str, segments: list[PodcastSegment]) -> dict[str, Any]:
-    """Deterministic《声动早咖啡》quality & density scorecard for automated critic gating."""
+def audit_podcast_script(
+    episode_title: str,
+    segments: list[PodcastSegment],
+    *,
+    max_unfamiliar_terms: int = 1,
+) -> dict[str, Any]:
+    """Deterministic《声动早咖啡》+ Persona A commuter quality & density scorecard for automated critic gating."""
     full = "".join(s.text for s in segments)
     n = max(1, len(full))
     sents = [x.strip() for x in re.split(r"[。？！?!]+", full) if len(x.strip()) >= 2]
@@ -189,6 +345,7 @@ def audit_podcast_script(episode_title: str, segments: list[PodcastSegment]) -> 
     source_hits = re.findall(r"(根据|报道|显示|指出|分析认为|访谈|表示|披露|提到|透露|社区)", full)
     cliche_hits = re.findall(r"(想象一下|就好比|分明是|你品品|滑跪|肌肉记忆|擦屁股|翻抽屉|老王)", full)
     summary_speak_hits = AI_SUMMARY_SPEAK_RE.findall(full)
+    jargon_hits = sorted({m.group(0) for m in COMMUTER_JARGON_RE.finditer(full)})
     thin_segs = [s.segment_id for s in segments if s.segment_id != "04_outro" and len(s.text) < 115]
     academic_title = bool(ACADEMIC_TITLE_REDFLAG_RE.search(episode_title))
 
@@ -199,6 +356,8 @@ def audit_podcast_script(episode_title: str, segments: list[PodcastSegment]) -> 
         issues.append(f"cliches_found:{len(cliche_hits)}")
     if len(summary_speak_hits) >= 2:
         issues.append(f"ai_summary_speak:{len(summary_speak_hits)}")
+    if len(jargon_hits) > max_unfamiliar_terms:
+        issues.append(f"unexplained_jargon:{len(jargon_hits)}")
     if len(logic_hits) / (n / 1000.0) < 4.8:
         issues.append("low_logic_density")
     if len(source_hits) < 7:
@@ -219,6 +378,7 @@ def audit_podcast_script(episode_title: str, segments: list[PodcastSegment]) -> 
         "source_attributions": len(source_hits),
         "cliche_count": len(cliche_hits),
         "summary_speak_count": len(summary_speak_hits),
+        "unexplained_jargon": jargon_hits,
         "academic_title_flag": academic_title,
         "thin_segments": thin_segs,
         "passed": len(issues) == 0,
@@ -263,45 +423,62 @@ def _format_entry_full_material(entry: CuratedEntry, max_chars: int = 3800) -> s
 
 
 def _format_news_pool(
-    news_entry: CuratedEntry | None,
+    ranked_news: list[NewsBriefItem],
     secondary_entries: list[CuratedEntry],
     enriched_news: dict[int, dict[str, Any]] | None = None,
+    audience: PodcastAudienceConfig | None = None,
 ) -> str:
-    """Build a deep-sourced candidate pool (article body paragraphs + HN insider comments + 14-day callbacks)."""
+    """Build a Persona-A-ordered deep-sourced candidate pool (article body paragraphs + HN comments + 14-day callbacks)."""
     lines: list[str] = []
     enriched_news = enriched_news or {}
-    if news_entry and news_entry.news_items:
-        lines.append("【今日一手新闻动态（附原文关键段落、HN 工程师高赞评论与往期连续记忆）】")
-        for i, ni in enumerate(news_entry.news_items[:8], start=1):
+    if ranked_news:
+        lines.append(
+            "【今日一手新闻动态（已按「画像 A：科技与互联网泛职场通勤族」相关度从高到低重排，前 6 条已附原文关键段落、社区热评与跨期记忆）】"
+        )
+        for i, ni in enumerate(ranked_news[:8], start=1):
             src = ni.source_name or ni.heat_label or "一手报道"
             heat = f"（热度：{ni.heat_label}）" if ni.heat_label else ""
-            lines.append(f"N{i}. {ni.headline} | 信源：{src}{heat}\n    简讯：{ni.summary}")
+            sc, reasons = score_news_item_for_audience(ni, audience)
+            tag = f" [受众匹配分 {sc:+.1f}: {' '.join(reasons[:3])}]" if reasons else ""
+            lines.append(f"N{i}. {ni.headline} | 信源：{src}{heat}{tag}\n    简讯：{ni.summary}")
             extra = enriched_news.get(i)
             if extra:
                 if extra.get("excerpt"):
                     lines.append(f"    原文核心细节：{extra['excerpt']}")
                 if extra.get("hn_comments"):
-                    lines.append("    HN 一线工程师热评：" + " ; ".join(extra["hn_comments"][:2]))
+                    lines.append("    社区一线真实讨论：" + " ; ".join(extra["hn_comments"][:2]))
                 if extra.get("memory"):
                     lines.append("    本节目过去 14 天跨期记忆：" + " ; ".join(extra["memory"][:2]))
     if secondary_entries:
-        lines.append("\n【今日精选深度动态（可作为第 3 或第 4 条高信息量产业/工程快讯，避免纯学术理论口吻）】")
-        for j, e in enumerate(secondary_entries[:3], start=1):
-            brief = _format_entry_full_material(e, max_chars=800)
-            lines.append(f"E{j}. {brief}")
+        # Only expose non-academic secondary entries as backup briefs so abstract theory doesn't leak into news
+        usable_secondary = [
+            e
+            for e in secondary_entries[:3]
+            if not ACADEMIC_THEORY_RE.search(f"{e.zh_title} {e.original_title} {e.one_line_thesis}")
+        ]
+        if usable_secondary:
+            lines.append("\n【今日精选深度动态（仅作备选，优先从上方 N1–N6 里挑大众体感最强的 4 条）】")
+            for j, e in enumerate(usable_secondary, start=1):
+                brief = _format_entry_full_material(e, max_chars=750)
+                lines.append(f"E{j}. {brief}")
     return "\n".join(lines)
 
 
-def _extract_segments(raw: dict[str, Any], key: str = "segments") -> list[str]:
+def _extract_segments(
+    raw: dict[str, Any],
+    key: str = "segments",
+    *,
+    jargon_map: dict[str, str] | None = None,
+) -> list[str]:
     vals = raw.get(key)
     if not isinstance(vals, list):
         return []
     out: list[str] = []
     for v in vals:
         if isinstance(v, dict):
-            txt = scrub_spoken_text(str(v.get("text") or ""))
+            txt = scrub_spoken_text(str(v.get("text") or ""), jargon_map=jargon_map)
         else:
-            txt = scrub_spoken_text(str(v))
+            txt = scrub_spoken_text(str(v), jargon_map=jargon_map)
         if len(txt) >= 30:
             out.append(txt)
     return out
@@ -309,9 +486,11 @@ def _extract_segments(raw: dict[str, Any], key: str = "segments") -> list[str]:
 
 def _pick_deep_dive_and_news(
     digest: DailyDigest,
+    audience: PodcastAudienceConfig | None = None,
 ) -> tuple[CuratedEntry | None, CuratedEntry | None, list[CuratedEntry]]:
     """Select 1 single broad-appeal commercial/product/founder protagonist for the 8-segment Deep Dive
-    (heavily penalizing abstract academic theory so titles & topics always attract mainstream listeners)."""
+    (aligned with Persona A: heavily boosting consumer/product/workplace relevance & demoting academic/dev-plumbing)."""
+    aud = audience or PodcastAudienceConfig()
     news_entry: CuratedEntry | None = None
     candidates: list[CuratedEntry] = []
 
@@ -331,13 +510,19 @@ def _pick_deep_dive_and_news(
         score = float(e.composite_score)
         blob = f"{e.zh_title} {e.original_title} {e.source_name} {e.one_line_thesis}"
         if e.track == "thought_founder":
-            score += 0.9
+            score += 1.0
         elif e.track == "agent_coding":
-            score += 0.4
+            score += 0.2
         if e.study_dossier and len(e.study_dossier.deep_modules) >= 3:
             score += 0.5
         if COMMERCIAL_PROTAGONIST_RE.search(blob):
             score += 1.2
+        for pat in aud.boost_signals:
+            if re.search(pat, blob, flags=re.IGNORECASE):
+                score += 0.5
+        for pat in aud.demote_signals:
+            if re.search(pat, blob, flags=re.IGNORECASE):
+                score -= 1.2
         # Strongly demote pure academic theory / representation philosophy in favor of commercial/founder stories
         if ACADEMIC_THEORY_RE.search(blob):
             score -= 2.5
@@ -347,7 +532,8 @@ def _pick_deep_dive_and_news(
     protagonist = candidates[0]
     secondary = candidates[1:]
     logger.info(
-        "Podcast Deep-Dive protagonist selected: [%s] %s (source=%s, rank_score=%.2f)",
+        "Podcast Deep-Dive protagonist selected (%s): [%s] %s (source=%s, rank_score=%.2f)",
+        aud.persona_id,
         protagonist.track,
         protagonist.zh_title,
         protagonist.source_name,
@@ -363,8 +549,10 @@ def _critic_polish_script(
     segments: list[PodcastSegment],
     audit: dict[str, Any],
     llm: UnifiedLLMClient,
+    *,
+    jargon_map: dict[str, str] | None = None,
 ) -> tuple[str, str, str, list[PodcastSegment]]:
-    """Targeted 1-round Editorial Critic pass: fixes ONLY flagged title/cliché/thin issues without wasting tokens."""
+    """Targeted 1-round Editorial Critic pass: fixes ONLY flagged title/cliché/jargon/thin issues without wasting tokens."""
     issues = audit.get("issues") or []
     if not issues:
         return ep_title, ep_summary, listener_question, segments
@@ -373,7 +561,11 @@ def _critic_polish_script(
     needs_title = "title_too_academic" in issues
     flagged_ids: set[str] = set(audit.get("thin_segments") or [])
     for s in segments:
-        if re.search(r"(想象一下|就好比|分明是|你品品|滑跪|肌肉记忆|擦屁股|翻抽屉|老王)", s.text) or AI_SUMMARY_SPEAK_RE.search(s.text):
+        if (
+            re.search(r"(想象一下|就好比|分明是|你品品|滑跪|肌肉记忆|擦屁股|翻抽屉|老王)", s.text)
+            or AI_SUMMARY_SPEAK_RE.search(s.text)
+            or COMMUTER_JARGON_RE.search(s.text)
+        ):
             flagged_ids.add(s.segment_id)
 
     # Cap targeted rewrite to at most 4 flagged segments so local LLM stays fast & focused
@@ -383,27 +575,27 @@ def _critic_polish_script(
 
     seg_payload = "\n".join(f"- {s.segment_id} ({len(s.text)}字): {s.text}" for s in target_segs)
     critic_prompt = (
-        "你是《AI早高峰》的终审主编。请针对下方初稿被质检拦截的问题做**精准微调**（绝不编造任何新事实，只改表达、补足因果逻辑、去掉油腻词或学术味）：\n"
+        "你是《AI早高峰》的终审主编。请针对下方初稿被质检拦截的问题做**精准微调**（绝不编造任何新事实，只改表达、补足因果逻辑、把生涩术语换成通勤族秒懂的大白话）：\n"
         f"- 触发问题：{', '.join(issues)}\n"
         f"- 当前单集标题：{ep_title}\n"
         f"- 当前单集简介：{ep_summary}\n"
         f"- 当前互动提问：{listener_question}\n"
         + (f"- 需打磨段落：\n{seg_payload}\n" if target_segs else "")
         + "\n要求：\n"
-        "1. 若标题偏学术/平淡，重写成一个像《声动早咖啡》一样有具体主角、反差事实、普通人一眼想点的标题（22–34 字，零感叹号）；\n"
-        "2. 对每个需打磨段落，严格重写到 155–195 字，消除油腻套话，加强「因为 / 不过 / 相比之下 / 背后原因」的因果推进；\n"
-        "3. 返回严格 JSON：{\"episode_title\": \"...\", \"episode_summary\": \"...\", \"listener_question\": \"...\", \"rewritten_segments\": {\"segment_id\": \"改写后文本\"}}"
+        "1. 若标题偏学术/平淡，重写成一个像《声动早咖啡》一样有具体主角、反差事实、互联网职场人一眼想点的标题（22–34 字，零感叹号）；\n"
+        "2. 对每个需打磨段落，严格重写到 155–195 字，消除油腻套话和工程师黑话，加强「因为 / 不过 / 相比之下 / 背后原因」的因果推进；\n"
+        '3. 返回严格 JSON：{"episode_title": "...", "episode_summary": "...", "listener_question": "...", "rewritten_segments": {"segment_id": "改写后文本"}}'
     )
     try:
         res = llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=critic_prompt, temperature=0.25)
-        new_title = scrub_spoken_text(str(res.get("episode_title") or ep_title))[:60]
-        new_summary = scrub_spoken_text(str(res.get("episode_summary") or ep_summary))[:240]
-        new_q = scrub_spoken_text(str(res.get("listener_question") or listener_question))[:120]
+        new_title = scrub_spoken_text(str(res.get("episode_title") or ep_title), jargon_map=jargon_map)[:60]
+        new_summary = scrub_spoken_text(str(res.get("episode_summary") or ep_summary), jargon_map=jargon_map)[:240]
+        new_q = scrub_spoken_text(str(res.get("listener_question") or listener_question), jargon_map=jargon_map)[:120]
         rewrites = res.get("rewritten_segments") or {}
         new_segs: list[PodcastSegment] = []
         for s in segments:
             if isinstance(rewrites, dict) and s.segment_id in rewrites:
-                cand = scrub_spoken_text(str(rewrites[s.segment_id] or ""))
+                cand = scrub_spoken_text(str(rewrites[s.segment_id] or ""), jargon_map=jargon_map)
                 if len(cand) >= 90:
                     new_segs.append(s.model_copy(update={"text": cand}))
                     continue
@@ -414,6 +606,186 @@ def _critic_polish_script(
         return ep_title, ep_summary, listener_question, segments
 
 
+def _persona_commuter_critic(
+    ep_title: str,
+    ep_summary: str,
+    listener_question: str,
+    segments: list[PodcastSegment],
+    audience: PodcastAudienceConfig,
+    llm: UnifiedLLMClient,
+) -> tuple[str, str, str, list[PodcastSegment], dict[str, Any]]:
+    """Virtual Target-Listener Blind Audit ('早高峰地铁30岁产品经理盲审团') + surgical rewrite pass."""
+    report: dict[str, Any] = {
+        "persona_id": audience.persona_id,
+        "persona_name": audience.persona_name,
+        "applied": False,
+        "initial_score": None,
+        "first_45s_drop_risk": "",
+        "zone_out_segments": [],
+        "unexplained_jargon": [],
+        "one_sentence_takeaway": "",
+        "rewritten_segment_ids": [],
+    }
+    if not audience.enable_persona_critic or not segments:
+        return ep_title, ep_summary, listener_question, segments, report
+
+    script_lines = "\n".join(f"[{s.segment_id}] {s.text}" for s in segments)
+    review_prompt = (
+        f"你正在早高峰通勤路上听《AI早高峰》这期草稿（{audience.who}；场景：{audience.listening_scenario}）。\n"
+        f"单集标题：{ep_title}\n"
+        f"单集简介：{ep_summary}\n"
+        f"结尾互动提问：{listener_question}\n\n"
+        f"完整脚本：\n{script_lines}\n\n"
+        "请站在真实通勤听众立场严格挑刺，输出严格 JSON：\n"
+        '{"commuter_score": 7.8, "first_45s_drop_risk": "如果前45秒略平淡或像新闻联播写具体问题，否则空字符串", '
+        '"zone_out_segments": ["最容易走神或感觉离自己太远的segment_id，最多4个"], '
+        '"unexplained_jargon": ["靠耳朵听不懂且没解释透的黑话或缩写，没有就空数组"], '
+        '"one_sentence_takeaway": "听完能顺口分享给同事的1句社交货币结论（25-55字）", '
+        '"title_feedback": "如果标题不够勾通勤族点开写具体建议，否则空字符串", '
+        '"segment_notes": {"segment_id": "一句具体修改建议，如换成什么生活对比或删去什么废话"}}'
+    )
+    try:
+        review = llm.complete_json(
+            system_prompt=PERSONA_CRITIC_SYSTEM_PROMPT,
+            user_prompt=review_prompt,
+            temperature=0.25,
+        )
+    except Exception as exc:
+        logger.warning("Virtual Persona Critic blind review skipped due to error: %s", exc)
+        return ep_title, ep_summary, listener_question, segments, report
+
+    try:
+        commuter_score = float(review.get("commuter_score") or 8.0)
+    except (TypeError, ValueError):
+        commuter_score = 8.0
+    drop_risk = str(review.get("first_45s_drop_risk") or "").strip()
+    title_fb = str(review.get("title_feedback") or "").strip()
+    takeaway = scrub_spoken_text(str(review.get("one_sentence_takeaway") or ""), jargon_map=audience.jargon_plain_map)
+    raw_zone = review.get("zone_out_segments") if isinstance(review.get("zone_out_segments"), list) else []
+    raw_jargon = review.get("unexplained_jargon") if isinstance(review.get("unexplained_jargon"), list) else []
+    seg_notes = review.get("segment_notes") if isinstance(review.get("segment_notes"), dict) else {}
+
+    valid_ids = {s.segment_id for s in segments}
+    zone_ids = [str(x).strip() for x in raw_zone if str(x).strip() in valid_ids][:4]
+    jargon_list = [str(x).strip() for x in raw_jargon if str(x).strip()][:6]
+
+    report.update(
+        {
+            "initial_score": round(commuter_score, 2),
+            "first_45s_drop_risk": drop_risk[:140],
+            "zone_out_segments": zone_ids,
+            "unexplained_jargon": jargon_list,
+            "one_sentence_takeaway": takeaway[:100],
+        }
+    )
+
+    logger.info(
+        "Persona A Blind Review (%s): score=%.1f/10 | drop_risk=%s | zone_out=%s | jargon=%s | takeaway=%s",
+        audience.persona_name,
+        commuter_score,
+        bool(drop_risk),
+        zone_ids,
+        jargon_list,
+        takeaway[:45],
+    )
+
+    # Decide which segments genuinely need surgical commuter polish (at most 5 segments)
+    flagged_order: list[str] = []
+    if drop_risk and "01_intro_1" in valid_ids:
+        flagged_order.append("01_intro_1")
+    for sid in zone_ids:
+        if sid not in flagged_order:
+            flagged_order.append(sid)
+    for sid in seg_notes:
+        sid_s = str(sid).strip()
+        if sid_s in valid_ids and sid_s not in flagged_order:
+            flagged_order.append(sid_s)
+    if jargon_list:
+        for s in segments:
+            if any(j.lower() in s.text.lower() for j in jargon_list) and s.segment_id not in flagged_order:
+                flagged_order.append(s.segment_id)
+
+    needs_rewrite = (
+        commuter_score < audience.persona_critic_min_score
+        or bool(drop_risk)
+        or bool(zone_ids)
+        or len(jargon_list) > audience.max_unfamiliar_terms_per_episode
+        or bool(title_fb)
+    )
+    target_ids = flagged_order[:5]
+    if not needs_rewrite or (not target_ids and not title_fb):
+        return ep_title, ep_summary, listener_question, segments, report
+
+    target_segs = [s for s in segments if s.segment_id in set(target_ids)]
+    intro2_ctx = next((s.text for s in segments if s.segment_id == "01_intro_2"), "")
+    seg_block = "\n".join(
+        f"- [{s.segment_id}]（原 {len(s.text)} 字）"
+        + (f"【听众吐槽：{seg_notes.get(s.segment_id, '')}】" if seg_notes.get(s.segment_id) else "")
+        + f"\n  原文：{s.text}"
+        for s in target_segs
+    )
+    rewrite_prompt = (
+        "你是《AI早高峰》主编。刚才我们的「虚拟早高峰通勤听众（30 岁互联网产品经理）」盲听完草稿后给出了真实吐槽，请只针对被点名的部分做**精准听感手术**：\n"
+        f"- 通勤评分：{commuter_score:.1f}/10\n"
+        + (f"- 标题吐槽：{title_fb}\n" if title_fb else "")
+        + (f"- 前 45 秒跳出风险：{drop_risk}\n" if drop_risk else "")
+        + (f"- 听众没听懂的黑话：{', '.join(jargon_list)}\n" if jargon_list else "")
+        + f"- 当前单集标题：{ep_title}\n"
+        f"- 当前单集简介：{ep_summary}\n"
+        f"- 当前互动提问：{listener_question}\n"
+        + (f"- （参考用，请勿重复其中例子）01_intro_2 原文：{intro2_ctx}\n" if ("01_intro_1" in target_ids and intro2_ctx) else "")
+        + "\n"
+        + (f"需要动手术的段落：\n{seg_block}\n\n" if target_segs else "")
+        + "手术铁律（必须全部遵守）：\n"
+        "1. **零编造红线**：100% 保留原段落里所有真实公司、数字、时间与一手信源，绝不凭空新增任何原文没有的数据或案例！\n"
+        "2. **彻底大白话减负**：把被点名的黑话和抽象词全部换成普通互联网产品/运营一听就懂的日常人话或类比（全篇陌生英文术语 ≤ 1 个）；\n"
+        "3. **抓回走神耳朵**：如果 `01_intro_1` 被点名，**必须保留「早上好，今天是X月X号，这里是 AI早高峰」的节目开场问候**，紧接着用最有反差感的上班族日常问句切入，绝不要和 `01_intro_2` 重复同一个例子；如果中段被点名，加入自然的转折抓手并点清「这对普通人/国内职场体验意味着什么」；\n"
+        "4. 每段重写严格保持 **155–205 个汉字**，零感叹号，保留原有章节衔接句（如第 4 条快讯结尾的「下面和我一起走进今天的轻解读时间」不可删）；\n"
+        '5. 返回严格 JSON：{"episode_title": "...", "episode_summary": "...", "listener_question": "...", "rewritten_segments": {"segment_id": "手术后新文本"}}'
+    )
+    try:
+        res = llm.complete_json(
+            system_prompt=PODCAST_WRITER_SYSTEM_PROMPT,
+            user_prompt=rewrite_prompt,
+            temperature=0.25,
+        )
+        new_title = scrub_spoken_text(str(res.get("episode_title") or ep_title), jargon_map=audience.jargon_plain_map)[:60]
+        new_summary = scrub_spoken_text(str(res.get("episode_summary") or ep_summary), jargon_map=audience.jargon_plain_map)[:240]
+        new_q = scrub_spoken_text(str(res.get("listener_question") or listener_question), jargon_map=audience.jargon_plain_map)[:120]
+        rewrites = res.get("rewritten_segments") or {}
+        new_segs: list[PodcastSegment] = []
+        rewritten_ids: list[str] = []
+        for s in segments:
+            if isinstance(rewrites, dict) and s.segment_id in rewrites:
+                cand = scrub_spoken_text(str(rewrites[s.segment_id] or ""), jargon_map=audience.jargon_plain_map)
+                if len(cand) >= 95:
+                    # Preserve iconic morning show greeting if 01_intro_1 was rewritten
+                    if s.segment_id == "01_intro_1" and "早上好" not in cand:
+                        m_greet = re.match(r"^(早上好[^。？！?!]{4,35}[。])", s.text)
+                        greet = m_greet.group(1) if m_greet else "早上好，这里是 AI早高峰。"
+                        cand = f"{greet}{cand}"
+                    # Preserve lower-half transition anchor if this was the last news segment
+                    if "轻解读" in s.text and "轻解读" not in cand:
+                        cand = cand.rstrip("。") + "。以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。"
+                    new_segs.append(s.model_copy(update={"text": cand}))
+                    rewritten_ids.append(s.segment_id)
+                    continue
+            new_segs.append(s)
+
+        report["applied"] = bool(rewritten_ids or (new_title and new_title != ep_title))
+        report["rewritten_segment_ids"] = rewritten_ids
+        logger.info(
+            "Persona A Surgical Rewrite complete: %d segments polished (%s) | title_changed=%s",
+            len(rewritten_ids),
+            ", ".join(rewritten_ids) or "none",
+            new_title != ep_title,
+        )
+        return new_title or ep_title, new_summary or ep_summary, new_q or listener_question, new_segs, report
+    except Exception as exc:
+        logger.warning("Persona A Surgical Rewrite skipped due to error: %s", exc)
+        return ep_title, ep_summary, listener_question, segments, report
+
+
 def generate_podcast_script_bundle(
     digest: DailyDigest,
     config: RuntimeConfig,
@@ -422,27 +794,37 @@ def generate_podcast_script_bundle(
     editor_llm: UnifiedLLMClient | None = None,
     enable_web_enrichment: bool = True,
 ) -> PodcastScriptBundle:
-    """Generate a true《声动早咖啡》-architecture morning podcast (~3,300-3,650 chars, ~10-11.5 min)
-    with deep article + HN comment enrichment, 14-day episode memory, optional hybrid flagship editor, and Critic loop."""
+    """Generate a Persona-A commuter《声动早咖啡》-architecture morning podcast (~3,300-3,650 chars, ~10-11.5 min)
+    with decoupled audience topic scoring, deep article + HN comment enrichment, 14-day episode memory,
+    optional hybrid flagship editor, deterministic Critic, and Virtual Commuter Persona Critic."""
     writer_llm = editor_llm or llm
+    audience = config.profile.podcast.audience
+    jargon_map = audience.jargon_plain_map
     show_title = config.profile.podcast.title.split("·")[0].strip()
     date_spoken = digest.date
     m_date = re.match(r"(\d{4})-(\d{2})-(\d{2})", digest.date)
     if m_date:
         date_spoken = f"{int(m_date.group(2))}月{int(m_date.group(3))}号"
 
-    news_entry, protagonist, secondary = _pick_deep_dive_and_news(digest)
+    news_entry, protagonist, secondary = _pick_deep_dive_and_news(digest, audience=audience)
 
-    # Deep-source top news items (real article bodies + HN comments + 14-day episode memory)
+    # Decouple podcast news order from R&D blog order BEFORE deep enrichment so top-6 commuter stories get full bodies!
+    ranked_news: list[NewsBriefItem] = (
+        rank_news_items_for_audience(news_entry.news_items, audience=audience)
+        if (news_entry and news_entry.news_items)
+        else []
+    )
+
+    # Deep-source top 6 Persona-A-ranked news items (real article bodies + HN comments + 14-day episode memory)
     enriched_news: dict[int, dict[str, Any]] = {}
-    if enable_web_enrichment and news_entry and news_entry.news_items:
+    if enable_web_enrichment and ranked_news:
         enriched_news = enrich_news_items_deep(
-            news_entry.news_items,
+            ranked_news,
             config.state_dir,
             digest.date,
             max_items=6,
         )
-    news_pool = _format_news_pool(news_entry, secondary, enriched_news=enriched_news)
+    news_pool = _format_news_pool(ranked_news, secondary, enriched_news=enriched_news, audience=audience)
 
     # Multi-source commercial/competitor/community + 14-day memory enrichment for the single Deep-Dive protagonist
     enrichment_block = ""
@@ -453,44 +835,52 @@ def generate_podcast_script_bundle(
         enrichment_sources = brief.total_sources + len(enriched_news)
 
     # ------------------------------------------------------------------
-    # Step 1: Upper Half — 4 High-Density News Briefs (2 LLM calls x 2 items so each item hits ~340-380 chars!)
+    # Step 1: Upper Half — 4 High-Density Persona-A News Briefs (2 LLM calls x 2 items, ~340-380 chars each)
     # ------------------------------------------------------------------
-    logger.info("Podcast Script [1/5]: Upper Half News Briefs 1–2 (声动早咖啡 dense 350-char format)...")
+    logger.info("Podcast Script [1/5]: Upper Half News Briefs 1–2 (Persona A commuter dense format)...")
     p_news_a = (
-        "模仿《声动早咖啡》上半场的商业科技动态板块，从下面素材中选出 **最重磅、最贴近大众和职场人的 2 条动态**（优先选不同的公司/主题，避免和稍后主解读主角撞车"
-        + (f"——主解读将专门深聊「{protagonist.zh_title}」，快讯尽量选其他重磅动态" if protagonist else "")
-        + "）。\n"
+        f"今天是 {digest.date}（{date_spoken}）。模仿《声动早咖啡》上半场的商业科技动态板块，面向「{audience.persona_name}（{audience.who}）」，"
+        "优先从下方**受众匹配分最高的前几条动态（N1–N4）**里选出 **最贴近职场人日常产品、隐私边界、大厂商业格局的 2 条动态**"
+        + (f"（主解读将专门深聊「{protagonist.zh_title}」，快讯尽量选其他重磅话题，不要撞车）" if protagonist else "")
+        + "。\n"
         "每条动态必须写成 **2 个连续语音段**（每段严格 165–195 字，合起来每条 **340–380 字**，信息饱满不注水）：\n"
-        "- 第 1 段：以 **6–12 字极简标题句**开头定锚，紧接着自然交代**一手信源**（如根据某媒体报道/某社区热议）、核心事实与关键数字；\n"
-        "- 第 2 段：严禁用「之所以引发如此高的关注，背景在于……」这类空话凑字！必须直接塞进下方提供的**原文具体硬核细节（例如团队人数、训练天数、起止年份、具体案例；注意英文 100T 是「一百万亿」不是一千亿！）**、**HN 一线工程师的尖锐吐槽**；如果下方跨期记忆高度贴合当前同一家公司的连续事件，最多自然带一句（整期快讯总共只用一次跨期回顾，不要每条都重复「熟悉节目的听众可能还有印象」）！\n"
-        "严禁编造素材以外的任何数字、公司或事件！严禁感叹号！\n\n"
-        f"素材：\n{news_pool[:5800]}\n\n"
+        "- 第 1 段：以 **6–12 字极简标题句**开头定锚，紧接着自然交代**一手信源**、核心事实与关键数字（注意今天已是 "
+        f"{digest.date}，已经生效的新规不要说成「明年生效」）；\n"
+        "- 第 2 段：严禁用「之所以引发如此高的关注，背景在于……」这类空话凑字！必须直接写入下方**原文具体细节（起止时间、人数、产品名、案例；注意英文 100T 是一百万亿不是一千亿）**与社区真实质疑，并用 1 句大白话点出「这对普通互联网职场人或国内用户有什么直接体感」；若命中同一家公司的 14 天跨期记忆可自然带一句（整期快讯最多用一次跨期回顾，绝不重复套话）！\n"
+        "严禁编造素材以外的任何数字、公司或事件！严禁工程师黑话与感叹号！\n\n"
+        f"素材：\n{news_pool[:6000]}\n\n"
         '返回严格 JSON：{"item1_topic": "8-14字主题名", "item1_segments": ["段1", "段2"], "item2_topic": "8-14字主题名", "item2_segments": ["段1", "段2"]}'
     )
     res_na = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_news_a, temperature=0.3)
-    n1_topic = scrub_spoken_text(str(res_na.get("item1_topic") or "热点动态一"))
-    n2_topic = scrub_spoken_text(str(res_na.get("item2_topic") or "热点动态二"))
-    n1_segs = _extract_segments(res_na, "item1_segments")[:2]
-    n2_segs = _extract_segments(res_na, "item2_segments")[:2]
+    n1_topic = scrub_spoken_text(str(res_na.get("item1_topic") or "热点动态一"), jargon_map=jargon_map)
+    n2_topic = scrub_spoken_text(str(res_na.get("item2_topic") or "热点动态二"), jargon_map=jargon_map)
+    n1_segs = _extract_segments(res_na, "item1_segments", jargon_map=jargon_map)[:2]
+    n2_segs = _extract_segments(res_na, "item2_segments", jargon_map=jargon_map)[:2]
 
+    used_callback_already = bool(re.search(r"(熟悉节目|前几天我们刚聊过|一月初我们刚聊过|去年年底我们聊过)", "".join(n1_segs + n2_segs)))
     logger.info("Podcast Script [2/5]: Upper Half News Briefs 3–4...")
     p_news_b = (
-        f"继续写《声动早咖啡》上半场的 **第 3 条和第 4 条**动态（绝对不要重复前面已写过的「{n1_topic}」和「{n2_topic}」"
+        f"今天是 {digest.date}（{date_spoken}）。继续写《声动早咖啡》上半场的 **第 3 条和第 4 条**动态（绝对不要重复前面已写过的「{n1_topic}」和「{n2_topic}」"
         + (f"，也不要和下半场主解读「{protagonist.zh_title}」重复" if protagonist else "")
-        + "）。\n"
+        + "）。优先从剩余的 N1–N6 高分大众消费/商业/法规/反差动态里挑，避开底层开发工具。\n"
         "同样每条动态写成 **2 个连续语音段**（每段严格 165–195 字，每条合起来 **340–380 字**）：\n"
-        "- 第 1 段：以 **6–12 字极简标题句**开头定锚，交代一手信源、核心事件与具体数字；\n"
-        "- 第 2 段：直接写入下方原文核心细节（具体项目名、时间、金额或数字）与 HN 评论区真实分歧，严禁写「指向同一个现实」「打在不同的行业痛点上」这类空洞 AI 总结体，也不要硬塞无关的往期回顾或重复「熟悉节目的听众可能还有印象」！\n"
-        "- **特别要求**：第 4 条的第 2 段最后一句，必须用《声动早咖啡》式自然过渡收尾：「以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。」\n"
-        "严禁编造素材以外的任何数字、公司或事件！严禁感叹号！\n\n"
-        f"素材：\n{news_pool[:5800]}\n\n"
+        f"- 第 1 段：以 **6–12 字极简标题句**开头定锚，交代一手信源、核心事件与具体数字（注意今天已是 {digest.date}，已经生效的新规不要说成「明年」）；\n"
+        "- 第 2 段：直接写入下方原文核心细节（具体项目名、时间、金额或数字；注意英文 100T 是一百万亿不是一千亿）与真实反方声音，顺手给出职场/产品人能听懂的一句话启发；严禁写「指向同一个现实」「打在不同的行业痛点上」等 AI 总结体！"
+        + (
+            "前面两条已经用过一次跨期回顾，**这两条严禁再出现「熟悉节目的听众」或往期回顾句式**！\n"
+            if used_callback_already
+            else "不要重复「熟悉节目的听众可能还有印象」套话！\n"
+        )
+        + "- **特别要求**：第 4 条的第 2 段最后一句，必须用《声动早咖啡》式自然过渡收尾：「以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。」\n"
+        "严禁编造素材以外的任何数字、公司或事件！严禁工程师黑话与感叹号！\n\n"
+        f"素材：\n{news_pool[:6000]}\n\n"
         '返回严格 JSON：{"item3_topic": "8-14字主题名", "item3_segments": ["段1", "段2"], "item4_topic": "8-14字主题名", "item4_segments": ["段1", "段2"]}'
     )
     res_nb = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_news_b, temperature=0.3)
-    n3_topic = scrub_spoken_text(str(res_nb.get("item3_topic") or "热点动态三"))
-    n4_topic = scrub_spoken_text(str(res_nb.get("item4_topic") or "热点动态四"))
-    n3_segs = _extract_segments(res_nb, "item3_segments")[:2]
-    n4_segs = _extract_segments(res_nb, "item4_segments")[:2]
+    n3_topic = scrub_spoken_text(str(res_nb.get("item3_topic") or "热点动态三"), jargon_map=jargon_map)
+    n4_topic = scrub_spoken_text(str(res_nb.get("item4_topic") or "热点动态四"), jargon_map=jargon_map)
+    n3_segs = _extract_segments(res_nb, "item3_segments", jargon_map=jargon_map)[:2]
+    n4_segs = _extract_segments(res_nb, "item4_segments", jargon_map=jargon_map)[:2]
 
     # ------------------------------------------------------------------
     # Step 2: Lower Half — Multi-Source Single-Protagonist Deep Dive (2 LLM calls x 4 segs = 8 segs, ~1,550 chars!)
@@ -508,37 +898,37 @@ def generate_podcast_script_bundle(
             enrichment_sources,
         )
         p_da = (
-            "现在进入下半场【今日轻解读】（全面学习《声动早咖啡》多信源剥洋葱写法：克制平实、数据扎实、因果严密、大众听得懂且真涨见识）。\n"
-            "请围绕下面这**唯一一个主角与话题**（可自然融合下方「多源交叉补充背景」里的真实外部信源、行业动态或社区讨论，但绝不编造任何素材外的数字），先写轻解读的**前半部分（共 4 段，每段严格 175–205 字）**：\n"
-            "- 第 1 段（欢迎切入 + 历史前情与反差）：自然说「欢迎来到今天的轻解读」，交代主角/公司的来龙去脉、一手访谈信源与最抓人的反常识事实或商业反差；\n"
-            "- 第 2 段（界定核心问题）：顺着前情往下挖，交代为什么这件事在当下特别反常、和普通人体验或行业现状有什么关系，引出核心设问；\n"
-            "- 第 3 段（清晰路标「第一点」/「原因之一」）：展开第一个核心维度，讲透具体做法、真实数字、人物原话与信源背景；\n"
-            "- 第 4 段（深化第一层机制）：补充这一维度里的具体案例或与大厂/同行的对比，让听众听出「原来如此」的恍然感（注意：不要提前写负面缺陷或局限，留到第 8 段集中展开）。\n"
+            f"现在进入下半场【今日轻解读】（写给早高峰通勤路上注意力 60% 的「{audience.persona_name}」，全面学习《声动早咖啡》剥洋葱写法：克制平实、数据扎实、大白话讲透商业逻辑与体验差异）。\n"
+            "请围绕下面这**唯一一个主角与话题**（可自然融合下方「多源深度补充档案」里的真实外部信源或社区讨论，绝不编造任何素材外的数字），先写轻解读的**前半部分（共 4 段，每段严格 175–205 字）**：\n"
+            "- 第 1 段（欢迎切入 + 生活场景与反差）：自然说「欢迎来到今天的轻解读」，先从通勤听众最熟悉的生活/产品体验切入，交代主角公司的来龙去脉、一手访谈信源与最反常识的商业反差；\n"
+            "- 第 2 段（界定核心问题）：顺着反差往下挖，用大白话交代为什么大厂和创业公司在路线选择上截然不同，引出核心设问；\n"
+            "- 第 3 段（清晰路标「第一点」/「原因之一」）：展开第一个核心维度，讲透具体做法、真实数字、人物原话（所有底层机制翻译成产品经理和普通用户一听就懂的体验语言，全篇陌生英文术语 ≤ 1 个）；\n"
+            "- 第 4 段（深化第一层机制）：补充这一维度里的具体案例或与大厂/同行的对比，加一个轻快的听觉微转折，让听众听出「原来如此」的恍然感（不要提前写负面缺陷，留到第 8 段集中展开）。\n"
             "铁律：100% 忠于下方素材，严禁编造数字或挪用无关公司！严禁感叹号和油腻网文词！\n\n"
             f"今日轻解读素材：\n{full_mat}\n\n"
             '返回严格 JSON：{"chapter_title": "10–18字有商业/产品吸引力的轻解读标题（拒绝学术腔）", "hook_question": "一句话反差悬念问题（给开场预告用）", "segments": ["段1", "段2", "段3", "段4"]}'
         )
         res_da = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_da, temperature=0.3)
-        deep_title = scrub_spoken_text(str(res_da.get("chapter_title") or deep_title))
-        deep_hook_fact = scrub_spoken_text(str(res_da.get("hook_question") or ""))
-        part_a = _extract_segments(res_da)[:4]
+        deep_title = scrub_spoken_text(str(res_da.get("chapter_title") or deep_title), jargon_map=jargon_map)
+        deep_hook_fact = scrub_spoken_text(str(res_da.get("hook_question") or ""), jargon_map=jargon_map)
+        part_a = _extract_segments(res_da, jargon_map=jargon_map)[:4]
 
         logger.info("Podcast Script [4/5]: Lower Half Deep Dive Part B (Pillar 2 + Pillar 3 + Counter-Perspective)...")
         a_summary = "\n".join(f"- 已讲第{i}段：{t}" for i, t in enumerate(part_a, 1))
         p_db = (
             f"紧接刚才轻解读《{deep_title}》的前 4 段，继续写**后半部分（共 4 段，每段严格 170–205 字，绝不超过 215 字）**。严禁重复前 4 段已经讲过的任何案例、数字或原话！\n"
             f"前 4 段已讲完整正文：\n{a_summary}\n\n"
-            "请按《声动早咖啡》的剥洋葱递进节奏完成这 4 段（如有合适的「多源交叉补充背景」信息，自然引用其信源增强立体感）：\n"
-            "- 第 5 段（清晰路标「第二点」/「原因之二」）：切入第二个核心机制或商业/产品打法，用素材里的具体事实、数字与大白话解释为什么这招管用；\n"
-            "- 第 6 段（深化第二层影响）：讲清这个做法如何改变了团队、用户或行业竞争格局，带出素材中鲜活的真实细节；\n"
+            "请按《声动早咖啡》的剥洋葱递进节奏完成这 4 段（面向早高峰通勤的科技/互联网职场人，全程说人话、零黑话）：\n"
+            "- 第 5 段（清晰路标「第二点」/「原因之二」）：切入第二个核心机制或商业/产品打法，用素材里的具体事实、数字与生活化大白话解释为什么这招管用；\n"
+            "- 第 6 段（深化第二层影响）：讲清这个做法如何改变了团队、用户或行业竞争格局，带出素材中鲜活的真实细节，给听众留下早上到公司能随口转述给同事的洞察；\n"
             "- 第 7 段（清晰路标「第三点」/「更深一层」）：展开第三个别人容易忽略的长期策略、生态博弈或资源倾斜真相；\n"
-            "- 第 8 段（必须补齐「不过，也有明显的挑战/反面例外」+ 国内从业者体感落点）：像《声动早咖啡》结尾客观指出反面例外一样，冷静点出这件事目前的局限、商业隐患或社区质疑（绝不编造数字），最后用 1–2 句自然拉回对国内开发者、产品人或普通用户的现实体感影响，彻底消灭广告感与隔层纱感！\n"
+            "- 第 8 段（必须补齐「不过，也有明显的挑战/反面例外」+ 国内职场/用户体感落点）：冷静点出这件事目前的局限、商业隐患或社区质疑（绝不编造数字），最后用 1–2 句自然拉回国内豆包、企业客服或普通上班族每天能感受到的现实变化，彻底消灭广告感与隔层纱感！\n"
             "铁律：100% 忠于下方素材，严禁编造素材里不存在的数字和故事！严禁感叹号和油腻抖机灵！\n\n"
             f"今日轻解读素材：\n{full_mat}\n\n"
             '返回严格 JSON：{"segments": ["段5", "段6", "段7", "段8"]}'
         )
         res_db = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_db, temperature=0.3)
-        part_b = _extract_segments(res_db)[:4]
+        part_b = _extract_segments(res_db, jargon_map=jargon_map)[:4]
         deep_segs = part_a + part_b
 
     # ------------------------------------------------------------------
@@ -554,32 +944,33 @@ def generate_podcast_script_bundle(
         f"轻解读开头：{(deep_segs[0] if deep_segs else '')[:140]}"
     )
     p_wrap = (
-        f"节目名：{show_title}，日期：{date_spoken}。\n"
+        f"节目名：{show_title}，日期：{date_spoken}，核心听众：{audience.persona_name}（{audience.who}）。\n"
         f"本期已经写好的完整主体如下：\n{recap}\n\n"
         "请严格按照《声动早咖啡》的风格，生成开场预告、结尾互动、Shownotes 评论钩子与单集元数据，输出严格 JSON：\n"
-        "1. `episode_title`：给小宇宙和网站列表看的单集标题（22–35 字，像《声动早咖啡》一样克制、有信息量、带具体公司/主角和反差疑问，绝不偏学术、绝不标题党、零感叹号）；\n"
-        "2. `episode_summary`：2–3 句简洁精准的单集简介（75–125 字，交代今天轻解读的核心反差 + 顺带提及上半场会聊到哪几家公司/动态）；\n"
-        "3. `listener_question`：1–2 句放在小宇宙 Shownotes 开头的极低门槛互动提问（35–75 字，紧贴普通听众日常生活或用 AI 习惯，让人忍不住想在评论区回复）；\n"
+        "1. `episode_title`：给小宇宙和网站列表看的单集标题（22–35 字，像《声动早咖啡》一样克制、有信息量、带具体产品/公司反差，让早高峰职场人一眼想点，绝不偏学术、零感叹号）；\n"
+        "2. `episode_summary`：2–3 句简洁精准的单集简介（75–125 字，交代今天轻解读的核心反差 + 顺带提及上半场会聊到哪几家公司/产品动态）；\n"
+        "3. `listener_question`：1–2 句放在小宇宙 Shownotes 开头的极低门槛互动提问（35–75 字，紧贴上班族日常用手机/录音笔/语音 AI 的真实体验，让人忍不住想在评论区回复）；\n"
         "4. `intro_segments`：开场白拆成 **2 段**（每段严格 145–175 字，合起来约 320 字）：\n"
-        "   - 第 1 段：亲切自然地问候「早上好，今天是{date_spoken}，这里是 {show_title}」，紧接着用 2 个干脆的具体问句预告上半场最抓人的两条动态（「今天节目的上半部分就会先来聊这些变化」）；\n"
+        f"   - 第 1 段：亲切自然地问候「早上好，今天是{date_spoken}，这里是 {show_title}」，前 20 秒立刻用 2 个贴近职场人生活/产品的反差问句勾住注意力（「今天节目的上半部分就会先来聊这些变化」）；\n"
         "   - 第 2 段：自然过渡到下半场的轻解读（用「而在节目的后半段，咱们会来聊聊……」），点出主角、抛出真实反差背景和那个让人好奇的核心疑问（「今天的轻解读就与此相关。在这之前，我们先来关注几条最新的 AI 商业与科技动态。」），绝不提前剧透答案；\n"
-        "5. `outro_text`：片尾收束（严格 115–150 字！先口播抛出上面那个贴近日常的互动问题，再自然说明本期完整一手访谈、论文和深度文字讲义都已整理在 Shownotes 和网站里，最后温暖平稳告别：「好了，这就是今天的 AI早高峰，我们明天一早再见。」）。\n"
+        "5. `outro_text`：片尾收束（严格 115–150 字！先口播抛出上面那个贴近日常的互动问题，再自然说明本期完整一手访谈和深度文字讲义都已整理在 Shownotes 和网站里，最后温暖平稳告别：「好了，这就是今天的 AI早高峰，我们明天一早再见。」）。\n"
         "铁律：严禁感叹号，严禁念域名拼写，严禁鸡汤大道理，严禁编造素材里没有的事实！\n"
         '返回严格 JSON：{"episode_title": "...", "episode_summary": "...", "listener_question": "...", "intro_segments": ["开场1", "开场2"], "outro_text": "..."}'
     )
     res_wrap = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_wrap, temperature=0.3)
 
-    ep_title = scrub_spoken_text(str(res_wrap.get("episode_title") or f"{date_spoken} {deep_title}"))[:60]
-    ep_summary = scrub_spoken_text(str(res_wrap.get("episode_summary") or digest.editorial_overview))[:240]
-    listener_q = scrub_spoken_text(str(res_wrap.get("listener_question") or ""))[:120]
-    intro_segs = _extract_segments(res_wrap, "intro_segments")[:2]
+    ep_title = scrub_spoken_text(str(res_wrap.get("episode_title") or f"{date_spoken} {deep_title}"), jargon_map=jargon_map)[:60]
+    ep_summary = scrub_spoken_text(str(res_wrap.get("episode_summary") or digest.editorial_overview), jargon_map=jargon_map)[:240]
+    listener_q = scrub_spoken_text(str(res_wrap.get("listener_question") or ""), jargon_map=jargon_map)[:120]
+    intro_segs = _extract_segments(res_wrap, "intro_segments", jargon_map=jargon_map)[:2]
     if not intro_segs:
         intro_segs = [f"早上好，今天是{date_spoken}，这里是 {show_title}。欢迎和我们一起轻松同步全球 AI 商业与技术进展。"]
     outro_text = scrub_spoken_text(
         str(
             res_wrap.get("outro_text")
             or "本期聊到的原始访谈、参考报道和完整中文精读讲义，都已经整理在 Shownotes 和网站里了。好了，这就是今天的 AI早高峰，我们明天一早再见。"
-        )
+        ),
+        jargon_map=jargon_map,
     )
 
     # ------------------------------------------------------------------
@@ -661,23 +1052,59 @@ def generate_podcast_script_bundle(
     )
 
     # ------------------------------------------------------------------
-    # Step 4: Automated Quantitative Audit + 1-Round Targeted Editorial Critic Loop
+    # Step 4: Deterministic Quantitative Audit + Targeted Editorial Critic
     # ------------------------------------------------------------------
-    audit = audit_podcast_script(ep_title, all_segments)
+    audit = audit_podcast_script(
+        ep_title,
+        all_segments,
+        max_unfamiliar_terms=audience.max_unfamiliar_terms_per_episode,
+    )
     audit["multi_source_enrichment_hits"] = enrichment_sources
     if not audit["passed"]:
         ep_title, ep_summary, listener_q, all_segments = _critic_polish_script(
-            ep_title, ep_summary, listener_q, all_segments, audit, writer_llm
+            ep_title,
+            ep_summary,
+            listener_q,
+            all_segments,
+            audit,
+            writer_llm,
+            jargon_map=jargon_map,
         )
-        audit = audit_podcast_script(ep_title, all_segments)
+        audit = audit_podcast_script(
+            ep_title,
+            all_segments,
+            max_unfamiliar_terms=audience.max_unfamiliar_terms_per_episode,
+        )
         audit["multi_source_enrichment_hits"] = enrichment_sources
         audit["critic_polished"] = True
     else:
         audit["critic_polished"] = False
 
+    # ------------------------------------------------------------------
+    # Step 5: Virtual Target-Listener Blind Audit (Persona A Commuter Critic)
+    # ------------------------------------------------------------------
+    ep_title, ep_summary, listener_q, all_segments, persona_report = _persona_commuter_critic(
+        ep_title,
+        ep_summary,
+        listener_q,
+        all_segments,
+        audience,
+        writer_llm,
+    )
+    if persona_report.get("applied"):
+        audit = audit_podcast_script(
+            ep_title,
+            all_segments,
+            max_unfamiliar_terms=audience.max_unfamiliar_terms_per_episode,
+        )
+        audit["multi_source_enrichment_hits"] = enrichment_sources
+        audit["critic_polished"] = True
+    audit["persona_critic"] = persona_report
+
     logger.info(
-        "Podcast script complete (声动早咖啡 dense + multi-source + critic): %d segs, %d chars (est %.1f min) | "
-        "facts=%.1f/1k logic=%.1f/1k sources=%d cliches=%d enrich=%d passed=%s | %s",
+        "Podcast script complete (Persona A + 声动早咖啡 + multi-source + commuter critic): "
+        "%d segs, %d chars (est %.1f min) | facts=%.1f/1k logic=%.1f/1k sources=%d cliches=%d "
+        "jargon=%d commuter=%.1f enrich=%d passed=%s | %s",
         len(all_segments),
         audit["total_chars"],
         audit["total_chars"] / 310.0,
@@ -685,6 +1112,8 @@ def generate_podcast_script_bundle(
         audit["logic_density_per_1k"],
         audit["source_attributions"],
         audit["cliche_count"],
+        len(audit.get("unexplained_jargon") or []),
+        float(persona_report.get("initial_score") or 0.0),
         enrichment_sources,
         audit["passed"],
         ep_title,

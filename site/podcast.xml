@@ -9,7 +9,7 @@
     <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
     <language>zh-cn</language>
     <copyright>Copyright &#xA9; 2027 AI早高峰</copyright>
-    <lastBuildDate>Sat, 02 Jan 2027 05:46:23 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 08:36:34 +0000</lastBuildDate>
     <description>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</description>
     <itunes:subtitle>每天 10 分钟，像喝早咖啡一样轻松听懂全球 AI 圈的新鲜故事</itunes:subtitle>
     <itunes:summary>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</itunes:summary>
@@ -28,21 +28,21 @@
     </image>
     <itunes:category text="Technology" />
     <item>
-      <title>4人60天训出2.66万亿开源模型，为什么语音AI反被大厂集体忽视？</title>
+      <title>实验室都在卷写代码，谁管你打电话时那五秒尴尬</title>
       <link>https://blog.vinividivici.top/</link>
       <guid isPermaLink="false">ai-signal-daily-ep-005-2027-01-02</guid>
-      <pubDate>Sat, 02 Jan 2027 05:46:23 +0000</pubDate>
-      <description><![CDATA[xAI 推出 11 天训完 100 万亿 token 的 Grok 5，4 人团队 60 天开源 2.66 万亿参数模型，Anthropic 承认长达两年半向第三方错发聊天标题。下半场轻解读聊透实时语音 AI 的反差：巨头把算力全押写代码，语音赛道却靠即将停服的老模型撑着，背后藏着什么商业逻辑？]]></description>
-      <content:encoded><![CDATA[<p>xAI 推出 11 天训完 100 万亿 token 的 Grok 5，4 人团队 60 天开源 2.66 万亿参数模型，Anthropic 承认长达两年半向第三方错发聊天标题。下半场轻解读聊透实时语音 AI 的反差：巨头把算力全押写代码，语音赛道却靠即将停服的老模型撑着，背后藏着什么商业逻辑？</p>
-<p><strong>💬 今日互动：</strong>你平时用 AI 语音助手或者智能客服打电话时，有没有被它的反应慢半拍、或者抢着打断说话劝退过？ 欢迎在评论区和我们一起聊聊。</p>
+      <pubDate>Sat, 02 Jan 2027 08:36:34 +0000</pubDate>
+      <description><![CDATA[Plaud录音笔被曝数据泄露，云端隐私不再是小事；TechCrunch盘点AI坟场，烧钱不等于活下来。轻解读部分聚焦Pipecat创始人Kwindla Hultman Kramer的观察：大模型实验室全力押注代码生成，语音Agent的延迟、打断和多轮可靠性谁来管？]]></description>
+      <content:encoded><![CDATA[<p>Plaud录音笔被曝数据泄露，云端隐私不再是小事；TechCrunch盘点AI坟场，烧钱不等于活下来。轻解读部分聚焦Pipecat创始人Kwindla Hultman Kramer的观察：大模型实验室全力押注代码生成，语音Agent的延迟、打断和多轮可靠性谁来管？</p>
+<p><strong>💬 今日互动：</strong>你上一次用语音助手或者AI录音功能，有没有被它突然的沉默或者答非所问尴尬到过？评论区说说你的经历。 欢迎在评论区和我们一起聊聊。</p>
 <p><strong>本期时间轴（点击空降）</strong></p><ul>
 <li>00:00 早安开场与本期看点</li>
-<li>01:04 上半场速览 · xAI 发布 Grok 5 引爆社区</li>
-<li>02:06 快讯 · Anthropic 两年半错发用户数据风波</li>
-<li>03:08 快讯 · 4人60天开源2.66万亿参数模型</li>
-<li>04:11 快讯 · 美国多州 AI 新规正式落地</li>
-<li>05:19 深度轻解读 · 为什么语音 AI 被大厂集体忽视</li>
-<li>10:03 尾声互动与延伸阅读</li>
+<li>01:05 上半场速览 · AI录音笔泄露，云端数据不再是私事</li>
+<li>02:12 快讯 · AI坟场清单，烧钱不等于活下来</li>
+<li>03:16 快讯 · 多州 AI 新规元旦正式生效</li>
+<li>04:26 快讯 · Grok 5发布，HN近1200分</li>
+<li>05:46 深度轻解读 · 语音AI的快慢之争：为什么实验室不关心你的延迟</li>
+<li>10:19 尾声互动与延伸阅读</li>
 </ul>
 <p><strong>本期延伸阅读与一手信源</strong></p><ul>
 <li>[本日 AI 要闻] <a href="https://spacexsi.com/news/grok-5">Grok 5 与 2.66T 开源模型发布，Anthropic 数据外泄引隐私争议</a>（聚合 19 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>
@@ -50,11 +50,11 @@
 <li>[大佬思想 &amp; 创业方向] <a href="https://latent.space/p/dailygram">Deepgram 创始人聊实时语音 AI 架构：快循环、Pipecat 与实验室优先级</a>（YouTube 7.0k 播放 · 183 赞）</li>
 </ul>
 <p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
-      <enclosure url="https://blog.vinividivici.top/audio/episodes/2027-01-02-5272da4f.mp3" length="10092227" type="audio/mpeg" />
-      <itunes:title>4人60天训出2.66万亿开源模型，为什么语音AI反被大厂集体忽视？</itunes:title>
+      <enclosure url="https://blog.vinividivici.top/audio/episodes/2027-01-02-1e185a2c.mp3" length="10340059" type="audio/mpeg" />
+      <itunes:title>实验室都在卷写代码，谁管你打电话时那五秒尴尬</itunes:title>
       <itunes:author>AI早高峰</itunes:author>
-      <itunes:summary>xAI 推出 11 天训完 100 万亿 token 的 Grok 5，4 人团队 60 天开源 2.66 万亿参数模型，Anthropic 承认长达两年半向第三方错发聊天标题。下半场轻解读聊透实时语音 AI 的反差：巨头把算力全押写代码，语音赛道却靠即将停服的老模型撑着，背后藏着什么商业逻辑？</itunes:summary>
-      <itunes:duration>10:31</itunes:duration>
+      <itunes:summary>Plaud录音笔被曝数据泄露，云端隐私不再是小事；TechCrunch盘点AI坟场，烧钱不等于活下来。轻解读部分聚焦Pipecat创始人Kwindla Hultman Kramer的观察：大模型实验室全力押注代码生成，语音Agent的延迟、打断和多轮可靠性谁来管？</itunes:summary>
+      <itunes:duration>10:46</itunes:duration>
       <itunes:episode>5</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:explicit>false</itunes:explicit>

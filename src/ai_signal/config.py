@@ -104,6 +104,29 @@ class UserFeedbackConfig(BaseModel):
     blocked_keywords: list[str] = Field(default_factory=list)
 
 
+class PodcastAudienceConfig(BaseModel):
+    persona_id: str = "persona_a_tech_commuter"
+    persona_name: str = "科技与互联网泛职场通勤族"
+    who: str = "26–38 岁产品经理、运营、设计师、投资人、业务负责人与非 AI 算法方向的互联网从业者"
+    listening_scenario: str = (
+        "工作日早高峰地铁、洗漱或开车时的 10 分钟伴随收听"
+        "（注意力约 60%，不能回看，极易因抽象黑话或平铺直叙走神）"
+    )
+    core_needs: list[str] = Field(
+        default_factory=lambda: [
+            "这事跟我手头用的产品、工作流、饭碗或所在行业有什么直接关系？",
+            "早上到公司和老板或同事闲聊时，我能顺口抛出一句什么高含金量的观察（社交货币）？",
+            "海外发生的变化，落到国内产品生态（豆包、DeepSeek、Kimi、微信、字节、国内职场）意味着什么？",
+        ]
+    )
+    max_unfamiliar_terms_per_episode: int = 1
+    enable_persona_critic: bool = True
+    persona_critic_min_score: float = 8.2
+    boost_signals: list[str] = Field(default_factory=list)
+    demote_signals: list[str] = Field(default_factory=list)
+    jargon_plain_map: dict[str, str] = Field(default_factory=dict)
+
+
 class PodcastConfig(BaseModel):
     title: str = "AI Signal Daily · 每日 AI 信号"
     subtitle: str = "写给一线 Builders 与聪明听众的每日 15 分钟硬核 AI 播客"
@@ -127,6 +150,7 @@ class PodcastConfig(BaseModel):
     target_minutes: int = 16
     batch_segments_per_worker: int = 3
     mlx_cache_limit_mb: int = 256
+    audience: PodcastAudienceConfig = Field(default_factory=PodcastAudienceConfig)
 
 
 class ProfileConfig(BaseModel):

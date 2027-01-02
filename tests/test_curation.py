@@ -490,3 +490,114 @@ def test_commercial_protagonist_ranking_auditor_and_researcher(tmp_path: Path) -
     )
     assert summary_audit["summary_speak_count"] >= 2
     assert any(x.startswith("ai_summary_speak:") for x in summary_audit["issues"])
+
+
+def test_persona_a_news_ranking_jargon_and_commuter_critic() -> None:
+    from ai_signal.models import NewsBriefItem, PodcastSegment
+    from ai_signal.podcast.scriptwriter import (
+        _persona_commuter_critic,
+        audit_podcast_script,
+        rank_news_items_for_audience,
+        scrub_spoken_text,
+    )
+
+    cfg = load_config(ROOT)
+    audience = cfg.profile.podcast.audience
+    assert audience.persona_id == "persona_a_tech_commuter"
+
+    # 1. Verify Chinese-adjacent .ai domain TTS fix + plain-Chinese jargon replacement
+    cleaned = scrub_spoken_text(
+        "平台Character.ai和River.ai把MFU做到57%，并自研ASIC替代WebAssembly，同时压低首token延迟！",
+        jargon_map=audience.jargon_plain_map,
+    )
+    assert "Character点AI" in cleaned and "River点AI" in cleaned
+    assert "MFU" not in cleaned and "显卡实际干活效率" in cleaned
+    assert "ASIC" not in cleaned and "自研专用算力芯片" in cleaned
+    assert "WebAssembly" not in cleaned and "！" not in cleaned
+    assert "首token延迟" not in cleaned and "开口第一句的等待延迟" in cleaned
+
+    # 2. Verify Persona A decouples podcast news ranking from dev-plumbing blog items
+    items = [
+        NewsBriefItem(
+            category="开源与工具",
+            headline="unkernel：把真正的 Linux 内核编译成 WebAssembly",
+            summary="将完整 Linux 内核编译为 WebAssembly 在浏览器中运行。",
+            url="https://example.com/unkernel",
+            source_name="Simon Willison",
+        ),
+        NewsBriefItem(
+            category="产业与动态",
+            headline="Plaud AI 录音笔被曝数据泄露，用户录音和转写文本可被外部访问",
+            summary="热门 AI 录音硬件发生数据泄露，黑客获取了用户录音、转写文本和 AI 摘要。",
+            url="https://example.com/plaud",
+            source_name="The Verge AI",
+        ),
+        NewsBriefItem(
+            category="产业与动态",
+            headline="TechCrunch 盘点 AI 坟场：Apple Siri、OpenAI 超级应用等未达预期项目",
+            summary="收录了 Apple 反复跳票的 Siri AI、OpenAI 超级应用等关停项目。",
+            url="https://example.com/graveyard",
+            source_name="TechCrunch AI",
+        ),
+    ]
+    ranked = rank_news_items_for_audience(items, audience=audience)
+    assert "unkernel" not in ranked[0].headline
+    assert "unkernel" not in ranked[1].headline
+    assert ranked[-1].headline.startswith("unkernel")
+
+    # 3. Verify unexplained jargon detection in deterministic audit
+    jargon_audit = audit_podcast_script(
+        "大厂商业动态",
+        [PodcastSegment(segment_id="02_news_n1_1", text="团队优化了 MFU 和 KV Cache，并采用 LoRA 微调。")],
+        max_unfamiliar_terms=1,
+    )
+    assert len(jargon_audit["unexplained_jargon"]) >= 3
+    assert any(x.startswith("unexplained_jargon:") for x in jargon_audit["issues"])
+
+    # 4. Verify Virtual Commuter Persona Critic triggers surgical rewrite when score < threshold
+    class _FakeCommuterLLM:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def complete_json(self, *, system_prompt: str, user_prompt: str, temperature: float = 0.25) -> dict:
+            self.calls += 1
+            if self.calls == 1:
+                return {
+                    "commuter_score": 7.4,
+                    "first_45s_drop_risk": "开场太像新闻联播",
+                    "zone_out_segments": ["02_news_n1_2"],
+                    "unexplained_jargon": ["MFU"],
+                    "one_sentence_takeaway": "AI 录音笔和聊天工具接连泄密提醒职场人，买 AI 工具先看隐私边界。",
+                    "title_feedback": "",
+                    "segment_notes": {"01_intro_1": "先抛录音笔泄密的反差问句"},
+                }
+            return {
+                "episode_title": "热门 AI 录音笔和 Claude 接连泄密，大厂扎堆写代码反把语音机会留给谁？",
+                "episode_summary": "本期拆解 Plaud 录音笔与 Claude 隐私风波，深聊实时语音 AI 商业窗口。",
+                "listener_question": "开会时你会放心把录音交给 AI 录音笔上传云端吗？",
+                "rewritten_segments": {
+                    "01_intro_1": (
+                        "早上好，今天是1月2号，这里是 AI早高峰。你平时开会是不是也爱用 AI 录音笔一键转文字？"
+                        "但就在最近，市面上最火的独立 AI 录音笔品牌 Plaud 被曝出用户录音和转写文本泄露，"
+                        "连一向主打安全的 Anthropic 也被曝出两年半里一直在往外发聊天标题，今天节目的上半部分咱们就先来聊这些跟职场人息息相关的变化。"
+                    )
+                },
+            }
+
+    segs = [
+        PodcastSegment(segment_id="01_intro_1", text="早上好，今天是1月2号，这里是 AI早高峰。今天我们来看几条科技新闻。"),
+        PodcastSegment(
+            segment_id="02_news_n1_2",
+            text="团队把 MFU 提升到了百分之五十七，下面和我一起走进今天的轻解读时间。",
+        ),
+    ]
+    fake_llm = _FakeCommuterLLM()
+    new_title, _, _, new_segs, report = _persona_commuter_critic(
+        "原标题", "原简介", "原问题", segs, audience, fake_llm  # type: ignore[arg-type]
+    )
+    assert fake_llm.calls == 2
+    assert report["applied"] is True
+    assert "01_intro_1" in report["rewritten_segment_ids"]
+    assert "Plaud" in new_segs[0].text
+    assert "录音笔" in new_title
+    assert "录音笔" in report["one_sentence_takeaway"]
