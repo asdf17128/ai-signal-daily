@@ -256,6 +256,11 @@ class RuntimeConfig(BaseModel):
     llm_timeout: float = 120.0
     llm_use_json_mode: bool = True
     llm_extra_body: dict[str, Any] = Field(default_factory=dict)
+    # Optional hybrid flagship editor model used ONLY for final podcast writing/editorial polish (~1 call/day)
+    podcast_editor_provider: str = ""
+    podcast_editor_api_key: str = ""
+    podcast_editor_model: str = ""
+    podcast_editor_base_url: str = ""
     youtube_api_key: str = ""
     x_bearer_token: str = ""
     ytdlp_cookies_from_browser: str = ""
@@ -277,6 +282,14 @@ class RuntimeConfig(BaseModel):
             self.llm_provider in ("openai", "openai_compatible", "deepseek", "openrouter", "local")
             and is_local_url(self.llm_base_url)
         )
+
+    @property
+    def podcast_editor_configured(self) -> bool:
+        if not (self.podcast_editor_provider and self.podcast_editor_model):
+            return False
+        if self.podcast_editor_api_key:
+            return True
+        return is_local_url(self.podcast_editor_base_url)
 
 
 def _parse_bool_env(name: str, default: bool) -> bool:
@@ -363,6 +376,10 @@ def load_config(root_dir: str | Path | None = None) -> RuntimeConfig:
         llm_timeout=llm_timeout,
         llm_use_json_mode=llm_use_json_mode,
         llm_extra_body=llm_extra_body,
+        podcast_editor_provider=os.getenv("LLM_PODCAST_EDITOR_PROVIDER", "").strip().lower(),
+        podcast_editor_api_key=os.getenv("LLM_PODCAST_EDITOR_API_KEY", "").strip(),
+        podcast_editor_model=os.getenv("LLM_PODCAST_EDITOR_MODEL", "").strip(),
+        podcast_editor_base_url=os.getenv("LLM_PODCAST_EDITOR_BASE_URL", "").strip(),
         youtube_api_key=os.getenv("YOUTUBE_API_KEY", "").strip(),
         x_bearer_token=os.getenv("X_BEARER_TOKEN", "").strip(),
         ytdlp_cookies_from_browser=os.getenv("YTDLP_COOKIES_FROM_BROWSER", "").strip(),

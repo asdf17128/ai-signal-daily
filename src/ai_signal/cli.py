@@ -104,6 +104,19 @@ def _build_llm_client(config) -> UnifiedLLMClient:
     )
 
 
+def _build_podcast_editor_client(config) -> UnifiedLLMClient | None:
+    if not config.podcast_editor_configured:
+        return None
+    return UnifiedLLMClient(
+        provider=config.podcast_editor_provider,
+        api_key=config.podcast_editor_api_key or config.llm_api_key,
+        model=config.podcast_editor_model,
+        base_url=config.podcast_editor_base_url,
+        timeout=config.llm_timeout,
+        use_json_mode=True,
+    )
+
+
 def cmd_podcast(args: argparse.Namespace) -> int:
     config = load_config(args.root)
     store = StateStore(config.state_dir)
@@ -147,15 +160,19 @@ def cmd_podcast(args: argparse.Namespace) -> int:
             print("LLM is not configured; cannot write podcast script.", file=sys.stderr)
             return 1
         llm = _build_llm_client(config)
+        editor_llm = _build_podcast_editor_client(config)
         try:
             bundle = generate_podcast_script_bundle(
                 digest,
                 config,
                 llm,
+                editor_llm=editor_llm,
                 enable_web_enrichment=not getattr(args, "no_enrich", False),
             )
         finally:
             llm.close()
+            if editor_llm is not None:
+                editor_llm.close()
         ep_title = bundle.episode_title
         ep_summary = bundle.episode_summary
         listener_q = bundle.listener_question

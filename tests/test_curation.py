@@ -472,3 +472,21 @@ def test_commercial_protagonist_ranking_auditor_and_researcher(tmp_path: Path) -
     assert promo_file.exists()
     content = promo_file.read_text(encoding="utf-8")
     assert "即刻 / X" in content and "小红书 3 图卡片文案" in content and "朋友圈极简推荐语" in content
+
+    # Verify 14-day cross-episode memory recall & AI summary-speak detector
+    from ai_signal.podcast.researcher import recall_episode_memory
+
+    mem_hits = recall_episode_memory(["Anthropic"], ROOT / "state", "2027-01-02", lookback_days=14)
+    assert len(mem_hits) >= 1 and any("anthropic" in h.lower() for h in mem_hits)
+
+    summary_audit = audit_podcast_script(
+        "大厂动态",
+        [
+            PodcastSegment(
+                segment_id="02_news_n1_2",
+                text="之所以引发如此高的关注，背景在于模型竞争白热化。两件事指向同一个现实，打在不同的行业痛点上。",
+            )
+        ],
+    )
+    assert summary_audit["summary_speak_count"] >= 2
+    assert any(x.startswith("ai_summary_speak:") for x in summary_audit["issues"])
