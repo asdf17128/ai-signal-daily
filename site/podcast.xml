@@ -9,7 +9,7 @@
     <atom:link href="https://blog.vinividivici.top/podcast.xml" rel="self" type="application/rss+xml" />
     <language>zh-cn</language>
     <copyright>Copyright &#xA9; 2027 AI早高峰</copyright>
-    <lastBuildDate>Sat, 02 Jan 2027 13:41:08 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 14:18:35 +0000</lastBuildDate>
     <description>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</description>
     <itunes:subtitle>每天 10 分钟，像喝早咖啡一样轻松听懂全球 AI 圈的新鲜故事</itunes:subtitle>
     <itunes:summary>每天早晨 10 分钟，用讲故事的方式陪你逛一遍全球 AI 圈最值得知道的新鲜事、硅谷创业真相与实用前沿进展。 不说晦涩黑话，不念厂商通稿，专业又接地气，让你通勤路上轻松听完、越听越清醒。</itunes:summary>
@@ -28,21 +28,21 @@
     </image>
     <itunes:category text="Technology" />
     <item>
-      <title>你的 AI 录音笔正在别人云端外泄，三家 AI 巨头为何同时翻车？</title>
+      <title>卖超五亿美元的 AI 录音笔数据外泄，三家 AI 巨头为何同时踩中隐私红线？</title>
       <link>https://blog.vinividivici.top/</link>
       <guid isPermaLink="false">ai-signal-daily-ep-005-2027-01-02</guid>
-      <pubDate>Sat, 02 Jan 2027 13:41:08 +0000</pubDate>
-      <description><![CDATA[Plaud 录音笔被曝数据泄露，黑客拿走用户录音与 AI 摘要；Anthropic 和 OpenAI 也各自被翻出后台静默传数据的旧账。上半场同步 AI 项目坟场清单、Grok 5 开放测试、多州 AI 新规生效，以及四人团队六十天训出 2.66 万亿开源模型的反差消息。今天早高峰深聊，我们一起看看 AI 工具背后的数据信任底线。]]></description>
-      <content:encoded><![CDATA[<p>Plaud 录音笔被曝数据泄露，黑客拿走用户录音与 AI 摘要；Anthropic 和 OpenAI 也各自被翻出后台静默传数据的旧账。上半场同步 AI 项目坟场清单、Grok 5 开放测试、多州 AI 新规生效，以及四人团队六十天训出 2.66 万亿开源模型的反差消息。今天早高峰深聊，我们一起看看 AI 工具背后的数据信任底线。</p>
-<p><strong>💬 今日互动：</strong>你每天开会用的AI录音笔、AI助手或者手机里的语音转文字，有没有想过数据到底存在哪里？评论区说说你最常依赖的AI工具，以及你对它数据安全性的真实感受。 欢迎在评论区和我们一起聊聊。</p>
+      <pubDate>Sat, 02 Jan 2027 14:18:35 +0000</pubDate>
+      <description><![CDATA[上半场四条新闻速览：TechCrunch 更新 AI 项目坟场清单、xAI 放出 Grok 5 测试版、美国多个州 AI 新规生效、四人团队六十天训出 2.66 万亿开源模型。下半场早高峰深聊聚焦 Plaud 录音笔泄密、Anthropic 两年半误传聊天标题与 OpenAI 编程工具后台传代码三起并发风波。]]></description>
+      <content:encoded><![CDATA[<p>上半场四条新闻速览：TechCrunch 更新 AI 项目坟场清单、xAI 放出 Grok 5 测试版、美国多个州 AI 新规生效、四人团队六十天训出 2.66 万亿开源模型。下半场早高峰深聊聚焦 Plaud 录音笔泄密、Anthropic 两年半误传聊天标题与 OpenAI 编程工具后台传代码三起并发风波。</p>
+<p><strong>💬 今日互动：</strong>你手机里的AI应用，有没有哪个你从来不看它的隐私协议就直接点了同意的？评论区说说你最信任和最不信任的AI工具分别是哪个。 欢迎在评论区和我们一起聊聊。</p>
 <p><strong>本期时间轴（点击空降）</strong></p><ul>
 <li>00:00 早安开场与本期看点</li>
-<li>00:57 上半场速览 · AI坟场盘点：烧钱不等于活下来</li>
-<li>01:56 快讯 · Grok 5发布，HN近一千两百分</li>
-<li>02:51 快讯 · 多州AI新规今天正式生效</li>
-<li>03:42 快讯 · 四人团队六十天训出超大模型</li>
-<li>04:40 早高峰深聊 · 你的会议录音，到底存在了谁的云端？</li>
-<li>09:33 尾声互动与延伸阅读</li>
+<li>00:38 上半场速览 · AI坟场盘点：谁在高速迭代中被砍</li>
+<li>01:24 快讯 · xAI发布Grok 5引爆社区讨论</li>
+<li>02:10 快讯 · 美国多个州AI新规今天正式生效</li>
+<li>02:51 快讯 · 四人六十天训出超大开源模型</li>
+<li>03:46 早高峰深聊 · AI偷偷收数据，你的底线在哪</li>
+<li>08:26 尾声互动与延伸阅读</li>
 </ul>
 <p><strong>本期延伸阅读与一手信源</strong></p><ul>
 <li>[本日 AI 要闻] <a href="https://spacexsi.com/news/grok-5">Grok 5 与 2.66T 开源模型发布，Anthropic 数据外泄引隐私争议</a>（聚合 19 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>
@@ -50,11 +50,11 @@
 <li>[大佬思想 &amp; 创业方向] <a href="https://latent.space/p/dailygram">Deepgram 创始人聊实时语音 AI 架构：快循环、Pipecat 与实验室优先级</a>（YouTube 7.0k 播放 · 183 赞）</li>
 </ul>
 <p>完整图文精读讲义、对比矩阵与自测题：<a href="https://blog.vinividivici.top">https://blog.vinividivici.top</a></p>]]></content:encoded>
-      <enclosure url="https://blog.vinividivici.top/audio/episodes/2027-01-02-1a7ce935.mp3" length="9609483" type="audio/mpeg" />
-      <itunes:title>你的 AI 录音笔正在别人云端外泄，三家 AI 巨头为何同时翻车？</itunes:title>
+      <enclosure url="https://blog.vinividivici.top/audio/episodes/2027-01-02-58a7d357.mp3" length="8510683" type="audio/mpeg" />
+      <itunes:title>卖超五亿美元的 AI 录音笔数据外泄，三家 AI 巨头为何同时踩中隐私红线？</itunes:title>
       <itunes:author>AI早高峰</itunes:author>
-      <itunes:summary>Plaud 录音笔被曝数据泄露，黑客拿走用户录音与 AI 摘要；Anthropic 和 OpenAI 也各自被翻出后台静默传数据的旧账。上半场同步 AI 项目坟场清单、Grok 5 开放测试、多州 AI 新规生效，以及四人团队六十天训出 2.66 万亿开源模型的反差消息。今天早高峰深聊，我们一起看看 AI 工具背后的数据信任底线。</itunes:summary>
-      <itunes:duration>10:01</itunes:duration>
+      <itunes:summary>上半场四条新闻速览：TechCrunch 更新 AI 项目坟场清单、xAI 放出 Grok 5 测试版、美国多个州 AI 新规生效、四人团队六十天训出 2.66 万亿开源模型。下半场早高峰深聊聚焦 Plaud 录音笔泄密、Anthropic 两年半误传聊天标题与 OpenAI 编程工具后台传代码三起并发风波。</itunes:summary>
+      <itunes:duration>08:52</itunes:duration>
       <itunes:episode>5</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
       <itunes:explicit>false</itunes:explicit>

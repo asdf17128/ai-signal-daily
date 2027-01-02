@@ -24,12 +24,15 @@ podcast:
   tts_model: "mlx-community/VoxCPM2-8bit"
   ref_audio_path: "voice_ref/host_ref_clean13s.wav"
   ref_text: "你可以顺手听听这套音效的感觉，等你那段十五秒原声放到目录报告给我，我就直接把你的克隆原声和这个转场的效果直接放在里面。"
-  target_minutes: 11
+  prompt_audio_path: "voice_ref/host_studio_anchor.wav"
+  prompt_text: "早上好，今天是1月2号，这里是 AI早高峰。你平时开会是不是也用过 AI 录音笔一键转文字？最近市面上最火的独立 AI 录音硬件 Plaud 被曝出用户录音和转写文本泄露，云端存的会议记录还算不算私事？"
+  target_minutes: 10
   batch_segments_per_worker: 3
   mlx_cache_limit_mb: 256
-  tts_cfg_value: 1.88
+  tts_cfg_value: 2.0
   tts_inference_timesteps: 24
-  tts_use_controllable_cloning: true
+  tts_seed: 42
+  tts_use_controllable_cloning: false
   tts_instruct_upper: "语速稍快，声音干净明亮，语气轻松有精神、带一点聊天式的停顿和重音变化，像优质晨间商业播客"
   tts_instruct_lower: "语速轻快自然，吐字清晰，像晨间科技播客主播和朋友喝咖啡聊天一样温润松弛、有抑扬顿挫，声音干净温暖"
   audience:

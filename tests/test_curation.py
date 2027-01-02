@@ -614,15 +614,17 @@ def test_news_cluster_promotion_brand_name_and_voice_config() -> None:
     from ai_signal.podcast.synthesizer import MASTER_VERSION
 
     cfg = load_config(ROOT)
-    assert cfg.profile.podcast.tts_use_controllable_cloning is True
-    assert abs(cfg.profile.podcast.tts_cfg_value - 1.88) < 1e-6
+    assert cfg.profile.podcast.tts_use_controllable_cloning is False
+    assert abs(cfg.profile.podcast.tts_cfg_value - 2.0) < 1e-6
     assert cfg.profile.podcast.tts_inference_timesteps == 24
-    assert MASTER_VERSION.startswith("v6_")
+    assert cfg.profile.podcast.tts_seed == 42
+    assert MASTER_VERSION.startswith("v7_")
 
-    # Brand safety: never emit 轻解读; always normalize to 早高峰深聊
+    # Brand safety & natural spoken Chinese: never emit 轻解读 or awkward headline '多州'
     assert DEEP_DIVE_SECTION_NAME == "早高峰深聊"
     assert "早高峰深聊" in scrub_spoken_text("欢迎来到今天的轻解读时间。")
     assert "轻解读" not in scrub_spoken_text("下面进入深度轻解读。")
+    assert scrub_spoken_text("多州AI新规生效，美国多州同步执行。") == "美国多个州AI新规生效，美国多个州同步执行。"
 
     # Privacy 3-story cluster detected & beats obscure framework interview
     now = datetime.now(UTC)

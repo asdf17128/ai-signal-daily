@@ -147,12 +147,15 @@ class PodcastConfig(BaseModel):
         "你可以顺手听听这套音效的感觉，等你那段十五秒原声放到目录报告给我，"
         "我就直接把你的克隆原声和这个转场的效果直接放在里面，合成出这个 round two 试听样板推送上线。"
     )
+    prompt_audio_path: str = ""
+    prompt_text: str = ""
     target_minutes: int = 16
     batch_segments_per_worker: int = 3
     mlx_cache_limit_mb: int = 256
-    tts_cfg_value: float = 1.88
+    tts_cfg_value: float = 2.0
     tts_inference_timesteps: int = 24
-    tts_use_controllable_cloning: bool = True
+    tts_seed: int = 42
+    tts_use_controllable_cloning: bool = False
     tts_instruct_upper: str = (
         "语速稍快，声音干净明亮，语气轻松有精神、带一点聊天式的停顿和重音变化，像优质晨间商业播客"
     )

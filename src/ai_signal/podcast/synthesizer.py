@@ -23,7 +23,7 @@ from ai_signal.podcast.sound_design import ensure_sonic_branding_cues
 logger = logging.getLogger(__name__)
 
 SR = 44100
-MASTER_VERSION = "v6_hifi_controllable_2gear"
+MASTER_VERSION = "v7_golden_anchor_locked"
 
 
 def _fmt_mmss(seconds: float) -> str:
@@ -98,14 +98,17 @@ def _segment_fingerprint(
     model_id: str,
     ref_audio: Path,
     *,
+    prompt_audio: Path | None = None,
     instruct: str = "",
-    cfg_value: float = 1.88,
+    cfg_value: float = 2.0,
     timesteps: int = 24,
-    controllable: bool = True,
+    seed: int = 42,
+    controllable: bool = False,
 ) -> str:
     h = hashlib.sha1()
+    p_name = prompt_audio.name if prompt_audio is not None else "none"
     h.update(
-        f"{MASTER_VERSION}|{model_id}|{ref_audio.name}|{controllable}|{cfg_value:.2f}|{timesteps}|{instruct}|{text}".encode()
+        f"{MASTER_VERSION}|{model_id}|{ref_audio.name}|{p_name}|{controllable}|{cfg_value:.2f}|{timesteps}|{seed}|{instruct}|{text}".encode()
     )
     return h.hexdigest()[:12]
 
@@ -171,22 +174,36 @@ def synthesize_and_master_episode(
     sfx_dir = config.root_dir / "assets" / "audio"
     cues = ensure_sonic_branding_cues(sfx_dir)
 
-    # 1. Content-hashed disk checkpointing with 2-gear section-aware instruct (crisp upper half, warm coffee-chat lower half)
+    # 1. Content-hashed disk checkpointing:
+    # Dual-Anchor Lock (ref_audio=real human timbre + prompt_audio=studio acoustic anchor + fixed seed)
+    # eliminates segment-to-segment mic/brightness drift while keeping lively studio-clean podcast tone!
     cfg_val = float(p_cfg.tts_cfg_value)
     timesteps = int(p_cfg.tts_inference_timesteps)
+    tts_seed = int(p_cfg.tts_seed)
     controllable = bool(p_cfg.tts_use_controllable_cloning)
+    prompt_audio = (
+        (config.root_dir / p_cfg.prompt_audio_path).resolve()
+        if p_cfg.prompt_audio_path
+        else ref_audio
+    )
+    if not prompt_audio.exists():
+        prompt_audio = ref_audio
+    prompt_text = p_cfg.prompt_text.strip() or p_cfg.ref_text
+
     pending: list[dict[str, str]] = []
     seg_wav_paths: list[Path] = []
     for idx, seg in enumerate(segments):
         is_upper = seg.segment_id.startswith(("01_", "02_"))
-        seg_instruct = p_cfg.tts_instruct_upper if is_upper else p_cfg.tts_instruct_lower
+        seg_instruct = (p_cfg.tts_instruct_upper if is_upper else p_cfg.tts_instruct_lower) if controllable else ""
         fp = _segment_fingerprint(
             seg.text,
             p_cfg.tts_model,
             ref_audio,
-            instruct=seg_instruct if controllable else "",
+            prompt_audio=None if controllable else prompt_audio,
+            instruct=seg_instruct,
             cfg_value=cfg_val,
             timesteps=timesteps,
+            seed=tts_seed,
             controllable=controllable,
         )
         wav_p = work_dir / f"{idx:02d}_{seg.segment_id}_{fp}.wav"
@@ -198,13 +215,16 @@ def synthesize_and_master_episode(
     batch_size = max(1, int(p_cfg.batch_segments_per_worker))
     if pending:
         logger.info(
-            "Synthesizing %d/%d segments via %s (controllable=%s, cfg=%.2f, steps=%d) in isolated batches of %d (nice=15, cache=%dMB)...",
+            "Synthesizing %d/%d segments via %s (anchor=%s, controllable=%s, cfg=%.2f, steps=%d, seed=%d) "
+            "in isolated batches of %d (nice=15, cache=%dMB)...",
             len(pending),
             len(segments),
             p_cfg.tts_model,
+            prompt_audio.name,
             controllable,
             cfg_val,
             timesteps,
+            tts_seed,
             batch_size,
             p_cfg.mlx_cache_limit_mb,
         )
@@ -216,10 +236,12 @@ def synthesize_and_master_episode(
                     {
                         "model_id": p_cfg.tts_model,
                         "ref_audio": str(ref_audio),
-                        "ref_text": p_cfg.ref_text,
+                        "prompt_audio": str(prompt_audio),
+                        "prompt_text": prompt_text,
                         "cache_limit_mb": int(p_cfg.mlx_cache_limit_mb),
                         "cfg_value": cfg_val,
                         "inference_timesteps": timesteps,
+                        "seed": tts_seed,
                         "use_controllable_cloning": controllable,
                         "items": batch,
                     },
@@ -469,10 +491,12 @@ def _run_worker_job(job_path: Path) -> int:
 
     model_id = str(job["model_id"])
     ref_audio = str(job["ref_audio"])
-    ref_text = str(job["ref_text"])
-    cfg_value = float(job.get("cfg_value") or 1.88)
+    prompt_audio = str(job.get("prompt_audio") or ref_audio)
+    prompt_text = str(job.get("prompt_text") or job.get("ref_text") or "")
+    cfg_value = float(job.get("cfg_value") or 2.0)
     timesteps = int(job.get("inference_timesteps") or 24)
-    controllable = bool(job.get("use_controllable_cloning", True))
+    seed = int(job.get("seed") or 42)
+    controllable = bool(job.get("use_controllable_cloning", False))
     items = job["items"]
 
     t0 = time.perf_counter()
@@ -481,9 +505,8 @@ def _run_worker_job(job_path: Path) -> int:
 
     for item in items:
         t_seg = time.perf_counter()
+        mx.random.seed(seed)
         if controllable:
-            # Mode 3 Controllable Reference Cloning: extracts ONLY speaker timbre from ref_audio,
-            # freeing prosody/pace/clarity from room echo & flat reference cadence via Chinese instruct!
             res_list = list(
                 model.generate(
                     text=str(item["text"]),
@@ -495,12 +518,14 @@ def _run_worker_job(job_path: Path) -> int:
                 )
             )
         else:
+            # Dual-Anchor Lock (Mode 4): real user voice as ref_audio + studio-clean anchor as prompt_audio/prompt_text
+            # locks exact studio mic tone, distance, brightness & lively podcast cadence across all 19 segments!
             res_list = list(
                 model.generate(
                     text=str(item["text"]),
                     ref_audio=ref_audio,
-                    prompt_audio=ref_audio,
-                    prompt_text=ref_text,
+                    prompt_audio=prompt_audio,
+                    prompt_text=prompt_text,
                     cfg_value=cfg_value,
                     inference_timesteps=timesteps,
                     max_tokens=2000,
