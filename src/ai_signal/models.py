@@ -269,10 +269,13 @@ class PodcastEpisode(BaseModel):
 
     episode_title: str
     summary: str
-    audio_rel_path: str  # e.g. audio/episodes/2026-12-30.mp3
+    audio_rel_path: str  # e.g. audio/episodes/2026-12-30-9a399861.mp3
     audio_bytes: int = 0
     duration_seconds: int = 0
     tts_model: str = ""
+    listener_question: str = ""  # Shownotes top comment hook (inspired by 声动早咖啡)
+    editorial_audit: dict[str, Any] = Field(default_factory=dict)
+    promo_rel_path: str = ""  # e.g. archive/2027-01-02-promo.md
     chapters: list[PodcastChapter] = Field(default_factory=list)
     segments: list[PodcastSegment] = Field(default_factory=list)
     shownotes_html: str = ""

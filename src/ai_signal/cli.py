@@ -11,7 +11,8 @@ from ai_signal.config import load_config
 from ai_signal.curation.llm_client import UnifiedLLMClient
 from ai_signal.curation.pipeline import polish_digest_prose, run_curation_pipeline
 from ai_signal.models import DailyDigest, PodcastSegment
-from ai_signal.podcast.scriptwriter import generate_podcast_script
+from ai_signal.podcast.distribution import generate_and_write_promo_pack
+from ai_signal.podcast.scriptwriter import generate_podcast_script_bundle
 from ai_signal.podcast.synthesizer import synthesize_and_master_episode
 from ai_signal.publishing.feed import write_feeds
 from ai_signal.publishing.markdown_archive import write_markdown_archive
@@ -91,6 +92,18 @@ def cmd_polish(args: argparse.Namespace) -> int:
     return 0
 
 
+def _build_llm_client(config) -> UnifiedLLMClient:
+    return UnifiedLLMClient(
+        provider=config.llm_provider,
+        api_key=config.llm_api_key,
+        model=config.llm_model,
+        base_url=config.llm_base_url,
+        timeout=config.llm_timeout,
+        use_json_mode=config.llm_use_json_mode,
+        extra_body=config.llm_extra_body,
+    )
+
+
 def cmd_podcast(args: argparse.Namespace) -> int:
     config = load_config(args.root)
     store = StateStore(config.state_dir)
@@ -100,37 +113,61 @@ def cmd_podcast(args: argparse.Namespace) -> int:
         return 1
     digest = DailyDigest.model_validate(json.loads(dig_path.read_text(encoding="utf-8")))
 
+    if getattr(args, "promo_only", False):
+        if digest.podcast is None:
+            print(f"No podcast episode found in {dig_path}; synthesize first.", file=sys.stderr)
+            return 1
+        llm = _build_llm_client(config) if config.llm_configured else None
+        try:
+            promo_path = generate_and_write_promo_pack(digest, digest.podcast, config, llm=llm)
+        finally:
+            if llm is not None:
+                llm.close()
+        updated_pod = digest.podcast.model_copy(update={"promo_rel_path": f"archive/{promo_path.name}"})
+        store.save_digest(digest.model_copy(update={"podcast": updated_pod}))
+        print(f"✓ Generated daily growth promo pack -> {promo_path}")
+        return 0
+
     script_cache = config.state_dir / "cache_tmp" / "podcast" / digest.date / "script.json"
     script_cache.parent.mkdir(parents=True, exist_ok=True)
+
+    listener_q = ""
+    editorial_audit: dict = {}
 
     if args.reuse_script and script_cache.exists():
         cached = json.loads(script_cache.read_text(encoding="utf-8"))
         ep_title = str(cached["episode_title"])
         ep_summary = str(cached["episode_summary"])
+        listener_q = str(cached.get("listener_question") or "")
+        editorial_audit = dict(cached.get("editorial_audit") or {})
         segments = [PodcastSegment.model_validate(s) for s in cached["segments"]]
         print(f"✓ Reusing cached podcast script ({len(segments)} segments, {sum(len(s.text) for s in segments)} chars)")
     else:
         if not config.llm_configured:
             print("LLM is not configured; cannot write podcast script.", file=sys.stderr)
             return 1
-        llm = UnifiedLLMClient(
-            provider=config.llm_provider,
-            api_key=config.llm_api_key,
-            model=config.llm_model,
-            base_url=config.llm_base_url,
-            timeout=config.llm_timeout,
-            use_json_mode=config.llm_use_json_mode,
-            extra_body=config.llm_extra_body,
-        )
+        llm = _build_llm_client(config)
         try:
-            ep_title, ep_summary, segments = generate_podcast_script(digest, config, llm)
+            bundle = generate_podcast_script_bundle(
+                digest,
+                config,
+                llm,
+                enable_web_enrichment=not getattr(args, "no_enrich", False),
+            )
         finally:
             llm.close()
+        ep_title = bundle.episode_title
+        ep_summary = bundle.episode_summary
+        listener_q = bundle.listener_question
+        editorial_audit = bundle.editorial_audit
+        segments = bundle.segments
         script_cache.write_text(
             json.dumps(
                 {
                     "episode_title": ep_title,
                     "episode_summary": ep_summary,
+                    "listener_question": listener_q,
+                    "editorial_audit": editorial_audit,
                     "segments": [s.model_dump(mode="json") for s in segments],
                 },
                 ensure_ascii=False,
@@ -139,14 +176,32 @@ def cmd_podcast(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
         print(
-            f"✓ Wrote zero-fluff podcast script -> {script_cache} "
-            f"({len(segments)} segments, {sum(len(s.text) for s in segments)} chars)"
+            f"✓ Wrote 声动早咖啡-grade podcast script -> {script_cache} "
+            f"({len(segments)} segments, {sum(len(s.text) for s in segments)} chars, audit_passed={editorial_audit.get('passed')})"
         )
 
     if args.script_only:
         return 0
 
-    episode = synthesize_and_master_episode(digest, ep_title, ep_summary, segments, config)
+    episode = synthesize_and_master_episode(
+        digest,
+        ep_title,
+        ep_summary,
+        segments,
+        config,
+        listener_question=listener_q,
+        editorial_audit=editorial_audit,
+    )
+
+    # Strictly sequential (after all TTS worker subprocesses exited): generate multi-channel promo pack
+    llm_promo = _build_llm_client(config) if config.llm_configured else None
+    try:
+        promo_path = generate_and_write_promo_pack(digest, episode, config, llm=llm_promo)
+    finally:
+        if llm_promo is not None:
+            llm_promo.close()
+    episode = episode.model_copy(update={"promo_rel_path": f"archive/{promo_path.name}"})
+
     updated = digest.model_copy(update={"podcast": episode})
     store.save_digest(updated)
 
@@ -161,6 +216,7 @@ def cmd_podcast(args: argparse.Namespace) -> int:
         f"{episode.audio_bytes / 1024 / 1024:.2f} MB)"
     )
     print(f"  Podcast RSS: {pod_rss}")
+    print(f"  Promo pack:  {promo_path}")
     if getattr(args, "deploy", False):
         return _deploy_blog(config.root_dir)
     return 0
@@ -257,10 +313,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_deploy = sub.add_parser("deploy", help="Rsync site/ directly to blog.vinividivici.top VPS")
     p_deploy.set_defaults(func=cmd_deploy)
 
-    p_pod = sub.add_parser("podcast", help="Write zero-fluff script, synthesize local VoxCPM2 episode, and build podcast.xml")
+    p_pod = sub.add_parser("podcast", help="Write 声动早咖啡-grade script, synthesize local VoxCPM2 episode, promo pack, and build podcast.xml")
     p_pod.add_argument("--date", type=str, required=True, help="Target digest date (YYYY-MM-DD)")
-    p_pod.add_argument("--script-only", action="store_true", help="Only write and cache the spoken script JSON without running TTS")
-    p_pod.add_argument("--reuse-script", action="store_true", help="Reuse cached script.json and run TTS synthesis/mastering only")
+    p_pod.add_argument("--script-only", action="store_true", help="Only write, enrich, audit, and cache script.json without running TTS")
+    p_pod.add_argument("--reuse-script", action="store_true", help="Reuse cached script.json and run TTS synthesis/mastering + promo pack")
+    p_pod.add_argument("--promo-only", action="store_true", help="Only generate multi-channel growth promo pack (archive/YYYY-MM-DD-promo.md)")
+    p_pod.add_argument("--no-enrich", action="store_true", help="Skip live multi-source web/HN enrichment during script generation")
     p_pod.add_argument("--deploy", action="store_true", help="Deploy built site/ and audio/ to blog.vinividivici.top after mastering")
     p_pod.set_defaults(func=cmd_podcast)
 

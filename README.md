@@ -160,11 +160,14 @@ ai-signal seed-demo
 # 执行完整每日 6 篇抓取、字幕精读与建站（加 --deploy 可直推线上站点）
 ai-signal run --date 2026-12-31 --deploy
 
-# 仅生成播客剧本到缓存（先审稿再合成，省时省算力）
-ai-signal podcast --date 2026-12-31 --script-only
+# 仅生成播客剧本到缓存（含多源联网补全 + 定量审稿打回闭环）
+ai-signal podcast --date 2027-01-02 --script-only
 
-# 复用已审核的剧本，本地分批合成 MP3、更新 podcast.xml 并部署
-ai-signal podcast --date 2026-12-31 --reuse-script --deploy
+# 复用已审核的剧本，本地分批合成 MP3、生成即刻/小红书导流包、更新 podcast.xml 并部署
+ai-signal podcast --date 2027-01-02 --reuse-script --deploy
+
+# 单独重生成某期的多平台冷启动导流文案包（archive/YYYY-MM-DD-promo.md）
+ai-signal podcast --date 2027-01-02 --promo-only
 
 # 对已有期刊做二次去 AI 味润色并重建网站
 ai-signal polish --date 2026-12-31 --deploy
@@ -208,6 +211,12 @@ bash scripts/install-launchd.sh --uninstall
   1. 确保公开可访问 `https://<你的域名>/podcast.xml`、3000×3000 RGB JPG 封面图以及支持 `HTTP 206 Byte-Range` 的 MP3 文件；
   2. 在小宇宙播客管理后台或 Apple Podcasts Connect 提交你的 `podcast.xml`，按 `profile.yaml` 中配置的 `owner_email` 收取验证码完成认领即可自动同步日更。
 
+### 接入 Agent Harness（DeepSeek Harness / Antigravity / Claude Code）
+
+项目采用 **「确定性 Python 生产底座 + 可插拔上层编辑部」** 分层设计：
+- 通用 Agent 编辑部规范：[`harness/ai-morning-rush/SKILL.md`](harness/ai-morning-rush/SKILL.md)
+- DeepSeek Harness（DSH）`dsh-cron` 声明式接入配置与指南：[`harness/deepseek-harness/cordis.patch.yml`](harness/deepseek-harness/cordis.patch.yml) · [`harness/deepseek-harness/README.md`](harness/deepseek-harness/README.md)
+
 ---
 
 ## 目录结构
@@ -218,25 +227,30 @@ ai-signal-daily/
 │   ├── profile.yaml           # 编审宪法、6维打分权重、播客元数据与用户偏好屏蔽词
 │   ├── sources.yaml           # Layer 1 一手 YouTube / Podcast / 官方博客信源
 │   └── watchlist.yaml         # Layer 2/3 人物雷达、议题雷达与 HN 社区发现配置
+├── harness/
+│   ├── ai-morning-rush/SKILL.md         # 通用 Agent Harness 编辑部规范
+│   └── deepseek-harness/                # DeepSeek Harness (DSH) 薄层接入模板与说明
 ├── src/ai_signal/
 │   ├── cli.py                 # ai-signal 命令行入口
 │   ├── config.py / models.py  # Pydantic 配置与数据结构定义
 │   ├── ingestion/             # YouTube / Podcast / 论文 / 新闻 / 字幕 / MLX ASR / 社区热度抓取
 │   ├── curation/              # 启发式过滤、去重、本地/云端 LLM 客户端、精读讲义流水线
 │   ├── podcast/
-│   │   ├── scriptwriter.py    # 声动早咖啡 5 段式故事叙事编剧 + 去广告/去黑话清洗
+│   │   ├── researcher.py      # 主解读多源联网补全（HN 讨论 + 产业新闻 RSS + 同刊交叉）
+│   │   ├── scriptwriter.py    # 声动早咖啡结构编剧 + 商业主角优选 + 定量审稿打回闭环
+│   │   ├── distribution.py    # 每日即刻 / 小红书 3 图卡片 / 朋友圈导流文案包生成
 │   │   ├── sound_design.py    # 104 BPM 无版权早咖啡律动音效合成器
-│   │   └── synthesizer.py     # 低内存隔离子进程 VoxCPM2 合成、抗滋啦母带与混音
+│   │   └── synthesizer.py     # 低内存隔离子进程 VoxCPM2 合成、抗滋啦母带与 Shownotes 互动钩子
 │   └── publishing/            # 静态阅读站、Atom/RSS、podcast.xml、Markdown 归档生成
 ├── scripts/
-│   ├── daily-publish.sh       # 每日自动发布主脚本（图文 -> 冷却 -> 播客 -> Git 同步）
+│   ├── daily-publish.sh       # 每日自动发布主脚本（图文 -> 冷却 -> 播客 -> 导流包 -> Git 同步）
 │   ├── install-launchd.sh     # macOS 05:00 定时任务安装/卸载脚本
 │   └── deploy-blog.sh         # rsync 静态站与音频发布脚本
 ├── assets/                    # 3000×3000 播客封面与 104 BPM 晨间无版权音效
 ├── state/                     # 每日 JSON 期刊、已读去重账本与候选池（cache_tmp 不入库）
-├── archive/                   # 每日 Markdown 归档
+├── archive/                   # 每日 Markdown 归档与多平台冷启动导流文案包 (*-promo.md)
 ├── site/                      # 构建输出的静态阅读站与 RSS（site/audio/ 不入库）
-└── tests/                     # 过滤、去重、讲义解析与播客清洗单元测试
+└── tests/                     # 过滤、去重、讲义解析、商业优选、审稿质检与播客清洗测试
 ```
 
 ---

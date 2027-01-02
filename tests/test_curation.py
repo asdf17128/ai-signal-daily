@@ -393,3 +393,82 @@ def test_podcast_script_filters_and_scrubber() -> None:
     )
     assert is_too_niche_for_podcast(gpu_entry) is True
     assert is_too_niche_for_podcast(agent_entry) is False
+
+
+def test_commercial_protagonist_ranking_auditor_and_researcher(tmp_path: Path) -> None:
+    from ai_signal.models import DailyDigest, PodcastChapter, PodcastEpisode, PodcastSegment
+    from ai_signal.podcast.distribution import generate_and_write_promo_pack
+    from ai_signal.podcast.researcher import extract_protagonist_queries
+    from ai_signal.podcast.scriptwriter import _pick_deep_dive_and_news, audit_podcast_script
+
+    now = datetime.now(UTC)
+    rubric = RubricScores(
+        rd_nourishment=8.0,
+        frontier_depth=8.0,
+        first_principles=8.0,
+        longevity=8.0,
+        signal_density=8.0,
+    )
+    academic_entry = CuratedEntry(
+        item_id="acad:1",
+        track="thought_founder",
+        track_label="大佬思想 & 创业方向",
+        media_format=MediaFormat.VIDEO,
+        language="en",
+        original_title="Why Vision and Language Models Converge on One Reality — Phillip Isola",
+        zh_title="MIT Phillip Isola 聊视觉与语言模型的收敛、柏拉图表征假说与开放性",
+        one_line_thesis="不同模态的模型在嵌入空间趋向收敛",
+        why_not_news="Deep theory talk",
+        rubric=rubric,
+        composite_score=8.43,
+        url="https://example.com/acad",
+        source_name="Machine Learning Street Talk",
+        published_at=now,
+    )
+    commercial_entry = CuratedEntry(
+        item_id="comm:1",
+        track="thought_founder",
+        track_label="大佬思想 & 创业方向",
+        media_format=MediaFormat.PODCAST,
+        language="en",
+        original_title="The Future of Computing Is a Conversation — Kwindla Hultman Kramer, Deepgram",
+        zh_title="Deepgram 创始人聊实时语音 AI 架构：快循环、Pipecat 与实验室优先级",
+        one_line_thesis="语音 Agent 的商业落地与大厂注意力分化",
+        why_not_news="Founder interview",
+        rubric=rubric,
+        composite_score=7.61,
+        url="https://example.com/deepgram",
+        source_name="Latent Space: The AI Engineer Podcast",
+        published_at=now,
+    )
+    digest = DailyDigest(date="2027-01-02", issue_number=5, entries=[academic_entry, commercial_entry])
+    _, protagonist, _ = _pick_deep_dive_and_news(digest)
+    assert protagonist is not None
+    assert protagonist.item_id == "comm:1"
+
+    queries = extract_protagonist_queries(commercial_entry)
+    assert queries and any("Deepgram" in q for q in queries)
+
+    bad_audit = audit_podcast_script(
+        "视觉与语言模型为何在底层指向同一结构？",
+        [PodcastSegment(segment_id="01_intro_1", text="想象一下，这个滑跪速度太快了。")],
+    )
+    assert bad_audit["passed"] is False
+    assert "title_too_academic" in bad_audit["issues"]
+    assert bad_audit["cliche_count"] >= 2
+
+    cfg = load_config(ROOT)
+    cfg = cfg.model_copy(update={"archive_dir": tmp_path})
+    ep = PodcastEpisode(
+        episode_title="大模型巨头全扑向写代码，语音 AI 创业公司为何反而迎来窗口期？",
+        summary="Deepgram 创始人拆解实时语音 AI 的商业窗口与体验卡点。",
+        audio_rel_path="audio/episodes/2027-01-02-deadbeef.mp3",
+        duration_seconds=610,
+        listener_question="你平时和语音 AI 对话时，最受不了它慢半拍还是爱抢话？",
+        chapters=[PodcastChapter(timestamp="00:00", seconds=0, title="早安开场")],
+        segments=[PodcastSegment(segment_id="01_intro_1", text="早上好，这里是 AI早高峰。")],
+    )
+    promo_file = generate_and_write_promo_pack(digest, ep, cfg, llm=None)
+    assert promo_file.exists()
+    content = promo_file.read_text(encoding="utf-8")
+    assert "即刻 / X" in content and "小红书 3 图卡片文案" in content and "朋友圈极简推荐语" in content

@@ -1,0 +1,34 @@
+# DeepSeek Harness (DSH) Declarative Overlay for《AI早高峰》
+# Usage (Route B): Merge into your local DSH profile (~/.dsh/cordis.patch.yml) after installing DeepSeek Harness.
+# Architecture rule: Keep heavy ingestion & MLX VoxCPM2 synthesis inside the deterministic `ai-signal` CLI
+# (mutex-locked, strictly sequential), while letting DSH handle editorial oversight, trajectory inspection,
+# session forking, and promo/analytics notifications.
+
+plugins:
+  dsh-cron:
+    jobs:
+      # 1. Deterministic daily production (05:00 Asia/Shanghai) — single-chain, mutex-locked, zero GPU overlap
+      - id: ai-morning-rush-daily-publish
+        title: "AI早高峰 · 每日 05:00 自动采编、播客合成与发布"
+        schedule: "0 5 * * *"
+        timezone: "Asia/Shanghai"
+        type: "script"
+        cwd: "/Users/yuanzhan/code1/ai-signal-daily"
+        prompt: "bash /Users/yuanzhan/code1/ai-signal-daily/scripts/daily-publish.sh"
+        timeoutSeconds: 5400
+
+      # 2. Morning editorial review & growth distribution brief (06:30 Asia/Shanghai, after daily-publish finishes)
+      - id: ai-morning-rush-editorial-brief
+        title: "AI早高峰 · 晨间质检汇报与即刻/小红书导流包推送"
+        schedule: "30 6 * * *"
+        timezone: "Asia/Shanghai"
+        type: "llm"
+        cwd: "/Users/yuanzhan/code1/ai-signal-daily"
+        provider: "openai_compatible"
+        model: "qwen4-35b-uncensored"
+        prompt: >-
+          Read harness/ai-morning-rush/SKILL.md, today's state/digests/YYYY-MM-DD.json (editorial_audit & podcast fields),
+          and archive/YYYY-MM-DD-promo.md. Verify the episode title is broad-appeal (not overly academic), confirm
+          editorial_audit.passed is true and audio is live on https://blog.vinividivici.top/podcast.xml, and return a
+          concise morning briefing plus ready-to-copy Jike & Xiaohongshu promo cards. Do NOT run TTS or overlap MLX jobs.
+        timeoutSeconds: 300

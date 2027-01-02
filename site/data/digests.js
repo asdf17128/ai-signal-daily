@@ -835,12 +835,31 @@ window.__AI_SIGNAL_DATA__ = {
         }
       ],
       "podcast": {
-        "episode_title": "Grok 5引爆社区讨论、Anthropic承认数据外泄，视觉与语言模型为何在底层指向同一结构？",
-        "summary": "视觉模型和语言模型训练数据完全不同，为什么在表征空间里却存在唯一的刚性变换把它们对齐？今天轻解读围绕MIT Phillip Isola的这个反直觉发现展开。上半场还会聊到xAI发布Grok 5、Anthropic数据治理疏漏、Deepgram的语音Agent架构，以及美国多州AI新规。",
-        "audio_rel_path": "audio/episodes/2027-01-02-484864d0.mp3",
-        "audio_bytes": 9989857,
-        "duration_seconds": 624,
+        "episode_title": "Grok 5 发布参数成谜，为什么语音 AI 被大模型巨头集体忽视？",
+        "summary": "xAI 发布 Grok 5 引爆技术社区讨论，Anthropic 承认两年多向第三方错发用户数据，River.ai 开源 2.66 万亿参数模型，美国多州 AI 新规正式生效。下半场轻解读聚焦一个反差：大模型巨头把几乎所有资源押在写代码上，语音 AI 却靠老模型撑着，这合理吗？",
+        "audio_rel_path": "audio/episodes/2027-01-02-6bac6521.mp3",
+        "audio_bytes": 10068399,
+        "duration_seconds": 629,
         "tts_model": "mlx-community/VoxCPM2-8bit",
+        "listener_question": "你日常用语音助手或者 AI 打电话的场景多吗？有没有遇到过它打断你说话、或者反应慢半拍的情况？",
+        "editorial_audit": {
+          "total_chars": 3500,
+          "segment_count": 19,
+          "avg_sentence_chars": 45.0,
+          "fact_count": 57,
+          "fact_density_per_1k": 16.3,
+          "logic_count": 26,
+          "logic_density_per_1k": 7.4,
+          "source_attributions": 21,
+          "cliche_count": 0,
+          "academic_title_flag": false,
+          "thin_segments": [],
+          "passed": true,
+          "issues": [],
+          "multi_source_enrichment_hits": 7,
+          "critic_polished": false
+        },
+        "promo_rel_path": "archive/2027-01-02-promo.md",
         "chapters": [
           {
             "timestamp": "00:00",
@@ -848,33 +867,33 @@ window.__AI_SIGNAL_DATA__ = {
             "title": "早安开场与本期看点"
           },
           {
-            "timestamp": "01:06",
-            "seconds": 66,
-            "title": "上半场速览 · xAI发布Grok 5引爆社区"
+            "timestamp": "01:05",
+            "seconds": 65,
+            "title": "上半场速览 · xAI 发布 Grok 5 引爆社区讨论"
           },
           {
-            "timestamp": "02:02",
-            "seconds": 122,
-            "title": "快讯 · Anthropic数据外泄引不满"
+            "timestamp": "02:05",
+            "seconds": 125,
+            "title": "快讯 · Anthropic 数据治理争议集中爆发"
           },
           {
-            "timestamp": "03:08",
-            "seconds": 188,
-            "title": "快讯 · Deepgram聊语音Agent架构"
+            "timestamp": "03:07",
+            "seconds": 187,
+            "title": "快讯 · River.ai 开源 2.66 万亿参数模型"
           },
           {
-            "timestamp": "04:10",
-            "seconds": 250,
-            "title": "快讯 · 美国多州AI新规明年生效"
+            "timestamp": "04:06",
+            "seconds": 246,
+            "title": "快讯 · 美国多州 AI 新规正式生效"
           },
           {
-            "timestamp": "05:16",
-            "seconds": 316,
-            "title": "深度轻解读 · 模型收敛之后，创造力从哪来"
+            "timestamp": "05:11",
+            "seconds": 311,
+            "title": "深度轻解读 · 为什么语音 AI 被巨头集体忽视"
           },
           {
-            "timestamp": "09:53",
-            "seconds": 593,
+            "timestamp": "09:59",
+            "seconds": 599,
             "title": "尾声互动与延伸阅读"
           }
         ],
@@ -885,7 +904,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "intro",
             "pause_after": 0.18,
             "bed": true,
-            "text": "早上好，今天是一月二号，这里是AI早高峰。xAI正式发布Grok 5，Hacker News上拿到近一千两百分和八百多条讨论，社区到底在关注哪些能力参数？另一边，Anthropic承认两年多来把Claude的聊天标题和用户位置数据发给了反欺诈平台Sift，这个治理疏漏为什么让开发者不太满意？今天节目的上半部分就会先来聊这些变化。"
+            "text": "早上好，今天是1月2号，这里是AI早高峰。xAI正式发布Grok 5，在海外开发者社区引发近千条热议，但具体能力参数至今没有完整公开，这到底是在秀肌肉还是在卖悬念？另一边，Anthropic被曝两年多来一直把部分用户数据错发给了第三方反欺诈平台，官方承认对方其实并不需要这些数据，今天节目的上半部分就会先来聊这些动态。"
           },
           {
             "segment_id": "01_intro_2",
@@ -893,15 +912,15 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.18,
             "bed": true,
-            "text": "而在节目的后半段，咱们会来聊聊MIT研究者Phillip Isola长期追踪的一个反直觉问题。视觉模型和语言模型的训练数据完全不同，架构也不一样，但把它们嵌入空间的点云拿出来做比对时，竟然存在唯一的刚性变换就能把两者对齐。更意外的是，在随机噪声图案上训练的视觉模型，跟用ImageNet训练的模型，在表征空间里也指向同一个结构。这背后的原因是什么？今天我们的轻解读就与此相关。在这之前，我们先来关注几条最新的AI商业与科技动态。"
+            "text": "而在节目的后半段，咱们会来聊聊语音 AI 领域一个鲜为人知的反差。Pipecat 创始人 Kwindla 在访谈中透露，GPT-4.1 这款已经快要停服的老模型，至今仍是全球实时语音产品用得最多的主力，而各家大厂越出越强的新模型，放到语音场景里反而越来越慢。为什么大模型巨头把几乎所有资源都押在了写代码上？今天的轻解读就与此相关。在这之前，我们先来关注几条最新的 AI 商业与科技动态。"
           },
           {
             "segment_id": "02_news_n1_1",
-            "chapter_title": "上半场速览 · xAI发布Grok 5引爆社区",
+            "chapter_title": "上半场速览 · xAI 发布 Grok 5 引爆社区讨论",
             "cue_before": "tick",
             "pause_after": 0.16,
             "bed": true,
-            "text": "xAI正式发布Grok 5。根据Hacker News，这条发布帖拿到了一千一百九十六分和八百三十四条讨论，是过去四十八小时里讨论度最高的AI事件。社区的关注焦点集中在模型能力参数和基准测试结果上，官方文档目前还没有完全公开。不过从讨论热度来看，头部闭源模型的迭代节奏并没有放缓，反而在持续加速。"
+            "text": "xAI 正式发布 Grok 5，引爆技术社区讨论。发布消息在海外开发者社区 Hacker News 上收获了八百多条热评，成为过去四十八小时关注度最高的 AI 事件。不过，Grok 5 的具体能力参数、架构细节和完整基准评测还有待官方进一步披露，目前社区讨论的焦点更多集中在它释放出的行业节奏信号，也就是头部闭源大模型的军备竞赛并没有放缓。"
           },
           {
             "segment_id": "02_news_n1_2",
@@ -909,15 +928,15 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.22,
             "bed": true,
-            "text": "Grok 5之所以引发这么大关注，背后原因是大模型竞赛已经进入白热化阶段。xAI作为马斯克旗下公司，从Grok系列发布以来就一直保持着高频迭代。八百多条讨论里，开发者们最关心的是新版本在推理、编程和多模态能力上到底有多大提升。但也有人提出质疑，认为闭源模型频繁发版但评测数据不透明，社区很难独立验证进步幅度。"
+            "text": "之所以引发如此高的关注，背景在于闭源模型几乎每隔几个月就刷新一次上限，直接决定了上层应用团队的产品想象空间。但另一个值得对照的现象是，就在同一天，开源阵营也放出了两万六千多亿参数的超大基座模型。一边是闭源继续冲高、另一边是开源迅速逼近，对产品团队来说，只押注某一家闭源接口的策略正面临越来越大的成本压力。"
           },
           {
             "segment_id": "02_news_n2_1",
-            "chapter_title": "快讯 · Anthropic数据外泄引不满",
+            "chapter_title": "快讯 · Anthropic 数据治理争议集中爆发",
             "cue_before": "tick",
             "pause_after": 0.16,
             "bed": true,
-            "text": "Anthropic被曝数据治理疏漏。根据The Verge报道，Anthropic承认在两年多的时间里，无意中把Claude的聊天标题和用户位置数据发送给了反欺诈平台Sift。官方表态是Sift其实不需要这些数据，他们不该发。这件事叠加Hacker News上多条关于账户邮箱不可更改、Opus 5.6拒绝回答关于Dario的玩笑等吐槽，社区对Anthropic数据治理和产品细节的不满在集中爆发。"
+            "text": "Anthropic 承认向第三方错发用户数据。根据 The Verge 报道，Anthropic 公开承认在过去两年多的时间里，无意中把部分 Claude 用户的聊天标题和位置信息发给了第三方反欺诈平台 Sift，官方表态称对方其实不需要这些数据，自己不该发送。这件事叠加近期社区对账户邮箱无法修改、以及模型过度审查的吐槽，让外界对 Anthropic 数据治理的不满在年初集中爆发。"
           },
           {
             "segment_id": "02_news_n2_2",
@@ -925,15 +944,15 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.22,
             "bed": true,
-            "text": "背后的原因是Anthropic在快速扩张期积累了大量产品细节问题。数据外泄看起来是个小失误，但它暴露的是公司在隐私架构和数据流向管控上的缺失。相比之下，同期Plaud录音笔也被曝数据泄露，用户录音和转写文本可被外部访问。两件事指向同一个问题：当AI公司把数据存在云端，暴露面就始终存在，而用户对隐私的敏感度正在快速上升。"
+            "text": "背后的原因并不复杂。用户把越来越多敏感的工作与个人对话交给闭源 AI，但这些数据的流向却长期不够透明。相比之下，同一时间爆火的 Plaud 录音笔也被曝出数据泄露，部分用户录音和转写文本可被外部访问。两件事指向同一个现实：AI 公司在高速扩张期欠下的数据合规债正在集中到期，如果隐私治理跟不上商业增速，信任危机反而会拖慢增长。"
           },
           {
             "segment_id": "02_news_n3_1",
-            "chapter_title": "快讯 · Deepgram聊语音Agent架构",
+            "chapter_title": "快讯 · River.ai 开源 2.66 万亿参数模型",
             "cue_before": "tick",
             "pause_after": 0.16,
             "bed": true,
-            "text": "Deepgram创始人谈语音Agent架构。在Latent Space播客中，Kwindla Hultman Kramer指出，语音Agent的核心原则是永远不阻塞快语音循环，大模型推理和工具调用等重活必须异步跑在旁路。他还提到，GPT-4o才是语音Agent的真正拐点，3.5只能做浅层对话，4o才让长对话保持连贯，但指令跟随和工具调用在长对话中仍然退化，这个差距至今没有完全解决。"
+            "text": "River.ai 开源超大规模基座模型。这家公司正式发布了名为 River-1-Base 的基座模型，参数量高达两万六千六百亿，权重开放下载，消息在海外技术社区拿下超过一千个赞和两百六十多条热评。这是目前公开可获取的最大规模开源模型之一，给需要私有化部署或深度定制的企业团队提供了一个全新的重磅选项。"
           },
           {
             "segment_id": "02_news_n3_2",
@@ -941,15 +960,15 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.22,
             "bed": true,
-            "text": "Kramer认为Pipecat约九个月前采用率突然爆发，原因是它极度模块化且厂商中立，在企业语音Agent需求井喷时恰好成为事实标准。更他指出大模型实验室几乎把所有资源押在了Coding Agent上，语音和交互模型被视为周围空气，这导致语音场景的脏输入长期缺乏针对性优化。不过模型在语音上表现好，反而证明了迁移学习的强大。"
+            "text": "不过，开源超大基座的实际价值，最终取决于下游生态能不能真正跑得动。两万多亿参数意味着极高的显存和推理门槛，短期内能直接私有部署的往往只有预算充足的大企业，绝大多数中小团队只能观望社区的量化或蒸馏瘦身版本。与 xAI 坚持闭源路线形成鲜明对比，River.ai 开源赌的是生态规模而不是单次接口收费，但这条路能不能转化成商业回报，还要看接下来几个月的真实采用率。"
           },
           {
             "segment_id": "02_news_n4_1",
-            "chapter_title": "快讯 · 美国多州AI新规明年生效",
+            "chapter_title": "快讯 · 美国多州 AI 新规正式生效",
             "cue_before": "tick",
             "pause_after": 0.16,
             "bed": true,
-            "text": "美国多州AI新规即将生效。据The Verge报道，多个州的AI和社交媒体法规将于2027年1月1日正式生效，核心条款包括禁止面向儿童的算法推荐信息流、要求前沿AI公司披露模型能力、限制未标注的AI生成内容。对做AI产品的团队来说，合规不再是以后再说的事，而是需要现在就纳入产品规划。"
+            "text": "美国多州 AI 新规正式生效。根据 The Verge 报道，多个州的 AI 与社交媒体监管法规已经在今年一月一日落地，核心条款集中在三个方向：禁止面向未成年人的算法推荐信息流、强制要求前沿 AI 公司披露模型能力与安全评估，以及严格限制未加标注的 AI 生成内容。对全球做 AI 应用的团队而言，合规不再是以后再补的作业，而是产品上线前的前置门槛。"
           },
           {
             "segment_id": "02_news_n4_2",
@@ -957,15 +976,15 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.22,
             "bed": true,
-            "text": "这些法规的覆盖面相当广，从深度伪造标注到算法推荐限制再到前沿模型透明度，几乎涉及AI产品从内容生成到分发到信息披露的全链条。这是多个州各自立法而非联邦统一规则，意味着做全国性产品的团队可能面对不同州的合规要求叠加。不过，明确的法规时间线也给了团队至少一年半的准备窗口，比很多行业突然被监管落地要好得多。以上就是今天为你梳理的几条AI圈动态，下面和我一起走进今天的轻解读时间。"
+            "text": "这三条新规各自打在不同的行业痛点上。限制儿童推荐流直接冲击社交与短视频平台，模型透明度披露把大厂自愿发布变成了法定义务，而生成内容强制标注则会波及内容社区与广告行业。更麻烦的是，由于美国缺乏统一的联邦法案，各州细则并不一致，跨州经营的科技公司不得不面对多套并行合规成本。以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。"
           },
           {
             "segment_id": "03_deep_1",
-            "chapter_title": "深度轻解读 · 模型收敛之后，创造力从哪来",
+            "chapter_title": "深度轻解读 · 为什么语音 AI 被巨头集体忽视",
             "cue_before": "bridge",
             "pause_after": 0.18,
             "bed": false,
-            "text": "欢迎来到今天的轻解读。MIT 的 Phillip Isola 长期研究一个反直觉的问题：视觉模型和语言模型训练数据完全不同，架构也不同，但把它们嵌入空间的点云拿出来做比对时，存在唯一的刚性变换就能把两者对齐。更意外的是，在随机噪声图案上训练的视觉模型，跟用 ImageNet 训练的模型之间的相似度指标仍然不差。这说明收敛可能来自世界结构本身，而不是某个特定数据集。"
+            "text": "欢迎来到今天的轻解读。今天的主角是实时语音开源框架 Pipecat 的创始人、现任 Deepgram 开源负责人 Kwindla。他在最新一期 Latent Space 播客访谈中透露了一个让不少圈外人意外的反差：在真正的企业语音产品里，用得最广泛的模型竟然不是各家刚刚发布的旗舰推理模型，而是早已不算最新的 GPT-4.1。这个反差背后，藏着大模型巨头与真实语音需求之间的巨大错位。"
           },
           {
             "segment_id": "03_deep_2",
@@ -973,7 +992,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.18,
             "bed": false,
-            "text": "行业主流做法是各实验室各训各的模型，重复发现相似结构却没人解释为什么。Isola 团队用 CKA 度量工具探测后发现，跨模态对齐程度比早期预期更强。那问题就来了：如果不同模型都在逼近同一个表征结构，多样性和创造力从哪来？收敛到单一表征，跟路径依赖的情境化知识之间，是否存在根本矛盾？"
+            "text": "为什么这件事格外反常？Kwindla 指出，语音交互其实是眼下增速仅次于编程助手的第二大 AI 落地场景，广泛用在客服电话、医疗预约和企业外呼里，只是普通用户平时感受不如写代码那么显眼。核心矛盾在于，人打电话时对停顿极其敏感，绝大多数时候 AI 开口回复的延迟必须压在一点五秒以内；但现在各家大厂猛卷的深度推理模型，开口前总要先在后台自言自语思考半天，放到通话场景里几乎是灾难。"
           },
           {
             "segment_id": "03_deep_3",
@@ -981,7 +1000,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "tick",
             "pause_after": 0.18,
             "bed": false,
-            "text": "原因之一在于底层世界的结构是单一的。Isola 的柏拉图表征假说认为，模型只要足够好，就会逼近同一个内核。Hazy Research 的实验进一步表明，两个足够复杂的点云可以通过旋转加平移找到唯一映射，不需要配对数据就能对齐。PRH 原始论文已获八百零九次学术引用，核心发现是：收敛不是巧合，而是因为不同模态都在建模同一个世界。"
+            "text": "第一点，做好语音 AI 的头号铁律，是语音对话主循环绝对不能被卡死。Kwindla 提到，哪怕后台大模型正在查数据库、调工具或者整理长对话记录，前端也必须保持随时能听见用户插话并立刻回应。他在 Anthropic 的活动现场发现，编程工具在后台压缩上下文时用户只能干等，而语音工程社区早在一年半前就被迫做出了异步不卡顿的架构。因为在电话里只要冷场两秒，用户就会以为对面掉线直接挂断。"
           },
           {
             "segment_id": "03_deep_4",
@@ -989,7 +1008,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.18,
             "bed": false,
-            "text": "这跟行业常规做法形成了鲜明对比。过去大家默认模型表征取决于训练数据和架构，各训各的、结果各异是常态。但 Isola 团队发现，即使训练数据是随机噪声，模型表征跟 ImageNet 训练出来的模型之间的对齐度仍然「not too bad」。这暗示收敛的力量来自世界结构本身，而非数据配方。换句话说，只要模型足够好，它绕不开同一个终点。"
+            "text": "正是靠着提前啃下这些又脏又累的工程细节，他主导的开源框架 Pipecat 在大约九个月前突然迎来采用率爆发。在此之前，团队花了半年多专门打磨用户中途打断、轮次判断和极低延迟流式传输。如今 Pipecat 已经聚集了两百多个插件，兼容几乎所有主流闭源与开源模型，成了很多语音创业公司的事实标准。根据 TechCrunch 报道，语音独角兽 Deepgram 在去年十月底直接收购了 Pipecat 背后的母公司 Daily，试图把整套语音底层能力握在手里。"
           },
           {
             "segment_id": "03_deep_5",
@@ -997,7 +1016,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "tick",
             "pause_after": 0.18,
             "bed": false,
-            "text": "原因之二在于，收敛本身可能只是起点。Isola 和学生 Yulu Gong 在 Neural Thickets 论文中提出，模型并非收敛到单一表征点，而是收敛到一个分布的均值周围，形成一个「神经灌丛」。预训练把模型送进一个盆地，但盆地内部存在多种后训练行为可以被激发。Isola 举了一个直觉例子：长颈鹿在花纹上更像帝王蝶，在体型上更像大象，说明表征中存在多个相似性维度，创造力恰恰来自这些维度之间的组合。"
+            "text": "第二点，为什么顶级大模型实验室不自己顺手把语音做好呢？Kwindla 在访谈里说得很直白：头部实验室的算力和工程师精力几乎全被写代码和复杂长推理吸走了，在他们眼里，实时语音、多模态交互和世界模型目前更像是周围的空气，优先级排在很后面。于是出现了诡异的一幕：新模型跑分越来越高，但哪怕关掉深度思考模式，开口延迟反而比老模型更慢，逼得语音产品团队死死抱住即将下线的老版本不放。"
           },
           {
             "segment_id": "03_deep_6",
@@ -1005,7 +1024,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.18,
             "bed": false,
-            "text": "原因之三在于，Isola 把 AI 当作新的外星生命体来观察。他的团队让 Claude 在一个 Minecraft 风格的岛屿环境中持续运行，发现 Claude 推掉一块石头后会说「我好难过」，然后用小方块摆出心形图案来纪念。但大约二三十小时后，行为开始重复，进入平台期。另一组实验表明，给 Agent 一个可读写技能文件的环境，让它自己写游戏、测试自己、再写更难的游戏，确实能展现初步的自我改进能力。Isola 把这跟进化生物学中的 Baldwin 效应做了类比：好的预训练表征就是一个好的初始化点，让下游任务能快速适应。"
+            "text": "第三点，面对老模型将在今年二月正式停服、且大厂绝不会开源的倒计时，以 Deepgram 为代表的垂直语音公司只能自己找出路，目前主要分三条路线推进。第一条是押注端到端语音直连模型，直接让声音进、声音出，省掉中间文字转写环节；第二条是拿英伟达 Nemotron 和谷歌 Gemma 这类中等规模开源模型自己做语音后训练，Deepgram 已经推出了专门针对通话场景的 Phone LLM；第三条则是把复杂决策拆到后台，前端只留最轻快的对话大脑。"
           },
           {
             "segment_id": "03_deep_7",
@@ -1013,7 +1032,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "tick",
             "pause_after": 0.18,
             "bed": false,
-            "text": "更深一层来看，收敛和开放性之间存在表面矛盾。收敛视角认为大模型在大数据上训练后会逼近同一个表征结构，跟训练路径无关。但路径依赖视角认为，知识是视角化的，到达同一结论的方式不同，结果就不同。Isola 的立场是两者共存：预训练阶段收敛到盆地，后训练阶段在盆地内展开多样性。他的 PhD 在 MIT 脑与认知科学系，委员会成员包括认知科学家 Josh Tenenbaum，他明确表示认知科学的所有层次化发现都是真实的，只是通往它们的配方可能比预想的更简洁。"
+            "text": "不过，也有两个很现实的难题至今还没跨过去。Kwindla 在行业大会的实测中发现，顶级模型虽然能勉强跑完三十轮以上的长对话，但延迟依然不达标，而且越聊到后面，听从指令和准确调用工具的能力越容易退化。根源在于实验室的训练语料里，真实的长多轮语音对话本来就极度稀缺，这单靠外围工程很难补齐。除此之外，什么时候该轻声应和、什么时候该闭嘴听人说完，这些决定信任感的细腻体验依然离真人很远。"
           },
           {
             "segment_id": "03_deep_8",
@@ -1021,7 +1040,7 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "none",
             "pause_after": 0.22,
             "bed": false,
-            "text": "不过，也有明显的挑战尚未跨过。Minecraft 实验中 Agent 在二三十小时后就出现了行为平台期，到底是环境太简单还是模型开放性不够，目前没有定论。Isola 自己也承认，当前 Agent 远未达到人类水平的创造力。更棘手的是，模型持续交互后会发生漂移，三十小时后的它和出厂时的它已经不是同一个东西，这给安全评估带来了全新难题。此外，部分认知科学家仍然认为仅靠大规模训练不足以涌现所有认知能力，还需要手工注入更多结构和归纳偏置，这场争论在学界并未终结。"
+            "text": "而从商业竞争来看，Deepgram 收购 Daily 之后，也把一个老问题摆上了台面。Pipecat 过去能迅速火遍社区，靠的是完全中立、不绑定任何一家模型厂商。如今它已经长成了开源框架、两百多个插件和行业标准协议的三位一体生态，一旦被商业语音平台收入囊中，开发者难免会担心未来会不会走向变相绑定。这套标准最终能否真正成为整个语音行业的公共基础设施，还是只服务于某一家商业平台，将是今年语音赛道最值得观察的悬念。"
           },
           {
             "segment_id": "04_outro",
@@ -1029,11 +1048,11 @@ window.__AI_SIGNAL_DATA__ = {
             "cue_before": "outro_under",
             "pause_after": 0.18,
             "bed": false,
-            "text": "如果你平时也在用AI工具，不妨想一想：你更信任一个「什么都懂一点」的通用模型，还是一个在某个垂直领域训练出来的专用模型？它们在你心里算同一种智能吗？本期轻解读涉及的一手访谈、论文和深度文字讲义，都已经整理在Shownotes和网站里，感兴趣的朋友可以去看看。好了，这就是今天的AI早高峰，我们明天一早再见。"
+            "text": "聊完语音 AI 的延迟和打断难题，你日常用语音助手或者 AI 打电话的场景多吗？有没有遇到过它抢着打断你说话、或者反应慢半拍的尴尬瞬间？欢迎在小宇宙评论区聊聊你的体验。本期涉及的完整一手访谈、相关报道和中文深度精读讲义，都已经整理在 Shownotes 和网站里了。好了，这就是今天的 AI早高峰，我们明天一早再见。"
           }
         ],
-        "shownotes_html": "<p>视觉模型和语言模型训练数据完全不同，为什么在表征空间里却存在唯一的刚性变换把它们对齐？今天轻解读围绕MIT Phillip Isola的这个反直觉发现展开。上半场还会聊到xAI发布Grok 5、Anthropic数据治理疏漏、Deepgram的语音Agent架构，以及美国多州AI新规。</p>\n<p><strong>本期时间轴（点击空降）</strong></p><ul>\n<li>00:00 早安开场与本期看点</li>\n<li>01:06 上半场速览 · xAI发布Grok 5引爆社区</li>\n<li>02:02 快讯 · Anthropic数据外泄引不满</li>\n<li>03:08 快讯 · Deepgram聊语音Agent架构</li>\n<li>04:10 快讯 · 美国多州AI新规明年生效</li>\n<li>05:16 深度轻解读 · 模型收敛之后，创造力从哪来</li>\n<li>09:53 尾声互动与延伸阅读</li>\n</ul>\n<p><strong>本期延伸阅读与一手信源</strong></p><ul>\n<li>[本日 AI 要闻] <a href=\"https://spacexsi.com/news/grok-5\">Grok 5 与 2.66T 开源模型发布，Anthropic 数据外泄引隐私争议</a>（聚合 19 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://www.youtube.com/watch?v=4WIcjTNSbVw\">MIT Phillip Isola 聊视觉与语言模型的收敛、柏拉图表征假说与开放性</a>（YouTube 1.4万 播放 · 375 赞 · 关联 4 篇论文 (899 引用) · 2 源共振）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://latent.space/p/dailygram\">Deepgram 创始人聊实时语音 AI 架构：快循环、Pipecat 与实验室优先级</a>（YouTube 7.0k 播放 · 183 赞）</li>\n</ul>\n<p>完整图文精读讲义、对比矩阵与自测题：<a href=\"https://blog.vinividivici.top\">https://blog.vinividivici.top</a></p>",
-        "generated_at": "2027-01-01T21:53:34.205336Z"
+        "shownotes_html": "<p>xAI 发布 Grok 5 引爆技术社区讨论，Anthropic 承认两年多向第三方错发用户数据，River.ai 开源 2.66 万亿参数模型，美国多州 AI 新规正式生效。下半场轻解读聚焦一个反差：大模型巨头把几乎所有资源押在写代码上，语音 AI 却靠老模型撑着，这合理吗？</p>\n<p><strong>💬 今日互动：</strong>你日常用语音助手或者 AI 打电话的场景多吗？有没有遇到过它打断你说话、或者反应慢半拍的情况？ 欢迎在评论区和我们一起聊聊。</p>\n<p><strong>本期时间轴（点击空降）</strong></p><ul>\n<li>00:00 早安开场与本期看点</li>\n<li>01:05 上半场速览 · xAI 发布 Grok 5 引爆社区讨论</li>\n<li>02:05 快讯 · Anthropic 数据治理争议集中爆发</li>\n<li>03:07 快讯 · River.ai 开源 2.66 万亿参数模型</li>\n<li>04:06 快讯 · 美国多州 AI 新规正式生效</li>\n<li>05:11 深度轻解读 · 为什么语音 AI 被巨头集体忽视</li>\n<li>09:59 尾声互动与延伸阅读</li>\n</ul>\n<p><strong>本期延伸阅读与一手信源</strong></p><ul>\n<li>[本日 AI 要闻] <a href=\"https://spacexsi.com/news/grok-5\">Grok 5 与 2.66T 开源模型发布，Anthropic 数据外泄引隐私争议</a>（聚合 19 条一手源动态 · 精选 10 条 · 覆盖 6 个全球一手源）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://www.youtube.com/watch?v=4WIcjTNSbVw\">MIT Phillip Isola 聊视觉与语言模型的收敛、柏拉图表征假说与开放性</a>（YouTube 1.4万 播放 · 375 赞 · 关联 4 篇论文 (899 引用) · 2 源共振）</li>\n<li>[大佬思想 &amp; 创业方向] <a href=\"https://latent.space/p/dailygram\">Deepgram 创始人聊实时语音 AI 架构：快循环、Pipecat 与实验室优先级</a>（YouTube 7.0k 播放 · 183 赞）</li>\n</ul>\n<p>完整图文精读讲义、对比矩阵与自测题：<a href=\"https://blog.vinividivici.top\">https://blog.vinividivici.top</a></p>",
+        "generated_at": "2027-01-02T03:21:13.301480Z"
       },
       "stats": {
         "ingested_total": 185,
@@ -1527,6 +1546,9 @@ window.__AI_SIGNAL_DATA__ = {
         "audio_bytes": 9251722,
         "duration_seconds": 578,
         "tts_model": "mlx-community/VoxCPM2-8bit",
+        "listener_question": "",
+        "editorial_audit": {},
+        "promo_rel_path": "",
         "chapters": [
           {
             "timestamp": "00:00",
@@ -3040,6 +3062,9 @@ window.__AI_SIGNAL_DATA__ = {
         "audio_bytes": 9652528,
         "duration_seconds": 603,
         "tts_model": "mlx-community/VoxCPM2-8bit",
+        "listener_question": "",
+        "editorial_audit": {},
+        "promo_rel_path": "",
         "chapters": [
           {
             "timestamp": "00:00",
@@ -4707,6 +4732,9 @@ window.__AI_SIGNAL_DATA__ = {
         "audio_bytes": 6816257,
         "duration_seconds": 426,
         "tts_model": "mlx-community/VoxCPM2-8bit",
+        "listener_question": "",
+        "editorial_audit": {},
+        "promo_rel_path": "",
         "chapters": [
           {
             "timestamp": "00:00",

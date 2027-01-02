@@ -12,6 +12,7 @@ import sys
 import time
 import wave
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -110,9 +111,14 @@ def _build_shownotes_html(
     episode_summary: str,
     chapters: list[PodcastChapter],
     base_url: str,
+    listener_question: str = "",
 ) -> str:
-    """Build rich HTML Shownotes with exact MM:SS jump timestamps (auto-parsed by 小宇宙 & Apple Podcasts)."""
+    """Build rich HTML Shownotes with top listener comment hook + exact MM:SS jump timestamps (小宇宙 & Apple)."""
     parts: list[str] = [f"<p>{html.escape(episode_summary)}</p>"]
+    if listener_question:
+        parts.append(
+            f"<p><strong>💬 今日互动：</strong>{html.escape(listener_question)} 欢迎在评论区和我们一起聊聊。</p>"
+        )
     if chapters:
         parts.append("<p><strong>本期时间轴（点击空降）</strong></p><ul>")
         for ch in chapters:
@@ -143,6 +149,9 @@ def synthesize_and_master_episode(
     episode_summary: str,
     segments: list[PodcastSegment],
     config: RuntimeConfig,
+    *,
+    listener_question: str = "",
+    editorial_audit: dict[str, Any] | None = None,
 ) -> PodcastEpisode:
     """Synthesize all segments in small isolated low-RAM subprocesses, then master & mix with 104 BPM Morning Coffee cues."""
     p_cfg = config.profile.podcast
@@ -398,7 +407,13 @@ def synthesize_and_master_episode(
     tmp_mp3.unlink(missing_ok=True)
 
     base_url = (config.site_base_url or config.profile.site.base_url or "").rstrip("/")
-    shownotes = _build_shownotes_html(digest, episode_summary, chapters, base_url)
+    shownotes = _build_shownotes_html(
+        digest,
+        episode_summary,
+        chapters,
+        base_url,
+        listener_question=listener_question,
+    )
 
     return PodcastEpisode(
         episode_title=episode_title,
@@ -407,6 +422,8 @@ def synthesize_and_master_episode(
         audio_bytes=out_mp3.stat().st_size,
         duration_seconds=int(round(total_dur)),
         tts_model=p_cfg.tts_model,
+        listener_question=listener_question,
+        editorial_audit=dict(editorial_audit or {}),
         chapters=chapters,
         segments=segments,
         shownotes_html=shownotes,
