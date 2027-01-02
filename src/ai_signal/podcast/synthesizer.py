@@ -23,7 +23,7 @@ from ai_signal.podcast.sound_design import ensure_sonic_branding_cues
 logger = logging.getLogger(__name__)
 
 SR = 44100
-MASTER_VERSION = "v5_morning_coffee_20step"
+MASTER_VERSION = "v6_hifi_controllable_2gear"
 
 
 def _fmt_mmss(seconds: float) -> str:
@@ -72,25 +72,18 @@ def _trim_edges(arr: np.ndarray, sr: int = SR, thresh: float = 0.010) -> np.ndar
 
 
 def _master_voice_segment(in_wav: Path, out_wav: Path) -> None:
-    """Morning Coffee bright baritone broadcast chain:
-    - Dual 105Hz HPF eliminates plosive puffs ('噗噗') and sleepy sub-chest rumble
-    - Spectral denoiser + atempo=1.12 BEFORE de-ess/lowpass (zero WSOLA high-freq fizz)
-    - Exact 声动早咖啡 tonal target: crisp presence (-12.6 dB) + silky sibilance (-23.1 dB)
-    - Downward breath expander tames quiet inhales without squashing lively LRA
+    """Transparent Hi-Fi studio broadcast chain for VoxCPM2 native 48kHz controllable cloning:
+    - Single gentle 75Hz HPF preserves warm male baritone chest resonance while clearing rumble
+    - Subtle +1.2dB warmth at 165Hz & -1.5dB boxiness cleanup at 360Hz
+    - Targeted gentle de-ess ONLY at 6.5kHz (-3.2dB), preserving full studio air above 10kHz
+    - Zero destructive afftdn spectral distortion, zero atempo phase-vocoder artifacts, zero 8kHz lowpass!
     """
     af = ",".join(
         [
-            "highpass=f=105",
-            "highpass=f=105",
-            "afftdn=nr=11:nf=-36",
-            "atempo=1.12",
-            "equalizer=f=280:t=q:w=1.4:g=-2.5",
-            "equalizer=f=2100:t=q:w=1.1:g=0.8",
-            "equalizer=f=3600:t=q:w=1.2:g=-2.0",
-            "equalizer=f=6000:t=q:w=0.9:g=-7.5",
-            "highshelf=f=5000:g=-7.5",
-            "lowpass=f=8000",
-            "compand=attacks=0.02:decays=0.20:points=-80/-80|-42/-54|-30/-30|-12/-13|0/-1.5",
+            "highpass=f=75",
+            "equalizer=f=165:t=q:w=1.2:g=1.2",
+            "equalizer=f=360:t=q:w=1.4:g=-1.5",
+            "equalizer=f=6500:t=q:w=1.4:g=-3.2",
             "loudnorm=I=-16.0:TP=-1.5:LRA=11",
         ]
     )
@@ -100,9 +93,20 @@ def _master_voice_segment(in_wav: Path, out_wav: Path) -> None:
     )
 
 
-def _segment_fingerprint(text: str, model_id: str, ref_audio: Path) -> str:
+def _segment_fingerprint(
+    text: str,
+    model_id: str,
+    ref_audio: Path,
+    *,
+    instruct: str = "",
+    cfg_value: float = 1.88,
+    timesteps: int = 24,
+    controllable: bool = True,
+) -> str:
     h = hashlib.sha1()
-    h.update(f"{MASTER_VERSION}|{model_id}|{ref_audio.name}|{text}".encode())
+    h.update(
+        f"{MASTER_VERSION}|{model_id}|{ref_audio.name}|{controllable}|{cfg_value:.2f}|{timesteps}|{instruct}|{text}".encode()
+    )
     return h.hexdigest()[:12]
 
 
@@ -167,24 +171,40 @@ def synthesize_and_master_episode(
     sfx_dir = config.root_dir / "assets" / "audio"
     cues = ensure_sonic_branding_cues(sfx_dir)
 
-    # 1. Content-hashed disk checkpointing: resumable on crashes, never reuses stale text WAVs!
+    # 1. Content-hashed disk checkpointing with 2-gear section-aware instruct (crisp upper half, warm coffee-chat lower half)
+    cfg_val = float(p_cfg.tts_cfg_value)
+    timesteps = int(p_cfg.tts_inference_timesteps)
+    controllable = bool(p_cfg.tts_use_controllable_cloning)
     pending: list[dict[str, str]] = []
     seg_wav_paths: list[Path] = []
     for idx, seg in enumerate(segments):
-        fp = _segment_fingerprint(seg.text, p_cfg.tts_model, ref_audio)
+        is_upper = seg.segment_id.startswith(("01_", "02_"))
+        seg_instruct = p_cfg.tts_instruct_upper if is_upper else p_cfg.tts_instruct_lower
+        fp = _segment_fingerprint(
+            seg.text,
+            p_cfg.tts_model,
+            ref_audio,
+            instruct=seg_instruct if controllable else "",
+            cfg_value=cfg_val,
+            timesteps=timesteps,
+            controllable=controllable,
+        )
         wav_p = work_dir / f"{idx:02d}_{seg.segment_id}_{fp}.wav"
         seg_wav_paths.append(wav_p)
         if not (wav_p.exists() and wav_p.stat().st_size > 16000):
-            pending.append({"wav": str(wav_p), "text": seg.text, "id": seg.segment_id})
+            pending.append({"wav": str(wav_p), "text": seg.text, "id": seg.segment_id, "instruct": seg_instruct})
 
     # 2. Strictly sequential tiny batches (3 segments/worker) so Metal wired RAM is 100% freed each batch!
     batch_size = max(1, int(p_cfg.batch_segments_per_worker))
     if pending:
         logger.info(
-            "Synthesizing %d/%d segments via %s in isolated batches of %d (nice=15, cache=%dMB, 20 steps)...",
+            "Synthesizing %d/%d segments via %s (controllable=%s, cfg=%.2f, steps=%d) in isolated batches of %d (nice=15, cache=%dMB)...",
             len(pending),
             len(segments),
             p_cfg.tts_model,
+            controllable,
+            cfg_val,
+            timesteps,
             batch_size,
             p_cfg.mlx_cache_limit_mb,
         )
@@ -198,6 +218,9 @@ def synthesize_and_master_episode(
                         "ref_audio": str(ref_audio),
                         "ref_text": p_cfg.ref_text,
                         "cache_limit_mb": int(p_cfg.mlx_cache_limit_mb),
+                        "cfg_value": cfg_val,
+                        "inference_timesteps": timesteps,
+                        "use_controllable_cloning": controllable,
                         "items": batch,
                     },
                     ensure_ascii=False,
@@ -447,6 +470,9 @@ def _run_worker_job(job_path: Path) -> int:
     model_id = str(job["model_id"])
     ref_audio = str(job["ref_audio"])
     ref_text = str(job["ref_text"])
+    cfg_value = float(job.get("cfg_value") or 1.88)
+    timesteps = int(job.get("inference_timesteps") or 24)
+    controllable = bool(job.get("use_controllable_cloning", True))
     items = job["items"]
 
     t0 = time.perf_counter()
@@ -455,17 +481,31 @@ def _run_worker_job(job_path: Path) -> int:
 
     for item in items:
         t_seg = time.perf_counter()
-        res_list = list(
-            model.generate(
-                text=str(item["text"]),
-                ref_audio=ref_audio,
-                prompt_audio=ref_audio,
-                prompt_text=ref_text,
-                cfg_value=2.05,
-                inference_timesteps=20,
-                max_tokens=2000,
+        if controllable:
+            # Mode 3 Controllable Reference Cloning: extracts ONLY speaker timbre from ref_audio,
+            # freeing prosody/pace/clarity from room echo & flat reference cadence via Chinese instruct!
+            res_list = list(
+                model.generate(
+                    text=str(item["text"]),
+                    ref_audio=ref_audio,
+                    instruct=str(item.get("instruct") or ""),
+                    cfg_value=cfg_value,
+                    inference_timesteps=timesteps,
+                    max_tokens=2000,
+                )
             )
-        )
+        else:
+            res_list = list(
+                model.generate(
+                    text=str(item["text"]),
+                    ref_audio=ref_audio,
+                    prompt_audio=ref_audio,
+                    prompt_text=ref_text,
+                    cfg_value=cfg_value,
+                    inference_timesteps=timesteps,
+                    max_tokens=2000,
+                )
+            )
         audio = np.concatenate([np.asarray(r.audio, dtype=np.float32) for r in res_list])
         sr = int(res_list[0].sample_rate)
         dur = _save_wav(Path(item["wav"]), audio, sr)

@@ -31,6 +31,50 @@ COMMERCIAL_PROTAGONIST_RE = re.compile(
     r"deepgram|pipecat|greptile|cloudflare|spotify|elevenlabs|shopify|stripe|lauren\s+tan|poteto|karpathy)"
 )
 
+DEEP_DIVE_SECTION_NAME = "早高峰深聊"
+
+# Household/mainstream figures & flagship business topics strong enough to anchor 「早高峰深聊」 directly
+HOUSEHOLD_AI_FIGURES_RE = re.compile(
+    r"(?i)(黄仁勋|jensen\s+huang|sam\s+altman|山姆·?奥尔特曼|dario\s+amodei|马斯克|elon\s+musk|"
+    r"karpathy|梁文锋|张一鸣|库克|tim\s+cook|纳德拉|satya|皮查伊|sundar|扎克伯格|zuckerberg|"
+    r"ilya\s+sutskever|demis\s+hassabis)"
+)
+MAINSTREAM_PODCAST_SHOWS_RE = re.compile(
+    r"(?i)(hard\s+fork|vergecast|a16z|硅谷101|dwarkesh|training\s+data)"
+)
+
+# High-pull Persona A news-cluster archetypes that can be promoted into 「早高峰深聊」 on days without a household interview
+NEWS_CLUSTER_ARCHETYPES: list[tuple[str, str, str, float, re.Pattern[str]]] = [
+    (
+        "privacy_trust",
+        "AI 隐私与数据信任危机",
+        "身边 AI 硬件与常用工具接连曝出数据外泄和后台悄悄回传，职场人把会议和工作交给 AI 的底线在哪里",
+        1.4,
+        re.compile(r"(?i)(隐私|数据泄露|泄露|遥测|后台.*发送|sift|plaud|录音笔|聊天.*数据|安全漏洞|窃取|暴露面)"),
+    ),
+    (
+        "business_shakeout",
+        "AI 商业洗牌与烧钱真相",
+        "巨头烧钱、热门项目进坟场与产品跳票背后的商业账本",
+        1.3,
+        re.compile(r"(?i)(坟场|破产|关停|跳票|烧钱|亏损|上市|营收|估值|收购|裁员|倒闭|盈利|泡沫|超级应用|siri)"),
+    ),
+    (
+        "regulation_workplace",
+        "AI 监管落地与职场行业洗牌",
+        "新规正式落地、行业洗牌与普通人工作流/消费体验的直接冲击",
+        1.1,
+        re.compile(r"(?i)(法规|新规|监管|禁令|起诉|版权|算法推荐|儿童|合规|职场|岗位|教育|医疗|深度伪造)"),
+    ),
+    (
+        "david_vs_goliath",
+        "大模型暗战与小团队反杀",
+        "小团队开源反杀大厂与头部模型暗战背后的竞争格局变化",
+        0.5,
+        re.compile(r"(?i)(开源|万亿|百亿|小团队|模型发布|基准|超过|竞争|降价|免费|grok|deepseek|river)"),
+    ),
+]
+
 # Persona A (tech/internet commuter) news-scoring patterns for decoupling the podcast pool from the R&D blog
 PERSONA_A_CONFLICT_RE = re.compile(
     r"(?i)(泄露|被曝|坟场|跳票|失败|裁员|起诉|封禁|垄断|争议|打脸|停服|收购|倒闭|违约|罚款|万亿|百亿|开源|乌龙|漏洞|禁令)"
@@ -55,40 +99,44 @@ AI_SUMMARY_SPEAK_RE = re.compile(
     r"(之所以引发如此高的关注|之所以引发|指向同一个现实|指向同一个问题|打在不同的行业痛点上|释放出.{0,12}信号|引发了?如此高的关注|背景在于.{0,16}白热化)"
 )
 
-PODCAST_WRITER_SYSTEM_PROMPT = """你是中文头部晨间商业科技播客《AI早高峰》的主编兼撰稿人，全面对标《声动早咖啡》的编排结构、信息密度与表达质感。
+PODCAST_WRITER_SYSTEM_PROMPT = """你是中文头部晨间商业科技播客《AI早高峰》的主编兼撰稿人，全面吸收头部晨间商业播客的高密度编排节奏与表达质感，但使用我们自己的原创下半场栏目名「早高峰深聊」（严禁出现「轻解读」三个字）。
 
 你的 1 号核心听众画像（画像 A）：26–38 岁科技与互联网泛职场人（产品经理、运营、设计师、投资人、业务负责人、非 AI 算法方向从业者），正在工作日早高峰地铁、洗漱或开车时伴随收听（注意力约 60%，不能回看文字）。他们讨厌油腻段子、公关通稿和程序员底层黑话，最想在 10 分钟里听清两件事：① 这些变化和我手头的产品、职场工作流或国内行业有什么关系；② 早上进公司和老板同事聊天，我能顺口说出哪 1–2 句清醒又有料的观察（社交货币）。
 
-必须严格遵守以下 8 条铁律：
+必须严格遵守以下 9 条铁律：
 
 1. **绝对忠于本次提供的当日素材与多源补充资料，零编造、零串稿**：
    - 文中出现的每一家公司、每一个人名、每一个数字、每一个事件和信源，必须 100% 源自本次 User Prompt 给出的素材。严禁凭记忆补充或混入其他公司、其他日期的案例！
 
-2. **用「具体原文数字 + 业内评论区真话 + 14 天跨期连续性」撑满密度，彻底戒掉 AI 总结体与油腻套话**：
+2. **开场预告与简介严禁堆砌普通人不认识的生僻人名**：
+   - 标题、单集简介和开场预告（前 60 秒）里，只保留大众耳熟能详的品牌或大人物（如苹果、OpenAI、Anthropic、英伟达、马斯克、黄仁勋、豆包、DeepSeek、Plaud 录音笔等）；
+   - 凡是普通互联网职场人没听过的小众创始人、工程师或教授名字，**在标题、简介和开场阶段一律不要念出来**，改用一看就懂的身份标签（例如「一家语音 AI 创业公司的核心负责人」「一位海外开源项目作者」）。
+
+3. **用「具体原文数字 + 业内评论区真话 + 14 天跨期连续性」撑满密度，彻底戒掉 AI 总结体与油腻套话**：
    - 严禁写空洞的 AI 总结体和 PPT 汇报腔（「之所以引发如此高的关注，背景在于……」「这件事指向同一个现实」「打在不同的行业痛点上」「释放出某种行业信号」）；
    - 严禁靠生硬比喻、网络热梗和廉价吐槽水字数（「想象一下」「滑跪」「肌肉记忆」「擦屁股」「你品品」「翻抽屉」「画大饼」「比翻书还快」「老王」「房东练瑜伽」「妥妥的」「简直炸裂」）；
-   - 每条快讯和每一层轻解读，必须优先填入素材里的**原文具体细节（人数、天数、金额、时间跨度、原话）**、**真实反方质疑**，以及（若素材中命中了本节目过去 14 天跨期记忆）自然串联一句「熟悉节目的听众可能还有印象，前几天我们刚聊过……」，让听众有老牌日更播客的追更感！
+   - 每条快讯和每一层「早高峰深聊」，必须优先填入素材里的**原文具体细节（人数、天数、金额、时间跨度、原话）**、**真实反方质疑**，以及（若素材中命中了本节目过去 14 天跨期记忆）自然串联一句「熟悉节目的听众可能还有印象，前几天我们刚聊过……」，让听众有老牌日更播客的追更感！
 
-3. **通勤耳朵减负：单期陌生术语不超过 1 个 + 每 90 秒一次听觉抓手**：
+4. **通勤耳朵减负：单期陌生术语不超过 1 个 + 每 90 秒一次听觉抓手**：
    - 全篇最多允许出现 **1 个**普通互联网职场人不熟悉的专业英文词，且首次出现必须紧跟一句大白话锚定含义；其余工程师黑话一律翻译成人话（例如不说「57% MFU」，说「把昂贵显卡的实际干活效率榨到了百分之五十七」；不说「自研 ASIC」，说「自研专用算力芯片」）；
-   - 每条快讯第 2 段和轻解读每次切入新层次时，自然放一个把走神耳朵拉回来的微转折或生活锚点（如「听起来挺合理对吧，但反直觉的地方恰恰在这里」「这件事落到普通职场人手里，感受其实非常直接」），并点出对国内产品生态或职场体验的参照。
+   - 每条快讯第 2 段和「早高峰深聊」每次切入新层次时，自然放一个把走神耳朵拉回来的微转折或生活锚点（如「听起来挺合理对吧，但反直觉的地方恰恰在这里」「这件事落到普通职场人手里，感受其实非常直接」），并点出对国内产品生态或职场体验的参照。
 
-4. **清晰听觉路标，让听众毫不费力跟完 10–11 分钟**：
+5. **清晰听觉路标，让听众毫不费力跟完 10–11 分钟**：
    - 每条快讯开头必须用一句 **6–12 字的极简标题句**定锚，再紧接信源与核心事实；
-   - 下半场「轻解读」必须有清晰递进路标（「第一点 / 原因之一」「第二点 / 原因之二」「第三点 / 更深一层」「不过，也有一个明显的挑战/例外」），绝不东一榔头西一棒槌。
+   - 下半场「早高峰深聊」必须有清晰递进路标（「第一点 / 原因之一」「第二点 / 原因之二」「第三点 / 更深一层」「不过，也有一个明显的挑战/例外」），绝不东一榔头西一棒槌。
 
-5. **彻底零广告味，必须包含客观反面/局限视角**：
+6. **彻底零广告味，必须包含客观反面/局限视角**：
    - 严禁替任何公司念 PR 战报或空洞吹捧（「令人瞩目的里程碑」「又一个靠谱选择」「彻底改变行业」）。
    - 讲任何公司或产品进展时，自然点出它的代价、限制、外界质疑或竞争对手的反面情况，保持独立媒体人的克制与公信力。
 
-6. **大众商业与产品视角优先，严禁底层黑话与学术论文腔**：
+7. **大众商业与产品视角优先，严禁底层黑话与学术论文腔**：
    - 严禁出现生硬翻译词与晦涩术语（「硬墙」「多态负载」「热渲染循环堆分配」「RISC-V」「PDL」「CUDA Graph」「Megakernel」「Treesitter」「原核生物」「1PL-IRT」「柏拉图表征假说」「WebAssembly」「Git diff」），涉及专业机制一律用大白话讲清它干嘛用、带来什么商业或体验结果。
 
-7. **专为耳朵写稿（零感叹号、零网址、自然口语数字）**：
+8. **专为耳朵写稿（零感叹号、零网址、自然口语数字）**：
    - 全文严禁使用任何 `！` 或 `!`（统一用 `，` `。` `？`），防止语音合成变喊麦配音腔；
    - 不念任何 URL、arXiv 编号、Markdown 符号或破折号 `——`；英文产品与人名保持自然拼写，数字和金额写成顺口中文口语（如「百分之六十八」「三千个」）。
 
-8. **每段严格控制在 155–205 个汉字**：
+9. **每段严格控制在 155–205 个汉字**：
    - 保持每段 4–6 个错落自然的口语句子（平均句长约 30–40 字），既保证高信息密度，又让语音模型吐字清晰稳定、不飘速。
 
 你必须输出合法 JSON，不要输出任何额外解释文字。JSON 字符串内部禁止使用英文双引号 `"`（需要强调时用「」或不加引号），务必完整闭合 JSON。"""
@@ -96,14 +144,14 @@ PODCAST_WRITER_SYSTEM_PROMPT = """你是中文头部晨间商业科技播客《A
 PERSONA_CRITIC_SYSTEM_PROMPT = """你现在不是撰稿人，而是播客《AI早高峰》的 1 号目标听众（画像 A）：
 你是一位 30 岁的互联网产品经理，不是算法工程师。现在是工作日早上 8:15，你刚睡醒不久，戴着 AirPods 挤在地铁里，注意力只有 60%，不能回看文字，也懒得查百度。
 
-你的任务是以真实通勤听众的挑剔直觉，盲听审查下面这期播客脚本，帮编辑部揪出「让人想划走、让人听走神、或者听不懂黑话」的具体段落。
+你的任务是以真实通勤听众的挑剔直觉，盲听审查下面这期播客脚本，帮编辑部揪出「让人想划走、让人听走神、听不懂黑话、或者开场乱抛生僻外国人名」的具体段落。
 
 评判标准：
-1. **前 45 秒留存（first_45s_drop_risk）**：开场是否立刻抛出让我感兴趣的生活/产品反差？如果像新闻联播念提要或太虚，直接指出问题；如果很抓人，留空字符串 `""`。
+1. **前 45 秒留存（first_45s_drop_risk）**：开场是否立刻抛出让我感兴趣的生活/产品反差？如果像新闻联播念提要、太虚、或在开场/摘要里出现我不认识的生僻人名，直接指出问题；如果很抓人，留空字符串 `""`。
 2. **走神段落（zone_out_segments）**：列出最多 4 个让我走神、觉得信息堆砌太密、或者心里冒出「这跟我有啥关系」的 `segment_id`。
 3. **听不懂的黑话（unexplained_jargon）**：列出非算法背景产品经理靠耳朵一听就懵、且稿里没用大白话解释清楚的术语或缩写（如果都讲透了，返回空数组 `[]`）。
-4. **社交货币（one_sentence_takeaway）**：听完这 10 分钟，我早上 9:30 到公司能顺口讲给同事听的 1 句核心判断是什么？（25–55 字，如果主线散导致说不出来，留空字符串）
-5. **通勤体验总分（commuter_score）**：1.0–10.0 分，严苛打分（能直接发小宇宙且全程不走神才给 8.5+；有明显黑话或枯燥段落必须低于 8.0）。
+4. **社交货币（one_sentence_takeaway）**：听完这 10 分钟，我早上 9:30 到公司茶水间能顺口讲给同事听的 1 句核心判断是什么？（25–55 字，如果主线散导致说不出来，留空字符串）
+5. **通勤体验总分（commuter_score）**：1.0–10.0 分，严苛打分（能直接发小宇宙且全程不走神才给 8.5+；有明显黑话、生僻人名或枯燥段落必须低于 8.0）。
 
 你必须输出严格合法 JSON，字符串内严禁出现英文双引号 `"`，不要输出任何额外解释文字。"""
 
@@ -219,6 +267,8 @@ def scrub_spoken_text(text: str, *, jargon_map: dict[str, str] | None = None) ->
     s = re.sub(r"(?<![A-Za-z0-9\-])([A-Za-z][A-Za-z0-9\-]{1,24})\.io(?![A-Za-z0-9])", r"\1点IO", s, flags=re.IGNORECASE)
     for bad, good in WEIRD_CALQUE_REPLACEMENTS.items():
         s = s.replace(bad, good)
+    # Never collide with 《声动早咖啡》's trademark segment name 「轻解读」
+    s = s.replace("深度轻解读", DEEP_DIVE_SECTION_NAME).replace("轻解读时间", DEEP_DIVE_SECTION_NAME).replace("轻解读", DEEP_DIVE_SECTION_NAME)
     s = _apply_jargon_plain_map(s, jargon_map=jargon_map)
     for phrase in BANNED_CLICHES:
         s = s.replace(phrase, "")
@@ -288,6 +338,92 @@ def score_news_item_for_audience(
         reasons.append("+hn_hot")
 
     return round(score, 2), reasons
+
+
+@dataclass
+class NewsDeepDiveCluster:
+    """Multi-story commercial/consumer news cluster promoted into 「早高峰深聊」 when long-form talks are too niche."""
+
+    theme_id: str
+    theme_title: str
+    theme_angle: str
+    score: float
+    items: list[NewsBriefItem] = field(default_factory=list)
+
+
+def is_household_mainstream_protagonist(entry: CuratedEntry) -> bool:
+    """True only when a long-form interview features a widely recognized figure or flagship mainstream business show."""
+    blob = f"{entry.zh_title} {entry.original_title} {entry.source_name} {entry.one_line_thesis}"
+    if ACADEMIC_THEORY_RE.search(blob) or is_too_niche_for_podcast(entry):
+        return False
+    if HOUSEHOLD_AI_FIGURES_RE.search(blob):
+        return True
+    if MAINSTREAM_PODCAST_SHOWS_RE.search(entry.source_name or "") and PERSONA_A_BRANDS_RE.search(blob):
+        return True
+    return False
+
+
+def detect_news_deep_dive_cluster(
+    ranked_news: list[NewsBriefItem],
+    audience: PodcastAudienceConfig | None = None,
+) -> NewsDeepDiveCluster | None:
+    """Detect whether today's news contains a blockbuster 2-3 story Persona A cluster (e.g., AI privacy crisis or AI shakeout)."""
+    if len(ranked_news) < 2:
+        return None
+    best: NewsDeepDiveCluster | None = None
+    for theme_id, title, angle, theme_bonus, pattern in NEWS_CLUSTER_ARCHETYPES:
+        matched: list[tuple[float, NewsBriefItem]] = []
+        for ni in ranked_news:
+            blob = f"{ni.category} {ni.headline} {ni.summary} {ni.source_name}"
+            if pattern.search(blob):
+                sc, _ = score_news_item_for_audience(ni, audience)
+                matched.append((sc, ni))
+        if len(matched) < 2:
+            continue
+        matched.sort(key=lambda x: x[0], reverse=True)
+        top_items = matched[:3]
+        # Floor each supporting item inside a multi-story cluster at +1.5 so a 3rd proof-point story counts cleanly
+        cluster_score = (
+            sum(max(1.5, sc) for sc, _ in top_items)
+            + 2.5
+            + (1.5 if len(top_items) >= 3 else 0.0)
+            + theme_bonus
+        )
+        cand = NewsDeepDiveCluster(
+            theme_id=theme_id,
+            theme_title=title,
+            theme_angle=angle,
+            score=round(cluster_score, 2),
+            items=[it for _, it in top_items],
+        )
+        if best is None or cand.score > best.score:
+            best = cand
+    return best
+
+
+def _format_news_cluster_material(
+    cluster: NewsDeepDiveCluster,
+    enriched_cluster: dict[int, dict[str, Any]],
+) -> str:
+    """Format a promoted 2-3 story commercial news cluster into a rich multi-source 「早高峰深聊」 dossier."""
+    lines = [
+        f"专题主线：{cluster.theme_title}",
+        f"核心切入视角（茶水间三刀）：{cluster.theme_angle}",
+        f"关联重磅事件数：{len(cluster.items)} 起同时爆发的一手事件（按真实报道正文、社区热评与 14 天跨期记忆整合）：",
+    ]
+    for idx, ni in enumerate(cluster.items, start=1):
+        src = ni.source_name or ni.heat_label or "一手报道"
+        heat = f"（{ni.heat_label}）" if ni.heat_label else ""
+        lines.append(f"\n【事件 {idx}】{ni.headline} | 信源：{src}{heat}")
+        lines.append(f"  事实概要：{ni.summary}")
+        extra = enriched_cluster.get(idx) or {}
+        if extra.get("excerpt"):
+            lines.append(f"  报道原文硬核细节：{extra['excerpt']}")
+        if extra.get("hn_comments"):
+            lines.append("  一线用户与开发者热评：" + " ; ".join(extra["hn_comments"][:2]))
+        if extra.get("memory"):
+            lines.append("  本节目过去 14 天跨期连续记忆：" + " ; ".join(extra["memory"][:2]))
+    return "\n".join(lines)[:4600]
 
 
 def rank_news_items_for_audience(
@@ -739,8 +875,8 @@ def _persona_commuter_critic(
         + "手术铁律（必须全部遵守）：\n"
         "1. **零编造红线**：100% 保留原段落里所有真实公司、数字、时间与一手信源，绝不凭空新增任何原文没有的数据或案例！\n"
         "2. **彻底大白话减负**：把被点名的黑话和抽象词全部换成普通互联网产品/运营一听就懂的日常人话或类比（全篇陌生英文术语 ≤ 1 个）；\n"
-        "3. **抓回走神耳朵**：如果 `01_intro_1` 被点名，**必须保留「早上好，今天是X月X号，这里是 AI早高峰」的节目开场问候**，紧接着用最有反差感的上班族日常问句切入，绝不要和 `01_intro_2` 重复同一个例子；如果中段被点名，加入自然的转折抓手并点清「这对普通人/国内职场体验意味着什么」；\n"
-        "4. 每段重写严格保持 **155–205 个汉字**，零感叹号，保留原有章节衔接句（如第 4 条快讯结尾的「下面和我一起走进今天的轻解读时间」不可删）；\n"
+        "3. **抓回走神耳朵**：如果 `01_intro_1` 被点名，**必须保留「早上好，今天是X月X号，这里是 AI早高峰」的节目开场问候**，只预告上半场最抓人的 2 条动态，**绝不要和 `01_intro_2` 重复下半场内容，也不要把「在这之前，我们先来关注几条动态」写到 `01_intro_1` 里**；如果中段被点名，加入自然的转折抓手并点清「这对普通人/国内职场体验意味着什么」，绝不要出现「到公司茶水间你可以说」这种生硬元指令话术；\n"
+        "4. 每段重写严格保持 **155–205 个汉字**，零感叹号，保留原有章节衔接句（如第 4 条快讯结尾的「下面进入今天的早高峰深聊」不可删），开场和标题严禁堆砌不知名人名；\n"
         '5. 返回严格 JSON：{"episode_title": "...", "episode_summary": "...", "listener_question": "...", "rewritten_segments": {"segment_id": "手术后新文本"}}'
     )
     try:
@@ -765,8 +901,8 @@ def _persona_commuter_critic(
                         greet = m_greet.group(1) if m_greet else "早上好，这里是 AI早高峰。"
                         cand = f"{greet}{cand}"
                     # Preserve lower-half transition anchor if this was the last news segment
-                    if "轻解读" in s.text and "轻解读" not in cand:
-                        cand = cand.rstrip("。") + "。以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。"
+                    if DEEP_DIVE_SECTION_NAME in s.text and DEEP_DIVE_SECTION_NAME not in cand:
+                        cand = cand.rstrip("。") + f"。以上就是今天为你梳理的几条 AI 商业与科技动态，下面进入今天的{DEEP_DIVE_SECTION_NAME}。"
                     new_segs.append(s.model_copy(update={"text": cand}))
                     rewritten_ids.append(s.segment_id)
                     continue
@@ -808,46 +944,93 @@ def generate_podcast_script_bundle(
 
     news_entry, protagonist, secondary = _pick_deep_dive_and_news(digest, audience=audience)
 
-    # Decouple podcast news order from R&D blog order BEFORE deep enrichment so top-6 commuter stories get full bodies!
+    # Decouple podcast news order from R&D blog order BEFORE deep enrichment so top commuter stories get full bodies!
     ranked_news: list[NewsBriefItem] = (
         rank_news_items_for_audience(news_entry.news_items, audience=audience)
         if (news_entry and news_entry.news_items)
         else []
     )
 
-    # Deep-source top 6 Persona-A-ranked news items (real article bodies + HN comments + 14-day episode memory)
+    # Decide 「早高峰深聊」 mode: if today's long-form interview is NOT a household/mainstream protagonist AND
+    # today's news contains a blockbuster 2-3 story Persona A cluster (e.g. privacy crisis / AI shakeout),
+    # promote the news cluster to 「早高峰深聊」 and keep remaining stories for the Upper Half (zero overlap!).
+    news_cluster = detect_news_deep_dive_cluster(ranked_news, audience=audience)
+    use_news_cluster = (
+        news_cluster is not None
+        and news_cluster.score >= 9.0
+        and (protagonist is None or not is_household_mainstream_protagonist(protagonist))
+    )
+
+    upper_news_items = list(ranked_news)
+    deep_dive_mode = "long_form_protagonist"
+    deep_dive_topic_hint = protagonist.zh_title if protagonist else ""
+    cluster_material = ""
+    enrichment_sources = 0
+
+    if use_news_cluster and news_cluster is not None:
+        deep_dive_mode = f"news_cluster:{news_cluster.theme_id}"
+        deep_dive_topic_hint = news_cluster.theme_title
+        cluster_urls = {it.url for it in news_cluster.items if it.url}
+        cluster_headlines = {it.headline for it in news_cluster.items}
+        upper_news_items = [
+            it
+            for it in ranked_news
+            if (not it.url or it.url not in cluster_urls) and it.headline not in cluster_headlines
+        ]
+        # Keep the non-household interview available as a concise secondary candidate if Upper Half needs backup
+        if protagonist is not None:
+            secondary = [protagonist, *secondary]
+        enriched_cluster: dict[int, dict[str, Any]] = {}
+        if enable_web_enrichment:
+            enriched_cluster = enrich_news_items_deep(
+                news_cluster.items,
+                config.state_dir,
+                digest.date,
+                max_items=len(news_cluster.items),
+            )
+            enrichment_sources += len(enriched_cluster)
+        cluster_material = _format_news_cluster_material(news_cluster, enriched_cluster)
+        logger.info(
+            "「早高峰深聊」promoted NEWS CLUSTER [%s] (%d stories, score=%.1f) over non-household interview (%s)",
+            news_cluster.theme_title,
+            len(news_cluster.items),
+            news_cluster.score,
+            protagonist.zh_title[:28] if protagonist else "none",
+        )
+
+    # Deep-source top 6 Upper Half Persona-A-ranked news items (real article bodies + HN comments + 14-day memory)
     enriched_news: dict[int, dict[str, Any]] = {}
-    if enable_web_enrichment and ranked_news:
+    if enable_web_enrichment and upper_news_items:
         enriched_news = enrich_news_items_deep(
-            ranked_news,
+            upper_news_items,
             config.state_dir,
             digest.date,
             max_items=6,
         )
-    news_pool = _format_news_pool(ranked_news, secondary, enriched_news=enriched_news, audience=audience)
+        enrichment_sources += len(enriched_news)
+    news_pool = _format_news_pool(upper_news_items, secondary, enriched_news=enriched_news, audience=audience)
 
-    # Multi-source commercial/competitor/community + 14-day memory enrichment for the single Deep-Dive protagonist
+    # Multi-source commercial/competitor/community + 14-day memory enrichment when using a long-form protagonist
     enrichment_block = ""
-    enrichment_sources = 0
-    if protagonist and enable_web_enrichment:
+    if not use_news_cluster and protagonist and enable_web_enrichment:
         brief = enrich_protagonist_context(protagonist, digest, state_dir=config.state_dir)
         enrichment_block = brief.render_prompt_block(max_chars=1800)
-        enrichment_sources = brief.total_sources + len(enriched_news)
+        enrichment_sources += brief.total_sources
 
     # ------------------------------------------------------------------
     # Step 1: Upper Half — 4 High-Density Persona-A News Briefs (2 LLM calls x 2 items, ~340-380 chars each)
     # ------------------------------------------------------------------
     logger.info("Podcast Script [1/5]: Upper Half News Briefs 1–2 (Persona A commuter dense format)...")
     p_news_a = (
-        f"今天是 {digest.date}（{date_spoken}）。模仿《声动早咖啡》上半场的商业科技动态板块，面向「{audience.persona_name}（{audience.who}）」，"
-        "优先从下方**受众匹配分最高的前几条动态（N1–N4）**里选出 **最贴近职场人日常产品、隐私边界、大厂商业格局的 2 条动态**"
-        + (f"（主解读将专门深聊「{protagonist.zh_title}」，快讯尽量选其他重磅话题，不要撞车）" if protagonist else "")
+        f"今天是 {digest.date}（{date_spoken}）。写《AI早高峰》上半场的商业科技动态板块，面向「{audience.persona_name}（{audience.who}）」，"
+        "优先从下方**受众匹配分最高的前几条动态（N1–N4）**里选出 **最贴近职场人日常产品、行业洗牌、大厂商业格局的 2 条动态**"
+        + (f"（下半场「{DEEP_DIVE_SECTION_NAME}」将专门深聊「{deep_dive_topic_hint}」，上半场快讯绝对不要撞车）" if deep_dive_topic_hint else "")
         + "。\n"
         "每条动态必须写成 **2 个连续语音段**（每段严格 165–195 字，合起来每条 **340–380 字**，信息饱满不注水）：\n"
         "- 第 1 段：以 **6–12 字极简标题句**开头定锚，紧接着自然交代**一手信源**、核心事实与关键数字（注意今天已是 "
-        f"{digest.date}，已经生效的新规不要说成「明年生效」）；\n"
+        f"{digest.date}，已经生效的新规不要说成「明年生效」；不知名外国人名用身份标签替代）；\n"
         "- 第 2 段：严禁用「之所以引发如此高的关注，背景在于……」这类空话凑字！必须直接写入下方**原文具体细节（起止时间、人数、产品名、案例；注意英文 100T 是一百万亿不是一千亿）**与社区真实质疑，并用 1 句大白话点出「这对普通互联网职场人或国内用户有什么直接体感」；若命中同一家公司的 14 天跨期记忆可自然带一句（整期快讯最多用一次跨期回顾，绝不重复套话）！\n"
-        "严禁编造素材以外的任何数字、公司或事件！严禁工程师黑话与感叹号！\n\n"
+        "严禁编造素材以外的任何数字、公司或事件！严禁工程师黑话与感叹号！严禁出现「轻解读」三字！\n\n"
         f"素材：\n{news_pool[:6000]}\n\n"
         '返回严格 JSON：{"item1_topic": "8-14字主题名", "item1_segments": ["段1", "段2"], "item2_topic": "8-14字主题名", "item2_segments": ["段1", "段2"]}'
     )
@@ -860,8 +1043,8 @@ def generate_podcast_script_bundle(
     used_callback_already = bool(re.search(r"(熟悉节目|前几天我们刚聊过|一月初我们刚聊过|去年年底我们聊过)", "".join(n1_segs + n2_segs)))
     logger.info("Podcast Script [2/5]: Upper Half News Briefs 3–4...")
     p_news_b = (
-        f"今天是 {digest.date}（{date_spoken}）。继续写《声动早咖啡》上半场的 **第 3 条和第 4 条**动态（绝对不要重复前面已写过的「{n1_topic}」和「{n2_topic}」"
-        + (f"，也不要和下半场主解读「{protagonist.zh_title}」重复" if protagonist else "")
+        f"今天是 {digest.date}（{date_spoken}）。继续写《AI早高峰》上半场的 **第 3 条和第 4 条**动态（绝对不要重复前面已写过的「{n1_topic}」和「{n2_topic}」"
+        + (f"，也不要和下半场「{DEEP_DIVE_SECTION_NAME}」的「{deep_dive_topic_hint}」重复" if deep_dive_topic_hint else "")
         + "）。优先从剩余的 N1–N6 高分大众消费/商业/法规/反差动态里挑，避开底层开发工具。\n"
         "同样每条动态写成 **2 个连续语音段**（每段严格 165–195 字，每条合起来 **340–380 字**）：\n"
         f"- 第 1 段：以 **6–12 字极简标题句**开头定锚，交代一手信源、核心事件与具体数字（注意今天已是 {digest.date}，已经生效的新规不要说成「明年」）；\n"
@@ -871,7 +1054,7 @@ def generate_podcast_script_bundle(
             if used_callback_already
             else "不要重复「熟悉节目的听众可能还有印象」套话！\n"
         )
-        + "- **特别要求**：第 4 条的第 2 段最后一句，必须用《声动早咖啡》式自然过渡收尾：「以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。」\n"
+        + f"- **特别要求**：第 4 条的第 2 段最后一句，必须自然过渡收尾：「以上就是今天为你梳理的几条 AI 商业与科技动态，下面进入今天的{DEEP_DIVE_SECTION_NAME}。」（严禁说「轻解读」！）\n"
         "严禁编造素材以外的任何数字、公司或事件！严禁工程师黑话与感叹号！\n\n"
         f"素材：\n{news_pool[:6000]}\n\n"
         '返回严格 JSON：{"item3_topic": "8-14字主题名", "item3_segments": ["段1", "段2"], "item4_topic": "8-14字主题名", "item4_segments": ["段1", "段2"]}'
@@ -883,48 +1066,55 @@ def generate_podcast_script_bundle(
     n4_segs = _extract_segments(res_nb, "item4_segments", jargon_map=jargon_map)[:2]
 
     # ------------------------------------------------------------------
-    # Step 2: Lower Half — Multi-Source Single-Protagonist Deep Dive (2 LLM calls x 4 segs = 8 segs, ~1,550 chars!)
+    # Step 2: Lower Half — 「早高峰深聊」 (Promoted News Cluster OR Mainstream Protagonist, 2 x 4 segs = 8 segs)
     # ------------------------------------------------------------------
     deep_segs: list[str] = []
-    deep_title = protagonist.zh_title[:20] if protagonist else "今日深度轻解读"
+    deep_title = deep_dive_topic_hint[:20] if deep_dive_topic_hint else DEEP_DIVE_SECTION_NAME
     deep_hook_fact = ""
-    if protagonist:
+    full_mat = ""
+    if use_news_cluster and cluster_material:
+        full_mat = cluster_material
+    elif protagonist:
         full_mat = _format_entry_full_material(protagonist, max_chars=3600)
         if enrichment_block:
             full_mat = f"{full_mat}\n\n{enrichment_block}"
 
+    if full_mat:
         logger.info(
-            "Podcast Script [3/5]: Lower Half Deep Dive Part A (Context + Pillar 1, +%d multi-source hits)...",
+            "Podcast Script [3/5]: Lower Half 「%s」 Part A (mode=%s, +%d multi-source hits)...",
+            DEEP_DIVE_SECTION_NAME,
+            deep_dive_mode,
             enrichment_sources,
         )
         p_da = (
-            f"现在进入下半场【今日轻解读】（写给早高峰通勤路上注意力 60% 的「{audience.persona_name}」，全面学习《声动早咖啡》剥洋葱写法：克制平实、数据扎实、大白话讲透商业逻辑与体验差异）。\n"
-            "请围绕下面这**唯一一个主角与话题**（可自然融合下方「多源深度补充档案」里的真实外部信源或社区讨论，绝不编造任何素材外的数字），先写轻解读的**前半部分（共 4 段，每段严格 175–205 字）**：\n"
-            "- 第 1 段（欢迎切入 + 生活场景与反差）：自然说「欢迎来到今天的轻解读」，先从通勤听众最熟悉的生活/产品体验切入，交代主角公司的来龙去脉、一手访谈信源与最反常识的商业反差；\n"
-            "- 第 2 段（界定核心问题）：顺着反差往下挖，用大白话交代为什么大厂和创业公司在路线选择上截然不同，引出核心设问；\n"
-            "- 第 3 段（清晰路标「第一点」/「原因之一」）：展开第一个核心维度，讲透具体做法、真实数字、人物原话（所有底层机制翻译成产品经理和普通用户一听就懂的体验语言，全篇陌生英文术语 ≤ 1 个）；\n"
-            "- 第 4 段（深化第一层机制）：补充这一维度里的具体案例或与大厂/同行的对比，加一个轻快的听觉微转折，让听众听出「原来如此」的恍然感（不要提前写负面缺陷，留到第 8 段集中展开）。\n"
+            f"现在进入下半场【{DEEP_DIVE_SECTION_NAME}】（写给早高峰通勤路上注意力 60% 的「{audience.persona_name}」：克制平实、数据扎实、剥洋葱递进、大白话讲透商业逻辑与身边产品体感；严禁出现「轻解读」三字）。\n"
+            "开写前必须过「茶水间三刀」：① 紧紧咬住钱包/饭碗/每天用的产品/商业大瓜；② 留出早上 9:30 在公司茶水间能顺口聊给同事的硬核反差判断；③ 全程不堆砌普通人不认识的生僻外国人名。\n"
+            "请围绕下方素材（绝不编造任何素材外的数字或事件），先写「早高峰深聊」的**前半部分（共 4 段，每段严格 175–205 字）**：\n"
+            f"- 第 1 段（欢迎切入 + 职场人身边画面与反差）：自然说「欢迎来到今天的{DEEP_DIVE_SECTION_NAME}」，从上班族每天的真实场景切入，用具体数字和一手信源抛出最抓人的冲突事实；\n"
+            "- 第 2 段（界定核心问题）：顺着反差往下挖，交代为什么这不是孤立意外而是行业共性问题，引出核心设问；\n"
+            "- 第 3 段（清晰路标「第一点」/「原因之一」）：展开第一个核心维度或关键案例，讲透具体数字、时间跨度、原话与一手信源；\n"
+            "- 第 4 段（深化第一层机制）：补充具体细节或社区真实追问，加一个轻快的听觉微转折，让听众听出「原来如此」的恍然感（注意：不要提前写总结性的反面例外，留到第 8 段集中展开）。\n"
             "铁律：100% 忠于下方素材，严禁编造数字或挪用无关公司！严禁感叹号和油腻网文词！\n\n"
-            f"今日轻解读素材：\n{full_mat}\n\n"
-            '返回严格 JSON：{"chapter_title": "10–18字有商业/产品吸引力的轻解读标题（拒绝学术腔）", "hook_question": "一句话反差悬念问题（给开场预告用）", "segments": ["段1", "段2", "段3", "段4"]}'
+            f"今日「{DEEP_DIVE_SECTION_NAME}」素材：\n{full_mat}\n\n"
+            '返回严格 JSON：{"chapter_title": "10–18字有商业/产品吸引力的深聊标题（拒绝学术腔、不堆生僻人名）", "hook_question": "一句话反差悬念问题（给开场预告用，不出现生僻人名）", "segments": ["段1", "段2", "段3", "段4"]}'
         )
         res_da = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_da, temperature=0.3)
         deep_title = scrub_spoken_text(str(res_da.get("chapter_title") or deep_title), jargon_map=jargon_map)
         deep_hook_fact = scrub_spoken_text(str(res_da.get("hook_question") or ""), jargon_map=jargon_map)
         part_a = _extract_segments(res_da, jargon_map=jargon_map)[:4]
 
-        logger.info("Podcast Script [4/5]: Lower Half Deep Dive Part B (Pillar 2 + Pillar 3 + Counter-Perspective)...")
+        logger.info("Podcast Script [4/5]: Lower Half 「%s」 Part B (Pillar 2 + Pillar 3 + Counter-Perspective)...", DEEP_DIVE_SECTION_NAME)
         a_summary = "\n".join(f"- 已讲第{i}段：{t}" for i, t in enumerate(part_a, 1))
         p_db = (
-            f"紧接刚才轻解读《{deep_title}》的前 4 段，继续写**后半部分（共 4 段，每段严格 170–205 字，绝不超过 215 字）**。严禁重复前 4 段已经讲过的任何案例、数字或原话！\n"
+            f"紧接刚才「{DEEP_DIVE_SECTION_NAME}」《{deep_title}》的前 4 段，继续写**后半部分（共 4 段，每段严格 170–205 字，绝不超过 215 字）**。严禁重复前 4 段已经讲过的任何案例、数字或原话！严禁出现「轻解读」三字！\n"
             f"前 4 段已讲完整正文：\n{a_summary}\n\n"
-            "请按《声动早咖啡》的剥洋葱递进节奏完成这 4 段（面向早高峰通勤的科技/互联网职场人，全程说人话、零黑话）：\n"
-            "- 第 5 段（清晰路标「第二点」/「原因之二」）：切入第二个核心机制或商业/产品打法，用素材里的具体事实、数字与生活化大白话解释为什么这招管用；\n"
-            "- 第 6 段（深化第二层影响）：讲清这个做法如何改变了团队、用户或行业竞争格局，带出素材中鲜活的真实细节，给听众留下早上到公司能随口转述给同事的洞察；\n"
-            "- 第 7 段（清晰路标「第三点」/「更深一层」）：展开第三个别人容易忽略的长期策略、生态博弈或资源倾斜真相；\n"
-            "- 第 8 段（必须补齐「不过，也有明显的挑战/反面例外」+ 国内职场/用户体感落点）：冷静点出这件事目前的局限、商业隐患或社区质疑（绝不编造数字），最后用 1–2 句自然拉回国内豆包、企业客服或普通上班族每天能感受到的现实变化，彻底消灭广告感与隔层纱感！\n"
+            "请按剥洋葱递进节奏完成这 4 段（面向早高峰通勤的科技/互联网职场人，全程说人话、零黑话）：\n"
+            "- 第 5 段（清晰路标「第二点」/「原因之二」）：切入第二个核心事件、商业机制或产品取舍，用素材里的具体事实、数字与生活化大白话讲透；\n"
+            "- 第 6 段（深化第二层影响）：讲清这件事如何改变了用户信任、团队边界或行业竞争格局，带出素材中鲜活的真实细节，给听众留下早上到公司茶水间能随口转述给同事的洞察；\n"
+            "- 第 7 段（清晰路标「第三点」/「更深一层」）：展开第三个别人容易忽略的深层结构原因、商业激励或跨期连续脉络；\n"
+            "- 第 8 段（必须补齐「不过，也有客观的另一面/实操提醒」+ 国内职场/产品体感落点）：冷静点出反面视角、权衡成本或厂商现实难处（绝不编造数字），最后用 1–2 句自然拉回国内上班族每天用 AI 录音笔、会议纪要、对话助手或云端工具的现实体验与自保建议，彻底消灭广告感与隔层纱感！\n"
             "铁律：100% 忠于下方素材，严禁编造素材里不存在的数字和故事！严禁感叹号和油腻抖机灵！\n\n"
-            f"今日轻解读素材：\n{full_mat}\n\n"
+            f"今日「{DEEP_DIVE_SECTION_NAME}」素材：\n{full_mat}\n\n"
             '返回严格 JSON：{"segments": ["段5", "段6", "段7", "段8"]}'
         )
         res_db = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_db, temperature=0.3)
@@ -939,22 +1129,22 @@ def generate_podcast_script_bundle(
         f"上半场 4 条快讯主题：{n1_topic}；{n2_topic}；{n3_topic}；{n4_topic}\n"
         f"快讯1开头：{(n1_segs[0] if n1_segs else '')[:90]}\n"
         f"快讯2开头：{(n2_segs[0] if n2_segs else '')[:90]}\n"
-        f"下半场轻解读标题：{deep_title}\n"
-        f"轻解读悬念：{deep_hook_fact}\n"
-        f"轻解读开头：{(deep_segs[0] if deep_segs else '')[:140]}"
+        f"下半场「{DEEP_DIVE_SECTION_NAME}」标题：{deep_title}\n"
+        f"深聊悬念：{deep_hook_fact}\n"
+        f"深聊开头：{(deep_segs[0] if deep_segs else '')[:140]}"
     )
     p_wrap = (
-        f"节目名：{show_title}，日期：{date_spoken}，核心听众：{audience.persona_name}（{audience.who}）。\n"
+        f"节目名：{show_title}，日期：{date_spoken}，下半场栏目名：{DEEP_DIVE_SECTION_NAME}（严禁出现「轻解读」三字），核心听众：{audience.persona_name}（{audience.who}）。\n"
         f"本期已经写好的完整主体如下：\n{recap}\n\n"
-        "请严格按照《声动早咖啡》的风格，生成开场预告、结尾互动、Shownotes 评论钩子与单集元数据，输出严格 JSON：\n"
-        "1. `episode_title`：给小宇宙和网站列表看的单集标题（22–35 字，像《声动早咖啡》一样克制、有信息量、带具体产品/公司反差，让早高峰职场人一眼想点，绝不偏学术、零感叹号）；\n"
-        "2. `episode_summary`：2–3 句简洁精准的单集简介（75–125 字，交代今天轻解读的核心反差 + 顺带提及上半场会聊到哪几家公司/产品动态）；\n"
-        "3. `listener_question`：1–2 句放在小宇宙 Shownotes 开头的极低门槛互动提问（35–75 字，紧贴上班族日常用手机/录音笔/语音 AI 的真实体验，让人忍不住想在评论区回复）；\n"
-        "4. `intro_segments`：开场白拆成 **2 段**（每段严格 145–175 字，合起来约 320 字）：\n"
-        f"   - 第 1 段：亲切自然地问候「早上好，今天是{date_spoken}，这里是 {show_title}」，前 20 秒立刻用 2 个贴近职场人生活/产品的反差问句勾住注意力（「今天节目的上半部分就会先来聊这些变化」）；\n"
-        "   - 第 2 段：自然过渡到下半场的轻解读（用「而在节目的后半段，咱们会来聊聊……」），点出主角、抛出真实反差背景和那个让人好奇的核心疑问（「今天的轻解读就与此相关。在这之前，我们先来关注几条最新的 AI 商业与科技动态。」），绝不提前剧透答案；\n"
-        "5. `outro_text`：片尾收束（严格 115–150 字！先口播抛出上面那个贴近日常的互动问题，再自然说明本期完整一手访谈和深度文字讲义都已整理在 Shownotes 和网站里，最后温暖平稳告别：「好了，这就是今天的 AI早高峰，我们明天一早再见。」）。\n"
-        "铁律：严禁感叹号，严禁念域名拼写，严禁鸡汤大道理，严禁编造素材里没有的事实！\n"
+        "请生成开场预告、结尾互动、Shownotes 评论钩子与单集元数据，输出严格 JSON（**铁律：标题、简介和开场两段里，严禁出现普通人不认识的生僻人名！只提大众耳熟能详的品牌、产品或顶级大人物**）：\n"
+        "1. `episode_title`：给小宇宙和网站列表看的单集标题（22–34 字，克制、有信息量、带具体产品/公司反差，让早高峰职场人一眼想点，绝不偏学术、绝不堆生僻人名、零感叹号）；\n"
+        f"2. `episode_summary`：2–3 句简洁精准的单集简介（75–125 字，交代今天「{DEEP_DIVE_SECTION_NAME}」的核心反差 + 顺带提及上半场会聊到哪几家公司/产品动态，严禁出现不知名人名）；\n"
+        "3. `listener_question`：1–2 句放在小宇宙 Shownotes 开头的极低门槛互动提问（35–75 字，紧贴上班族日常用 AI 工具/录音笔/手机的真实体验，让人忍不住想在评论区回复）；\n"
+        "4. `intro_segments`：开场白拆成 **2 段**（每段严格 145–175 字，合起来约 320 字，严禁出现生僻人名）：\n"
+        f"   - 第 1 段：亲切自然地问候「早上好，今天是{date_spoken}，这里是 {show_title}」，前 20 秒立刻用 1–2 个贴近职场人生活/产品的反差问句预告上半场最抓人的两条动态（「今天节目的上半部分就会先来聊这些变化」）；\n"
+        f"   - 第 2 段：自然过渡到下半场的「{DEEP_DIVE_SECTION_NAME}」（用「而在节目的后半段，咱们会来聊聊……」），抛出最扎心的真实反差和核心疑问（「今天的{DEEP_DIVE_SECTION_NAME}就与此相关。在这之前，我们先来关注几条最新的 AI 商业与科技动态。」），绝不提前剧透答案；\n"
+        "5. `outro_text`：片尾收束（严格 115–150 字！先口播抛出上面那个贴近日常的互动问题，再自然说明本期完整一手报道和深度文字讲义都已整理在 Shownotes 和网站里，最后温暖平稳告别：「好了，这就是今天的 AI早高峰，我们明天一早再见。」）。\n"
+        "铁律：严禁感叹号，严禁念域名拼写，严禁鸡汤大道理，严禁出现「轻解读」三字，严禁编造素材里没有的事实！\n"
         '返回严格 JSON：{"episode_title": "...", "episode_summary": "...", "listener_question": "...", "intro_segments": ["开场1", "开场2"], "outro_text": "..."}'
     )
     res_wrap = writer_llm.complete_json(system_prompt=PODCAST_WRITER_SYSTEM_PROMPT, user_prompt=p_wrap, temperature=0.3)
@@ -968,13 +1158,13 @@ def generate_podcast_script_bundle(
     outro_text = scrub_spoken_text(
         str(
             res_wrap.get("outro_text")
-            or "本期聊到的原始访谈、参考报道和完整中文精读讲义，都已经整理在 Shownotes 和网站里了。好了，这就是今天的 AI早高峰，我们明天一早再见。"
+            or "本期聊到的原始报道和完整中文精读讲义，都已经整理在 Shownotes 和网站里了。好了，这就是今天的 AI早高峰，我们明天一早再见。"
         ),
         jargon_map=jargon_map,
     )
 
     # ------------------------------------------------------------------
-    # Assemble Exact《声动早咖啡》Timeline
+    # Assemble Exact Morning Podcast Timeline (上半场速览 + 下半场「早高峰深聊」)
     # ------------------------------------------------------------------
     all_segments: list[PodcastSegment] = []
 
@@ -999,9 +1189,9 @@ def generate_podcast_script_bundle(
     active_news = [(tag, topic, list(segs)) for tag, topic, segs in news_blocks if segs]
     if active_news and deep_segs:
         last_txt = active_news[-1][2][-1]
-        if "轻解读" not in last_txt:
+        if DEEP_DIVE_SECTION_NAME not in last_txt:
             active_news[-1][2][-1] = (
-                last_txt.rstrip("。") + "。以上就是今天为你梳理的几条 AI 商业与科技动态，下面和我一起走进今天的轻解读时间。"
+                last_txt.rstrip("。") + f"。以上就是今天为你梳理的几条 AI 商业与科技动态，下面进入今天的{DEEP_DIVE_SECTION_NAME}。"
             )
 
     news_idx = 0
@@ -1032,7 +1222,7 @@ def generate_podcast_script_bundle(
         all_segments.append(
             PodcastSegment(
                 segment_id=f"03_deep_{i}",
-                chapter_title=f"深度轻解读 · {deep_title}" if i == 1 else "",
+                chapter_title=f"{DEEP_DIVE_SECTION_NAME} · {deep_title}" if i == 1 else "",
                 cue_before=cue,
                 pause_after=0.18 if i < len(deep_segs) else 0.22,
                 bed=False,
@@ -1059,6 +1249,7 @@ def generate_podcast_script_bundle(
         all_segments,
         max_unfamiliar_terms=audience.max_unfamiliar_terms_per_episode,
     )
+    audit["deep_dive_mode"] = deep_dive_mode
     audit["multi_source_enrichment_hits"] = enrichment_sources
     if not audit["passed"]:
         ep_title, ep_summary, listener_q, all_segments = _critic_polish_script(
@@ -1075,6 +1266,7 @@ def generate_podcast_script_bundle(
             all_segments,
             max_unfamiliar_terms=audience.max_unfamiliar_terms_per_episode,
         )
+        audit["deep_dive_mode"] = deep_dive_mode
         audit["multi_source_enrichment_hits"] = enrichment_sources
         audit["critic_polished"] = True
     else:
@@ -1097,6 +1289,7 @@ def generate_podcast_script_bundle(
             all_segments,
             max_unfamiliar_terms=audience.max_unfamiliar_terms_per_episode,
         )
+        audit["deep_dive_mode"] = deep_dive_mode
         audit["multi_source_enrichment_hits"] = enrichment_sources
         audit["critic_polished"] = True
     audit["persona_critic"] = persona_report

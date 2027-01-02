@@ -150,6 +150,15 @@ class PodcastConfig(BaseModel):
     target_minutes: int = 16
     batch_segments_per_worker: int = 3
     mlx_cache_limit_mb: int = 256
+    tts_cfg_value: float = 1.88
+    tts_inference_timesteps: int = 24
+    tts_use_controllable_cloning: bool = True
+    tts_instruct_upper: str = (
+        "语速稍快，声音干净明亮，语气轻松有精神、带一点聊天式的停顿和重音变化，像优质晨间商业播客"
+    )
+    tts_instruct_lower: str = (
+        "语速轻快自然，吐字清晰，像晨间科技播客主播和朋友喝咖啡聊天一样温润松弛、有抑扬顿挫，声音干净温暖"
+    )
     audience: PodcastAudienceConfig = Field(default_factory=PodcastAudienceConfig)
 
 

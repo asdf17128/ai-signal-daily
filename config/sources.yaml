@@ -258,6 +258,37 @@ podcasts:
     min_duration_seconds: 1500
     notes: "硅谷一线创业者、算力与 AI 新方向高密度中文对话"
 
+  # --- Mainstream Commercial Tech & Product Analysis (Persona A Morning Podcast Fuel) ---
+  - id: pod_hard_fork
+    name: "Hard Fork (NYT)"
+    feed_url: "https://feeds.simplecast.com/l2i9YnTd"
+    track: thought_founder
+    language: en
+    priority: 1.15
+    strict_filter: true
+    min_duration_seconds: 1200
+    notes: "纽约时报王牌科技商业播客：大厂暗战、消费级 AI 产品与行业热点商业拆解"
+
+  - id: pod_a16z
+    name: "The a16z Show"
+    feed_url: "https://feeds.simplecast.com/JGE3yC0V"
+    track: thought_founder
+    language: en
+    priority: 1.10
+    strict_filter: true
+    min_duration_seconds: 1200
+    notes: "顶级风投视角拆解 AI 商业化、消费产品与行业洗牌"
+
+  - id: pod_vergecast
+    name: "The Vergecast"
+    feed_url: "https://feeds.megaphone.fm/vergecast"
+    track: thought_founder
+    language: en
+    priority: 1.05
+    strict_filter: true
+    min_duration_seconds: 1200
+    notes: "消费电子、AI 硬件与普通用户身边的科技产品深度讨论"
+
 # Daily AI News Aggregation feeds (100% first-hand primary sources: official AI labs, top practitioner blogs, real-time tech media + HN)
 news_feeds:
   # --- Official AI Labs & Infra Engineering ---
@@ -356,5 +387,23 @@ news_feeds:
   - id: news_mit_tech_review
     name: "MIT Tech Review AI"
     feed_url: "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+    category_hint: "产业与动态"
+    priority: 1.05
+
+  - id: news_the_information
+    name: "The Information"
+    feed_url: "https://www.theinformation.com/feed"
+    category_hint: "产业与动态"
+    priority: 1.25
+
+  - id: news_stratechery
+    name: "Stratechery (Ben Thompson)"
+    feed_url: "https://stratechery.com/feed/"
+    category_hint: "产业与动态"
+    priority: 1.15
+
+  - id: news_ars_technica_ai
+    name: "Ars Technica Biz & IT"
+    feed_url: "https://feeds.arstechnica.com/arstechnica/technology-lab"
     category_hint: "产业与动态"
     priority: 1.05

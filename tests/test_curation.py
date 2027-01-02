@@ -601,3 +601,107 @@ def test_persona_a_news_ranking_jargon_and_commuter_critic() -> None:
     assert "Plaud" in new_segs[0].text
     assert "录音笔" in new_title
     assert "录音笔" in report["one_sentence_takeaway"]
+
+
+def test_news_cluster_promotion_brand_name_and_voice_config() -> None:
+    from ai_signal.models import CuratedEntry, MediaFormat, NewsBriefItem, RubricScores
+    from ai_signal.podcast.scriptwriter import (
+        DEEP_DIVE_SECTION_NAME,
+        detect_news_deep_dive_cluster,
+        is_household_mainstream_protagonist,
+        scrub_spoken_text,
+    )
+    from ai_signal.podcast.synthesizer import MASTER_VERSION
+
+    cfg = load_config(ROOT)
+    assert cfg.profile.podcast.tts_use_controllable_cloning is True
+    assert abs(cfg.profile.podcast.tts_cfg_value - 1.88) < 1e-6
+    assert cfg.profile.podcast.tts_inference_timesteps == 24
+    assert MASTER_VERSION.startswith("v6_")
+
+    # Brand safety: never emit 轻解读; always normalize to 早高峰深聊
+    assert DEEP_DIVE_SECTION_NAME == "早高峰深聊"
+    assert "早高峰深聊" in scrub_spoken_text("欢迎来到今天的轻解读时间。")
+    assert "轻解读" not in scrub_spoken_text("下面进入深度轻解读。")
+
+    # Privacy 3-story cluster detected & beats obscure framework interview
+    now = datetime.now(UTC)
+    rubric = RubricScores(
+        rd_nourishment=8.0,
+        frontier_depth=8.0,
+        first_principles=8.0,
+        longevity=8.0,
+        signal_density=8.0,
+        community_citation=8.0,
+    )
+    obscure_interview = CuratedEntry(
+        item_id="pod:obscure",
+        track="thought_founder",
+        track_label="大佬思想 & 创业方向",
+        media_format=MediaFormat.PODCAST,
+        language="en",
+        original_title="The Future of Computing Is a Conversation — Kwindla Hultman Kramer, Deepgram",
+        zh_title="Deepgram 创始人聊实时语音 AI 架构：Pipecat 与延迟",
+        one_line_thesis="语音框架工程实践",
+        why_not_news="Founder interview",
+        rubric=rubric,
+        composite_score=7.6,
+        url="https://example.com/deepgram",
+        source_name="Latent Space: The AI Engineer Podcast",
+        published_at=now,
+    )
+    household_interview = CuratedEntry(
+        item_id="pod:jensen",
+        track="thought_founder",
+        track_label="大佬思想 & 创业方向",
+        media_format=MediaFormat.PODCAST,
+        language="en",
+        original_title="Jensen Huang on NVIDIA AI Factories",
+        zh_title="黄仁勋访谈：英伟达算力帝国的下一个十年",
+        one_line_thesis="英伟达商业壁垒",
+        why_not_news="CEO interview",
+        rubric=rubric,
+        composite_score=9.0,
+        url="https://example.com/jensen",
+        source_name="Dwarkesh Podcast",
+        published_at=now,
+    )
+    assert is_household_mainstream_protagonist(obscure_interview) is False
+    assert is_household_mainstream_protagonist(household_interview) is True
+
+    news_items = [
+        NewsBriefItem(
+            category="产业与动态",
+            headline="Plaud AI 录音笔被曝数据泄露，用户录音和转写文本可被外部访问",
+            summary="累计销售额突破五亿美元的录音硬件发生数据泄露。",
+            url="https://example.com/plaud",
+            source_name="The Verge AI",
+        ),
+        NewsBriefItem(
+            category="产业与动态",
+            headline="Anthropic 被曝两年多向第三方 Sift 发送用户聊天和位置数据",
+            summary="官方承认不该发送聊天标题和位置数据。",
+            url="https://example.com/sift",
+            source_name="The Verge AI",
+        ),
+        NewsBriefItem(
+            category="开源与工具",
+            headline="Codex Desktop 关闭遥测后仍发送原始 Git diff，HN 近千人讨论",
+            summary="开发者发现关闭遥测后依然后台发送数据。",
+            url="https://example.com/codex",
+            source_name="Hacker News",
+            heat_label="HN 967 分",
+        ),
+        NewsBriefItem(
+            category="产业与动态",
+            headline="TechCrunch 盘点 AI 坟场：Apple Siri、OpenAI 超级应用等未达预期项目",
+            summary="收录关停或跳票的 AI 产品。",
+            url="https://example.com/graveyard",
+            source_name="TechCrunch AI",
+        ),
+    ]
+    cluster = detect_news_deep_dive_cluster(news_items, audience=cfg.profile.podcast.audience)
+    assert cluster is not None
+    assert cluster.theme_id == "privacy_trust"
+    assert len(cluster.items) == 3
+    assert cluster.score >= 12.0
